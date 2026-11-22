@@ -2,18 +2,43 @@
 import '../App.css'
 import apiClient from '../api/apiClient'
 
+const formatearMontoImpacto = (valor, moneda) => {
+  if (valor === null || valor === undefined) {
+    return 'No estimable'
+  }
+
+  const monto = Number(valor)
+  const texto = Number.isFinite(monto)
+    ? monto.toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    : String(valor)
+
+  return moneda ? `${texto} ${moneda}` : texto
+}
+
+const nombreConfiabilidad = (valor) => {
+  const nombres = {
+    CONFIRMADO_POR_CONTEXTO: 'Confirmado por contexto',
+    REFERENCIAL: 'Referencial',
+    NO_ESTIMABLE: 'No estimable',
+  }
+
+  return nombres[valor] || 'No estimable'
+}
+
 function Eventos() {
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [eventos, setEventos] = useState([])
   const [busqueda, setBusqueda] = useState("")
 
-  const [remitente, setRemitente] = useState("")
+  const [correoRemitente, setCorreoRemitente] = useState("")
   const [destinatario, setDestinatario] = useState("")
-  const [adjunto, setAdjunto] = useState("")
+  const [archivos, setArchivos] = useState([])
   const [asunto, setAsunto] = useState("")
   const [clasificacion, setClasificacion] = useState("")
-  const [estado, setEstado] = useState("")
   const [fechaHora, setFechaHora] = useState("")
 
   // Controla si mostramos la lista o el detalle
@@ -29,7 +54,9 @@ function Eventos() {
   const [resultado, setResultado] = useState("")
   const [resultadoGuardado, setResultadoGuardado] = useState("")
 
-  const [dominioRegistrado, setDominioRegistrado] = useState("")
+  const [impactoFinanciero, setImpactoFinanciero] = useState(null)
+  const [impactoFinancieroCargando, setImpactoFinancieroCargando] = useState(false)
+  const [impactoFinancieroError, setImpactoFinancieroError] = useState("")
 
   
 
@@ -83,6 +110,59 @@ function Eventos() {
 
   }, [])
 
+  useEffect(() => {
+    if (
+      seccionDetalle !== "Impacto financiero" ||
+      !eventoSeleccionado?.id
+    ) {
+      return
+    }
+
+    let componenteActivo = true
+
+    async function cargarImpactoFinanciero() {
+      setImpactoFinancieroCargando(true)
+      setImpactoFinancieroError("")
+
+      try {
+        const respuesta = await apiClient.get(
+          `/impacto-financiero/eventos/${eventoSeleccionado.id}`
+        )
+
+        if (componenteActivo) {
+          setImpactoFinanciero(respuesta.data)
+        }
+      } catch (error) {
+        if (!componenteActivo) {
+          return
+        }
+
+        setImpactoFinanciero(null)
+
+        if (error.response?.status === 404) {
+          setImpactoFinancieroError(
+            "Impacto financiero no estimable por falta de contexto."
+          )
+        } else {
+          setImpactoFinancieroError(
+            error.response?.data?.message ||
+            "No se pudo consultar el impacto financiero."
+          )
+        }
+      } finally {
+        if (componenteActivo) {
+          setImpactoFinancieroCargando(false)
+        }
+      }
+    }
+
+    cargarImpactoFinanciero()
+
+    return () => {
+      componenteActivo = false
+    }
+  }, [seccionDetalle, eventoSeleccionado])
+
 
   // =====================================================
   // GUARDAR EVENTO
@@ -96,13 +176,11 @@ function Eventos() {
 
       const nuevoEvento = {
 
-        remitente: remitente,
-        dominioRegistrado: dominioRegistrado,
+        correoRemitente: correoRemitente,
         destinatario: destinatario,
-        adjunto: adjunto,
+        archivos: archivos,
         asunto: asunto,
         clasificacion: clasificacion,
-        estado: estado,
         fechaHora: fechaHora
 
       }
@@ -125,13 +203,11 @@ function Eventos() {
 
       // Limpiar formulario
 
-      setRemitente("")
-      setDominioRegistrado("")
+      setCorreoRemitente("")
       setDestinatario("")
-      setAdjunto("")
+      setArchivos([])
       setAsunto("")
       setClasificacion("")
-      setEstado("")
       setFechaHora("")
 
 
@@ -160,13 +236,15 @@ function Eventos() {
 
       evento.codigo?.toLowerCase().includes(texto) ||
 
-      evento.remitente?.toLowerCase().includes(texto) ||
+      evento.correoRemitente?.toLowerCase().includes(texto) ||
 
       evento.destinatario?.toLowerCase().includes(texto) ||
 
       evento.asunto?.toLowerCase().includes(texto) ||
 
-      evento.adjunto?.toLowerCase().includes(texto)
+      evento.archivos?.some((archivo) =>
+        archivo.nombre?.toLowerCase().includes(texto)
+      )
 
     )
 
@@ -262,29 +340,11 @@ function Eventos() {
                   <input
                     type="email"
                     placeholder="ejemplo@empresa.com"
-                    value={remitente}
-                    onChange={(e) => setRemitente(e.target.value)}
+                    value={correoRemitente}
+                    onChange={(e) => setCorreoRemitente(e.target.value)}
                   />
 
                 </div>
-
-                {/* DOMINIO REGISTRADO */}
-
-                <div className="campo-evento">
-
-                  <label>
-                    Dominio registrado
-                  </label>
-
-                  <input
-                    type="text"
-                    placeholder="empresa.com"
-                    value={dominioRegistrado}
-                    onChange={(e) => setDominioRegistrado(e.target.value)}
-                  />
-
-                </div>
-
 
                 {/* DESTINATARIO */}
 
@@ -319,9 +379,15 @@ function Eventos() {
 
                       if (e.target.files.length > 0) {
 
-                        setAdjunto(
-                          e.target.files[0].name
-                        )
+                        const archivo = e.target.files[0]
+                        const extension = archivo.name.includes(".")
+                          ? archivo.name.split(".").pop()
+                          : ""
+                        setArchivos([{
+                          nombre: archivo.name,
+                          tipo: archivo.type,
+                          extension
+                        }])
 
                       }
 
@@ -381,40 +447,6 @@ function Eventos() {
                   </select>
 
                 </div>
-
-                {/* ESTADO */}
-
-                <div className="campo-evento">
-
-                  <label>
-                    Estado
-                  </label>
-
-                  <select
-                    value={estado}
-                    onChange={(e) => setEstado(e.target.value)}
-                  >
-
-                    <option value="">
-                      Seleccionar estado
-                    </option>
-
-                    <option value="Procesado">
-                      Procesado
-                    </option>
-
-                    <option value="Revisar">
-                      Revisar
-                    </option>
-
-                    <option value="Bloqueado">
-                      Bloqueado
-                    </option>
-
-                  </select>
-
-                </div>
-
 
                 {/* FECHA Y HORA */}
 
@@ -489,16 +521,10 @@ function Eventos() {
                     Identificación
                   </th>
 
-                  <th>
-                    Remitente
-                  </th>
+                  <th>Remitente</th>
 
                   <th>
                     Destinatario
-                  </th>
-
-                  <th>
-                    Adjunto
                   </th>
 
                   <th>
@@ -511,10 +537,6 @@ function Eventos() {
 
                   <th>
                     Risk Score
-                  </th>
-
-                  <th>
-                    Estado
                   </th>
 
                   <th>
@@ -545,17 +567,12 @@ function Eventos() {
 
 
                     <td>
-                      {evento.remitente}
+                      {evento.correoRemitente}
                     </td>
 
 
                     <td>
                       {evento.destinatario}
-                    </td>
-
-
-                    <td>
-                      {evento.adjunto}
                     </td>
 
 
@@ -573,10 +590,6 @@ function Eventos() {
                       {evento.riskScore}
                     </td>
 
-
-                    <td>
-                      {evento.estado}
-                    </td>
 
 
                     <td>
@@ -670,6 +683,17 @@ function Eventos() {
 
             <button
               className={
+                seccionDetalle === "Archivos adjuntos y enlaces"
+                  ? "tab-activa"
+                  : ""
+              }
+              onClick={() => setSeccionDetalle("Archivos adjuntos y enlaces")}
+            >
+              Archivos adjuntos y enlaces
+            </button>
+
+            <button
+              className={
                 seccionDetalle === "Análisis técnico"
                   ? "tab-activa"
                   : ""
@@ -737,7 +761,7 @@ function Eventos() {
 
               <p>
                 <strong>Remitente:</strong>
-                {eventoSeleccionado.remitente || "No disponible"}
+                {eventoSeleccionado.correoRemitente || "No disponible"}
               </p>
 
               <p>
@@ -760,23 +784,6 @@ function Eventos() {
               <p>
                 <strong>Clasificación:</strong>
                 {eventoSeleccionado.clasificacion || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Estado:</strong>
-                {eventoSeleccionado.estado || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Adjunto:</strong>
-                {eventoSeleccionado.adjunto ||
-                  (eventoSeleccionado.archivos?.length > 0
-                    ? eventoSeleccionado.archivos
-                        .map((archivo) =>
-                          archivo.nombre || archivo.nombreArchivo || "Archivo adjunto"
-                        )
-                        .join(", ")
-                    : "Sin adjuntos")}
               </p>
 
             </div>
@@ -1061,6 +1068,236 @@ function Eventos() {
 
 </div>
 )}
+
+          {seccionDetalle === "Impacto financiero" && (
+            <div className="impacto-financiero">
+
+              {impactoFinancieroCargando && (
+                <div className="detalle-card impacto-estado">
+                  <p>Cargando impacto financiero...</p>
+                </div>
+              )}
+
+              {!impactoFinancieroCargando && impactoFinancieroError && (
+                <div className="detalle-card impacto-estado">
+                  <h2>Impacto financiero</h2>
+                  <p>{impactoFinancieroError}</p>
+                </div>
+              )}
+
+              {!impactoFinancieroCargando && !impactoFinancieroError && impactoFinanciero && (
+                <>
+                  <div className="detalle-cards impacto-resumen-cards">
+                    <div className="detalle-card">
+                      <h2>Resumen del impacto</h2>
+
+                      <div className="impacto-categoria">
+                        <span>Categoría</span>
+                        <strong className={`impacto-categoria-${String(impactoFinanciero.categoria || '').toLowerCase()}`}>
+                          {impactoFinanciero.categoria || 'No estimable'}
+                        </strong>
+                      </div>
+
+                      <div className="detalle-info">
+                        <p>
+                          <strong>Cliente:</strong>{' '}
+                          {impactoFinanciero.razonSocialCliente || 'No disponible'}
+                        </p>
+                        <p>
+                          <strong>RUC:</strong>{' '}
+                          {impactoFinanciero.rucCliente || 'No disponible'}
+                        </p>
+                        <p>
+                          <strong>Moneda:</strong>{' '}
+                          {impactoFinanciero.moneda || 'No disponible'}
+                        </p>
+                      </div>
+
+                      <p className="impacto-aviso">
+                        {impactoFinanciero.mensajePotencial ||
+                          'Impacto financiero estimado; no representa una pérdida confirmada.'}
+                      </p>
+                    </div>
+
+                    <div className="detalle-card">
+                      <h2>Exposición directa</h2>
+
+                      <div className="impacto-monto-principal">
+                        {formatearMontoImpacto(
+                          impactoFinanciero.exposicionDirectaPotencial,
+                          impactoFinanciero.moneda
+                        )}
+                      </div>
+
+                      <div className="detalle-info">
+                        <p>
+                          <strong>Origen:</strong>{' '}
+                          {impactoFinanciero.exposicionDirectaPotencial == null
+                            ? 'No disponible'
+                            : 'Correo'}
+                        </p>
+                        <p>
+                          <strong>Confiabilidad:</strong>{' '}
+                          {nombreConfiabilidad(impactoFinanciero.confiabilidadExposicion)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="detalle-cards impacto-operacional-cards">
+                    <div className="detalle-card">
+                      <h2>Impacto por interrupción</h2>
+                      <div className="detalle-info">
+                        <p>
+                          <strong>Volumen semanal:</strong>{' '}
+                          {formatearMontoImpacto(
+                            impactoFinanciero.montoSemanal,
+                            impactoFinanciero.moneda
+                          )}
+                        </p>
+                        <p>
+                          <strong>Volumen diario:</strong>{' '}
+                          {formatearMontoImpacto(
+                            impactoFinanciero.montoDiario,
+                            impactoFinanciero.moneda
+                          )}
+                        </p>
+                        <p>
+                          <strong>Días operativos:</strong>{' '}
+                          {impactoFinanciero.diasOperativos ?? 'No estimable'}
+                        </p>
+                        <p>
+                          <strong>Días de interrupción:</strong>{' '}
+                          {impactoFinanciero.diasInterrupcion ?? 'No estimable'}
+                        </p>
+                        <p>
+                          <strong>Volumen potencial afectado:</strong>{' '}
+                          {formatearMontoImpacto(
+                            impactoFinanciero.volumenPotencialAfectado,
+                            impactoFinanciero.moneda
+                          )}
+                        </p>
+                        <p>
+                          <strong>Comisión:</strong>{' '}
+                          {impactoFinanciero.comision == null
+                            ? 'No estimable'
+                            : `${(Number(impactoFinanciero.comision) * 100).toLocaleString('es-PE', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 6,
+                              })}%`}
+                        </p>
+                        <p>
+                          <strong>Pérdida estimada de ingresos:</strong>{' '}
+                          {formatearMontoImpacto(
+                            impactoFinanciero.perdidaEstimadaIngresos,
+                            impactoFinanciero.moneda
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="detalle-card">
+                      <h2>Explicación del cálculo</h2>
+                      <p className="impacto-explicacion">
+                        {impactoFinanciero.explicacionCalculo ||
+                          'No existe una explicación disponible para este cálculo.'}
+                      </p>
+
+                      {impactoFinanciero.fuentesCalculo && (
+                        <p className="impacto-fuentes">
+                          <strong>Fuentes:</strong> {impactoFinanciero.fuentesCalculo}
+                        </p>
+                      )}
+
+                      {impactoFinanciero.fechaCalculo && (
+                        <p className="impacto-fecha">
+                          <strong>Fecha de cálculo:</strong>{' '}
+                          {new Date(impactoFinanciero.fechaCalculo).toLocaleString('es-PE')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {seccionDetalle === "Archivos adjuntos y enlaces" && (
+            <div className="detalle-recursos">
+
+              <div className="detalle-card detalle-recursos-card">
+                <h2>Archivos adjuntos</h2>
+
+                {eventoSeleccionado.archivos?.length > 0 ? (
+                  <div className="detalle-recursos-lista">
+                    {eventoSeleccionado.archivos.map((archivo, index) => (
+                      <div
+                        className="detalle-recurso"
+                        key={archivo.id || `${archivo.nombre}-${index}`}
+                      >
+                        <div className="detalle-recurso-icono" aria-hidden="true">
+                          📎
+                        </div>
+
+                        <div className="detalle-recurso-contenido">
+                          <strong>{archivo.nombre || "No disponible"}</strong>
+                          <span>
+                            Tipo: {archivo.tipo || "No disponible"}
+                          </span>
+                          <span>
+                            Extensión: {archivo.extension || "No disponible"}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="detalle-recursos-vacio">
+                    No hay archivos adjuntos.
+                  </p>
+                )}
+              </div>
+
+              <div className="detalle-card detalle-recursos-card">
+                <h2>Enlaces</h2>
+
+                {eventoSeleccionado.enlaces?.length > 0 ? (
+                  <div className="detalle-recursos-lista">
+                    {eventoSeleccionado.enlaces.map((enlace, index) => (
+                      <div
+                        className="detalle-recurso"
+                        key={enlace.id || `${enlace.url}-${index}`}
+                      >
+                        <div className="detalle-recurso-icono" aria-hidden="true">
+                          🔗
+                        </div>
+
+                        <div className="detalle-recurso-contenido">
+                          {enlace.url ? (
+                            <span
+                              className="detalle-recurso-enlace"
+                            >
+                              {enlace.url}
+                            </span>
+                          ) : (
+                            <strong>No disponible</strong>
+                          )}
+                          <span>
+                            Dominio: {enlace.dominio || "No disponible"}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="detalle-recursos-vacio">
+                    No hay enlaces.
+                  </p>
+                )}
+              </div>
+
+            </div>
+          )}
 
 </div>
 )}

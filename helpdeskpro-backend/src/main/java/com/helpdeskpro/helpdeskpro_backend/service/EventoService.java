@@ -18,19 +18,21 @@ public class EventoService {
     @Autowired
     private EvaluadorRiesgoService evaluadorRiesgoService;
 
+    @Autowired
+    private IncidenciaService incidenciaService;
+
     // =====================================================
     // GUARDAR EVENTO
     // =====================================================
 
     public Evento guardarEvento(Evento evento) {
 
-        // Si el remitente está vacío, utilizamos el correo
-        // obtenido mediante la integración con Gmail.
-        if ((evento.getRemitente() == null
-                || evento.getRemitente().isBlank())
-                && evento.getCorreoRemitente() != null) {
+        if (evento.getEnlaces() != null) {
+            evento.getEnlaces().forEach(enlace -> enlace.setEvento(evento));
+        }
 
-            evento.setRemitente(evento.getCorreoRemitente());
+        if (evento.getArchivos() != null) {
+            evento.getArchivos().forEach(archivo -> archivo.setEvento(evento));
         }
 
         // =================================================
@@ -63,6 +65,10 @@ public class EventoService {
             eventoGuardado.setCodigo(codigo);
 
             eventoGuardado = eventoRepository.save(eventoGuardado);
+        }
+
+        if (incidenciaService != null) {
+            incidenciaService.generarDesdeEvento(eventoGuardado);
         }
 
         return eventoGuardado;
