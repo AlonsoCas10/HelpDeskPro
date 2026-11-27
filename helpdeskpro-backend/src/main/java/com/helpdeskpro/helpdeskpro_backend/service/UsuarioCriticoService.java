@@ -1,8 +1,11 @@
 package com.helpdeskpro.helpdeskpro_backend.service;
 
 import com.helpdeskpro.helpdeskpro_backend.model.UsuarioCritico;
+import com.helpdeskpro.helpdeskpro_backend.model.ConfiguracionEmpresa;
+import com.helpdeskpro.helpdeskpro_backend.repository.ConfiguracionEmpresaRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.UsuarioCriticoRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -10,12 +13,15 @@ import java.util.List;
 public class UsuarioCriticoService {
 
     private final UsuarioCriticoRepository usuarioCriticoRepository;
+    private final ConfiguracionEmpresaRepository configuracionEmpresaRepository;
 
     public UsuarioCriticoService(
-            UsuarioCriticoRepository usuarioCriticoRepository) {
+            UsuarioCriticoRepository usuarioCriticoRepository,
+            ConfiguracionEmpresaRepository configuracionEmpresaRepository) {
 
         this.usuarioCriticoRepository =
                 usuarioCriticoRepository;
+        this.configuracionEmpresaRepository = configuracionEmpresaRepository;
     }
 
     // ==========================================
@@ -37,6 +43,23 @@ public class UsuarioCriticoService {
         return usuarioCriticoRepository.save(
                 usuarioCritico
         );
+    }
+
+    @Transactional
+    public List<UsuarioCritico> reemplazarPorConfiguracion(
+            Long configuracionEmpresaId,
+            List<UsuarioCritico> usuarios) {
+        ConfiguracionEmpresa configuracion = configuracionEmpresaRepository
+                .findById(configuracionEmpresaId)
+                .orElseThrow(() -> new IllegalArgumentException(
+                        "No existe la configuración de empresa indicada."));
+
+        usuarioCriticoRepository.deleteByConfiguracionEmpresa_Id(configuracionEmpresaId);
+        usuarios.forEach(usuario -> {
+            usuario.setId(null);
+            usuario.setConfiguracionEmpresa(configuracion);
+        });
+        return usuarioCriticoRepository.saveAll(usuarios);
     }
 
     // ==========================================

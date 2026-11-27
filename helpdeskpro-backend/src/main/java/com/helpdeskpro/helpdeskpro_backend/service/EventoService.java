@@ -18,6 +18,12 @@ public class EventoService {
     @Autowired
     private EvaluadorRiesgoService evaluadorRiesgoService;
 
+    @Autowired
+    private CorrelacionService correlacionService;
+
+    @Autowired
+    private IncidenciaService incidenciaService;
+
     // =====================================================
     // GUARDAR EVENTO
     // =====================================================
@@ -62,6 +68,12 @@ public class EventoService {
             eventoGuardado.setCodigo(codigo);
 
             eventoGuardado = eventoRepository.save(eventoGuardado);
+        }
+
+        correlacionService.correlacionar(eventoGuardado);
+
+        if (incidenciaService != null) {
+            incidenciaService.generarDesdeEvento(eventoGuardado);
         }
 
         return eventoGuardado;

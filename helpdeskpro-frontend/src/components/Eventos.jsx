@@ -1,11 +1,71 @@
 ﻿import { useState, useEffect } from 'react'
 import '../App.css'
 import apiClient from '../api/apiClient'
+import GhostLoading from './GhostLoading'
+
+const formatearMontoImpacto = (valor, moneda) => {
+  if (valor === null || valor === undefined) {
+    return 'No estimable'
+  }
+
+  const monto = Number(valor)
+  const texto = Number.isFinite(monto)
+    ? monto.toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+    : String(valor)
+
+  return moneda ? `${texto} ${moneda}` : texto
+}
+
+const nombreConfiabilidad = (valor) => {
+  const nombres = {
+    CONFIRMADO_POR_CONTEXTO: 'Confirmado por contexto',
+    REFERENCIAL: 'Referencial',
+    NO_ESTIMABLE: 'No estimable',
+  }
+
+  return nombres[valor] || 'No estimable'
+}
+
+const nombresEstadoCorrelacion = {
+  CORRELACIONADO: 'Correlacionado',
+  PARCIAL: 'Parcial',
+  AMBIGUO: 'Ambiguo',
+  SIN_CORRELACION: 'Sin correlación',
+}
+
+const nombresConfianzaCorrelacion = {
+  ALTA: 'Alta',
+  MEDIA: 'Media',
+  BAJA: 'Baja',
+  NO_DETERMINADA: 'No determinada',
+}
+
+const criteriosCorrelacion = [
+  { campo: 'correo', nombre: 'Correo autorizado' },
+  { campo: 'dominio', nombre: 'Dominio autorizado' },
+  { campo: 'ruc', nombre: 'RUC de cliente o deudor' },
+  { campo: 'razonSocial', nombre: 'Razón social' },
+  { campo: 'clienteDeudor', nombre: 'Relación cliente-deudor' },
+  { campo: 'monto', nombre: 'Monto dentro del máximo habitual' },
+  { campo: 'moneda', nombre: 'Moneda habitual' },
+  { campo: 'clienteActivo', nombre: 'Cliente activo' },
+  { campo: 'clienteUnico', nombre: 'Cliente único' },
+]
+
+const estadoCriterioCorrelacion = (valor) => {
+  if (valor === true) return 'Coincide'
+  if (valor === false) return 'Inconsistente'
+  return 'No evaluable'
+}
 
 function Eventos() {
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [eventos, setEventos] = useState([])
+  const [eventosCargando, setEventosCargando] = useState(true)
   const [busqueda, setBusqueda] = useState("")
 
   const [correoRemitente, setCorreoRemitente] = useState("")
@@ -27,6 +87,14 @@ function Eventos() {
   
   const [resultado, setResultado] = useState("")
   const [resultadoGuardado, setResultadoGuardado] = useState("")
+
+  const [impactoFinanciero, setImpactoFinanciero] = useState(null)
+  const [impactoFinancieroCargando, setImpactoFinancieroCargando] = useState(false)
+  const [impactoFinancieroError, setImpactoFinancieroError] = useState("")
+
+  const [correlacion, setCorrelacion] = useState(null)
+  const [correlacionCargando, setCorrelacionCargando] = useState(false)
+  const [correlacionError, setCorrelacionError] = useState("")
 
   
 
@@ -61,6 +129,10 @@ function Eventos() {
 
       } catch (error) {
         console.error("Error al obtener eventos:", error)
+      } finally {
+        if (componenteActivo) {
+          setEventosCargando(false)
+        }
       }
     }
 
@@ -79,6 +151,105 @@ function Eventos() {
     }
 
   }, [])
+
+  useEffect(() => {
+    if (
+      seccionDetalle !== "Impacto financiero" ||
+      !eventoSeleccionado?.id
+    ) {
+      return
+    }
+
+    let componenteActivo = true
+
+    async function cargarImpactoFinanciero() {
+      setImpactoFinancieroCargando(true)
+      setImpactoFinancieroError("")
+
+      try {
+        const respuesta = await apiClient.get(
+          `/impacto-financiero/eventos/${eventoSeleccionado.id}`
+        )
+
+        if (componenteActivo) {
+          setImpactoFinanciero(respuesta.data)
+        }
+      } catch (error) {
+        if (!componenteActivo) {
+          return
+        }
+
+        setImpactoFinanciero(null)
+
+        if (error.response?.status === 404) {
+          setImpactoFinancieroError(
+            "Impacto financiero no estimable por falta de contexto."
+          )
+        } else {
+          setImpactoFinancieroError(
+            error.response?.data?.message ||
+            "No se pudo consultar el impacto financiero."
+          )
+        }
+      } finally {
+        if (componenteActivo) {
+          setImpactoFinancieroCargando(false)
+        }
+      }
+    }
+
+    cargarImpactoFinanciero()
+
+    return () => {
+      componenteActivo = false
+    }
+  }, [seccionDetalle, eventoSeleccionado])
+
+  useEffect(() => {
+    if (
+      seccionDetalle !== 'Contexto factoring' ||
+      !eventoSeleccionado?.id
+    ) {
+      return
+    }
+
+    let componenteActivo = true
+
+    async function cargarCorrelacion() {
+      setCorrelacionCargando(true)
+      setCorrelacionError('')
+      setCorrelacion(null)
+
+      try {
+        const respuesta = await apiClient.get(
+          `/correlaciones/eventos/${eventoSeleccionado.id}`
+        )
+
+        if (componenteActivo) {
+          setCorrelacion(respuesta.data)
+        }
+      } catch (error) {
+        if (!componenteActivo) return
+
+        if (error.response?.status !== 404) {
+          setCorrelacionError(
+            error.response?.data?.message ||
+            'No se pudo consultar la correlación.'
+          )
+        }
+      } finally {
+        if (componenteActivo) {
+          setCorrelacionCargando(false)
+        }
+      }
+    }
+
+    cargarCorrelacion()
+
+    return () => {
+      componenteActivo = false
+    }
+  }, [seccionDetalle, eventoSeleccionado?.id])
 
 
   // =====================================================
@@ -423,7 +594,11 @@ function Eventos() {
               TABLA
               ================================================= */}
 
-          <div className="tabla-eventos-container">
+          <div
+            className="tabla-eventos-container"
+            aria-busy={eventosCargando}
+            aria-label={eventosCargando ? 'Cargando eventos' : undefined}
+          >
 
             <table className="tabla-eventos">
 
@@ -442,10 +617,6 @@ function Eventos() {
 
                   <th>
                     Destinatario
-                  </th>
-
-                  <th>
-                    Adjunto
                   </th>
 
                   <th>
@@ -477,7 +648,17 @@ function Eventos() {
 
               <tbody>
 
-                {eventosFiltrados.map((evento) => (
+                {eventosCargando && Array.from({ length: 5 }, (_, fila) => (
+                  <tr key={`cargando-${fila}`} aria-hidden="true">
+                    {Array.from({ length: 8 }, (_, columna) => (
+                      <td key={columna}>
+                        <GhostLoading className="tabla-ghost-cell" />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+
+                {!eventosCargando && eventosFiltrados.map((evento) => (
 
                   <tr key={evento.id}>
 
@@ -494,11 +675,6 @@ function Eventos() {
 
                     <td>
                       {evento.destinatario}
-                    </td>
-
-
-                    <td>
-                      {evento.archivos?.map((archivo) => archivo.nombre).join(", ")}
                     </td>
 
 
@@ -546,6 +722,14 @@ function Eventos() {
                   </tr>
 
                 ))}
+
+                {!eventosCargando && eventosFiltrados.length === 0 && (
+                  <tr>
+                    <td className="tabla-vacia" colSpan={8}>
+                      No hay eventos registrados.
+                    </td>
+                  </tr>
+                )}
 
               </tbody>
 
@@ -605,6 +789,17 @@ function Eventos() {
               onClick={() => setSeccionDetalle("Resumen")}
             >
               Resumen
+            </button>
+
+            <button
+              className={
+                seccionDetalle === "Archivos adjuntos y enlaces"
+                  ? "tab-activa"
+                  : ""
+              }
+              onClick={() => setSeccionDetalle("Archivos adjuntos y enlaces")}
+            >
+              Archivos adjuntos y enlaces
             </button>
 
             <button
@@ -699,15 +894,6 @@ function Eventos() {
               <p>
                 <strong>Clasificación:</strong>
                 {eventoSeleccionado.clasificacion || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Adjunto:</strong>
-                {eventoSeleccionado.archivos?.length > 0
-                  ? eventoSeleccionado.archivos
-                      .map((archivo) => archivo.nombre || "Archivo adjunto")
-                      .join(", ")
-                  : "Sin adjuntos"}
               </p>
 
             </div>
@@ -992,6 +1178,365 @@ function Eventos() {
 
 </div>
 )}
+
+          {seccionDetalle === "Contexto factoring" && (
+            <section className="correlacion-panel" aria-live="polite">
+              {correlacionCargando && (
+                <div className="detalle-card correlacion-mensaje" aria-busy="true">
+                  <h2>Contexto factoring</h2>
+                  <div className="detalle-ghost-grid">
+                    {Array.from({ length: 3 }, (_, indice) => (
+                      <GhostLoading className="detalle-ghost-line" key={indice} />
+                    ))}
+                  </div>
+                  <GhostLoading className="detalle-ghost-line" />
+                  <GhostLoading className="detalle-ghost-line detalle-ghost-line-corta" />
+                </div>
+              )}
+
+              {!correlacionCargando && correlacionError && (
+                <div className="detalle-card correlacion-mensaje" role="alert">
+                  <h2>Contexto factoring</h2>
+                  <p>{correlacionError}</p>
+                </div>
+              )}
+
+              {!correlacionCargando && !correlacionError && !correlacion && (
+                <div className="detalle-card correlacion-mensaje">
+                  <h2>Contexto factoring</h2>
+                  <p>No hay un resultado de correlación disponible para este evento.</p>
+                </div>
+              )}
+
+              {!correlacionCargando && !correlacionError && correlacion && (
+                <>
+                  <div className="detalle-card correlacion-resumen">
+                    <div className="correlacion-estado-linea">
+                      <div>
+                        <span className="correlacion-etiqueta">Estado</span>
+                        <h2>
+                          {nombresEstadoCorrelacion[correlacion.estado] || correlacion.estado}
+                        </h2>
+                      </div>
+                      <div className={`correlacion-estado correlacion-estado-${String(correlacion.estado || '').toLowerCase()}`}>
+                        {nombresConfianzaCorrelacion[correlacion.nivelConfianza] || 'No determinada'}
+                        <small>Confianza</small>
+                      </div>
+                    </div>
+
+                    <div className="correlacion-entidades">
+                      <div>
+                        <span>Cliente relacionado</span>
+                        <strong>{correlacion.clienteRazonSocial || 'No identificado'}</strong>
+                        {correlacion.clienteId != null && <small>ID {correlacion.clienteId}</small>}
+                      </div>
+                      <div>
+                        <span>Deudor relacionado</span>
+                        <strong>{correlacion.deudorRazonSocial || 'No identificado'}</strong>
+                        {correlacion.deudorId != null && <small>ID {correlacion.deudorId}</small>}
+                      </div>
+                      <div>
+                        <span>Calculado</span>
+                        <strong>
+                          {correlacion.fecha
+                            ? new Date(correlacion.fecha).toLocaleString('es-PE')
+                            : 'No disponible'}
+                        </strong>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="detalle-card correlacion-criterios">
+                    <h2>Comparación con el contexto</h2>
+                    <div className="correlacion-tabla-contenedor">
+                      <table className="correlacion-tabla">
+                        <thead>
+                          <tr>
+                            <th>Criterio</th>
+                            <th>Resultado</th>
+                          </tr>
+                        </thead>
+                        <tbody>
+                          {criteriosCorrelacion.map(({ campo, nombre }) => {
+                            const valor = correlacion.coincidencia?.[campo]
+                            const resultadoCriterio = estadoCriterioCorrelacion(valor)
+                            const claseResultado = valor === true
+                              ? 'coincide'
+                              : valor === false
+                                ? 'inconsistente'
+                                : 'no-evaluable'
+
+                            return (
+                              <tr key={campo}>
+                                <th scope="row">{nombre}</th>
+                                <td>
+                                  <span className={`correlacion-resultado correlacion-resultado-${claseResultado}`}>
+                                    {resultadoCriterio}
+                                  </span>
+                                </td>
+                              </tr>
+                            )
+                          })}
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
+
+                  <div className="detalle-card correlacion-inconsistencias">
+                    <h2>Inconsistencias detectadas</h2>
+                    {criteriosCorrelacion.some(({ campo }) => correlacion.coincidencia?.[campo] === false) ? (
+                      <ul>
+                        {criteriosCorrelacion
+                          .filter(({ campo }) => correlacion.coincidencia?.[campo] === false)
+                          .map(({ campo, nombre }) => <li key={campo}>{nombre}</li>)}
+                      </ul>
+                    ) : criteriosCorrelacion.some(({ campo }) => correlacion.coincidencia?.[campo] != null) ? (
+                      <p>No se detectaron inconsistencias en los criterios evaluados.</p>
+                    ) : (
+                      <p>No hay información suficiente para evaluar inconsistencias.</p>
+                    )}
+                  </div>
+                </>
+              )}
+            </section>
+          )}
+
+          {seccionDetalle === "Impacto financiero" && (
+            <div className="impacto-financiero">
+
+              {impactoFinancieroCargando && (
+                <div className="detalle-card impacto-estado" aria-busy="true">
+                  <h2>Impacto financiero</h2>
+                  <GhostLoading className="detalle-ghost-title" />
+                  <div className="detalle-ghost-grid">
+                    {Array.from({ length: 3 }, (_, indice) => (
+                      <GhostLoading className="detalle-ghost-line" key={indice} />
+                    ))}
+                  </div>
+                  <GhostLoading className="detalle-ghost-line" />
+                </div>
+              )}
+
+              {!impactoFinancieroCargando && impactoFinancieroError && (
+                <div className="detalle-card impacto-estado">
+                  <h2>Impacto financiero</h2>
+                  <p>{impactoFinancieroError}</p>
+                </div>
+              )}
+
+              {!impactoFinancieroCargando && !impactoFinancieroError && impactoFinanciero && (
+                <>
+                  <div className="detalle-cards impacto-resumen-cards">
+                    <div className="detalle-card">
+                      <h2>Resumen del impacto</h2>
+
+                      <div className="impacto-categoria">
+                        <span>Categoría</span>
+                        <strong className={`impacto-categoria-${String(impactoFinanciero.categoria || '').toLowerCase()}`}>
+                          {impactoFinanciero.categoria || 'No estimable'}
+                        </strong>
+                      </div>
+
+                      <div className="detalle-info">
+                        <p>
+                          <strong>Cliente:</strong>{' '}
+                          {impactoFinanciero.razonSocialCliente || 'No disponible'}
+                        </p>
+                        <p>
+                          <strong>RUC:</strong>{' '}
+                          {impactoFinanciero.rucCliente || 'No disponible'}
+                        </p>
+                        <p>
+                          <strong>Moneda:</strong>{' '}
+                          {impactoFinanciero.moneda || 'No disponible'}
+                        </p>
+                      </div>
+
+                      <p className="impacto-aviso">
+                        {impactoFinanciero.mensajePotencial ||
+                          'Impacto financiero estimado; no representa una pérdida confirmada.'}
+                      </p>
+                    </div>
+
+                    <div className="detalle-card">
+                      <h2>Exposición directa</h2>
+
+                      <div className="impacto-monto-principal">
+                        {formatearMontoImpacto(
+                          impactoFinanciero.exposicionDirectaPotencial,
+                          impactoFinanciero.moneda
+                        )}
+                      </div>
+
+                      <div className="detalle-info">
+                        <p>
+                          <strong>Origen:</strong>{' '}
+                          {impactoFinanciero.exposicionDirectaPotencial == null
+                            ? 'No disponible'
+                            : 'Correo'}
+                        </p>
+                        <p>
+                          <strong>Confiabilidad:</strong>{' '}
+                          {nombreConfiabilidad(impactoFinanciero.confiabilidadExposicion)}
+                        </p>
+                      </div>
+                    </div>
+                  </div>
+
+                  <div className="detalle-cards impacto-operacional-cards">
+                    <div className="detalle-card">
+                      <h2>Impacto por interrupción</h2>
+                      <div className="detalle-info">
+                        <p>
+                          <strong>Volumen semanal:</strong>{' '}
+                          {formatearMontoImpacto(
+                            impactoFinanciero.montoSemanal,
+                            impactoFinanciero.moneda
+                          )}
+                        </p>
+                        <p>
+                          <strong>Volumen diario:</strong>{' '}
+                          {formatearMontoImpacto(
+                            impactoFinanciero.montoDiario,
+                            impactoFinanciero.moneda
+                          )}
+                        </p>
+                        <p>
+                          <strong>Días operativos:</strong>{' '}
+                          {impactoFinanciero.diasOperativos ?? 'No estimable'}
+                        </p>
+                        <p>
+                          <strong>Días de interrupción:</strong>{' '}
+                          {impactoFinanciero.diasInterrupcion ?? 'No estimable'}
+                        </p>
+                        <p>
+                          <strong>Volumen potencial afectado:</strong>{' '}
+                          {formatearMontoImpacto(
+                            impactoFinanciero.volumenPotencialAfectado,
+                            impactoFinanciero.moneda
+                          )}
+                        </p>
+                        <p>
+                          <strong>Comisión:</strong>{' '}
+                          {impactoFinanciero.comision == null
+                            ? 'No estimable'
+                            : `${(Number(impactoFinanciero.comision) * 100).toLocaleString('es-PE', {
+                                minimumFractionDigits: 0,
+                                maximumFractionDigits: 6,
+                              })}%`}
+                        </p>
+                        <p>
+                          <strong>Pérdida estimada de ingresos:</strong>{' '}
+                          {formatearMontoImpacto(
+                            impactoFinanciero.perdidaEstimadaIngresos,
+                            impactoFinanciero.moneda
+                          )}
+                        </p>
+                      </div>
+                    </div>
+
+                    <div className="detalle-card">
+                      <h2>Explicación del cálculo</h2>
+                      <p className="impacto-explicacion">
+                        {impactoFinanciero.explicacionCalculo ||
+                          'No existe una explicación disponible para este cálculo.'}
+                      </p>
+
+                      {impactoFinanciero.fuentesCalculo && (
+                        <p className="impacto-fuentes">
+                          <strong>Fuentes:</strong> {impactoFinanciero.fuentesCalculo}
+                        </p>
+                      )}
+
+                      {impactoFinanciero.fechaCalculo && (
+                        <p className="impacto-fecha">
+                          <strong>Fecha de cálculo:</strong>{' '}
+                          {new Date(impactoFinanciero.fechaCalculo).toLocaleString('es-PE')}
+                        </p>
+                      )}
+                    </div>
+                  </div>
+                </>
+              )}
+            </div>
+          )}
+
+          {seccionDetalle === "Archivos adjuntos y enlaces" && (
+            <div className="detalle-recursos">
+
+              <div className="detalle-card detalle-recursos-card">
+                <h2>Archivos adjuntos</h2>
+
+                {eventoSeleccionado.archivos?.length > 0 ? (
+                  <div className="detalle-recursos-lista">
+                    {eventoSeleccionado.archivos.map((archivo, index) => (
+                      <div
+                        className="detalle-recurso"
+                        key={archivo.id || `${archivo.nombre}-${index}`}
+                      >
+                        <div className="detalle-recurso-icono" aria-hidden="true">
+                          📎
+                        </div>
+
+                        <div className="detalle-recurso-contenido">
+                          <strong>{archivo.nombre || "No disponible"}</strong>
+                          <span>
+                            Tipo: {archivo.tipo || "No disponible"}
+                          </span>
+                          <span>
+                            Extensión: {archivo.extension || "No disponible"}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="detalle-recursos-vacio">
+                    No hay archivos adjuntos.
+                  </p>
+                )}
+              </div>
+
+              <div className="detalle-card detalle-recursos-card">
+                <h2>Enlaces</h2>
+
+                {eventoSeleccionado.enlaces?.length > 0 ? (
+                  <div className="detalle-recursos-lista">
+                    {eventoSeleccionado.enlaces.map((enlace, index) => (
+                      <div
+                        className="detalle-recurso"
+                        key={enlace.id || `${enlace.url}-${index}`}
+                      >
+                        <div className="detalle-recurso-icono" aria-hidden="true">
+                          🔗
+                        </div>
+
+                        <div className="detalle-recurso-contenido">
+                          {enlace.url ? (
+                            <span
+                              className="detalle-recurso-enlace"
+                            >
+                              {enlace.url}
+                            </span>
+                          ) : (
+                            <strong>No disponible</strong>
+                          )}
+                          <span>
+                            Dominio: {enlace.dominio || "No disponible"}
+                          </span>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="detalle-recursos-vacio">
+                    No hay enlaces.
+                  </p>
+                )}
+              </div>
+
+            </div>
+          )}
 
 </div>
 )}

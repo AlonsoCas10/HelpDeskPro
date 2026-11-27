@@ -9,9 +9,9 @@ import java.time.format.DateTimeParseException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import com.helpdeskpro.helpdeskpro_backend.enums.EstadoConexion;
 import com.helpdeskpro.helpdeskpro_backend.model.Archivo;
 import com.helpdeskpro.helpdeskpro_backend.model.Enlace;
-import com.helpdeskpro.helpdeskpro_backend.model.EstadoConexion;
 import com.helpdeskpro.helpdeskpro_backend.model.Evento;
 import com.helpdeskpro.helpdeskpro_backend.repository.EventoRepository;
 
@@ -20,14 +20,17 @@ public class GoogleGmailEventPersistenceService {
 
     private final EventoRepository eventoRepository;
     private final EventoService eventoService;
+    private final CorrelacionService correlacionService;
 
 
     public GoogleGmailEventPersistenceService(
             EventoRepository eventoRepository,
-            EventoService eventoService) {
+            EventoService eventoService,
+            CorrelacionService correlacionService) {
 
         this.eventoRepository = eventoRepository;
         this.eventoService = eventoService;
+        this.correlacionService = correlacionService;
     }
 
 
@@ -94,9 +97,9 @@ public class GoogleGmailEventPersistenceService {
          * código INC-XXX
          */
 
-        return eventoService.guardarEvento(
-            evento
-        );
+        Evento eventoGuardado = eventoService.guardarEvento(evento);
+        correlacionService.correlacionar(eventoGuardado);
+        return eventoGuardado;
     }
 
 
