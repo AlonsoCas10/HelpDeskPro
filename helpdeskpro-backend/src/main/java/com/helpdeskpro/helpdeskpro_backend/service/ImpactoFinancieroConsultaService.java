@@ -26,19 +26,21 @@ public class ImpactoFinancieroConsultaService {
                                 + eventoId + "."
                 ));
 
-        String mensajePotencial = incidencia.getExplicacionCalculo() == null
-                || incidencia.getExplicacionCalculo().isBlank()
-                ? "Impacto financiero no estimable por falta de información suficiente."
-                : "Impacto financiero estimado; no representa una pérdida confirmada.";
+        boolean estimable = incidencia.getCliente() != null
+            && (incidencia.getPerdidaPotencialDirecta() != null
+                || incidencia.getVolumenPotencialPorInterrupcion() != null);
+        String mensajePotencial = estimable
+            ? "Impacto financiero estimado; no representa una pérdida confirmada."
+            : "Impacto financiero no estimable por falta de contexto.";
 
         return new ImpactoFinancieroResponse(
                 incidencia.getId(),
                 incidencia.getEvento().getId(),
                 incidencia.getEvento().getCodigo(),
-                incidencia.getCliente().getId(),
-                incidencia.getCliente().getRuc(),
-                incidencia.getCliente().getRazonSocial(),
-                incidencia.getMoneda().getNombre(),
+                incidencia.getCliente() == null ? null : incidencia.getCliente().getId(),
+                incidencia.getCliente() == null ? null : incidencia.getCliente().getRuc(),
+                incidencia.getCliente() == null ? null : incidencia.getCliente().getRazonSocial(),
+                incidencia.getMoneda() == null ? null : incidencia.getMoneda().getNombre(),
                 incidencia.getCategoria() == null
                         ? null
                         : normalizarCategoria(incidencia.getCategoria().name()),

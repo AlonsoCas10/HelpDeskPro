@@ -20,14 +20,17 @@ public class GoogleGmailEventPersistenceService {
 
     private final EventoRepository eventoRepository;
     private final EventoService eventoService;
+    private final CorrelacionService correlacionService;
 
 
     public GoogleGmailEventPersistenceService(
             EventoRepository eventoRepository,
-            EventoService eventoService) {
+            EventoService eventoService,
+            CorrelacionService correlacionService) {
 
         this.eventoRepository = eventoRepository;
         this.eventoService = eventoService;
+        this.correlacionService = correlacionService;
     }
 
 
@@ -94,9 +97,9 @@ public class GoogleGmailEventPersistenceService {
          * código INC-XXX
          */
 
-        return eventoService.guardarEvento(
-            evento
-        );
+        Evento eventoGuardado = eventoService.guardarEvento(evento);
+        correlacionService.correlacionar(eventoGuardado);
+        return eventoGuardado;
     }
 
 

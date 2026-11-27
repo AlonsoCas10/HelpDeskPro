@@ -86,6 +86,7 @@ function Configuracion({ esAdministrador = false }) {
   const [archivoDeudores, setArchivoDeudores] = useState(null)
   const [deudoresExcel, setDeudoresExcel] = useState([])
   const [mostrarDeudores, setMostrarDeudores] = useState(false)
+  const [errorDeudoresExcel, setErrorDeudoresExcel] = useState('')
 
   // ==========================================
   // PERFIL DE RIESGO
@@ -338,6 +339,7 @@ function Configuracion({ esAdministrador = false }) {
     setArchivoDeudores(archivo)
     setMostrarDeudores(false)
     setDeudoresExcel([])
+    setErrorDeudoresExcel('')
 
     try {
 
@@ -367,6 +369,33 @@ function Configuracion({ esAdministrador = false }) {
           }
         )
 
+      if (datosExcel.length === 0) {
+        throw new Error('El Excel de deudores no contiene registros.')
+      }
+
+      const encabezados = Object.keys(datosExcel[0])
+      const tieneRucCliente = encabezados.some((encabezado) =>
+        ['rucCliente', 'ruc cliente', 'ruc del cliente', 'ruc cliente relacionado']
+          .some((alias) => normalizarEncabezado(alias) === normalizarEncabezado(encabezado))
+      )
+
+      if (!tieneRucCliente) {
+        throw new Error('Agrega la columna "RUC Cliente" al Excel de deudores.')
+      }
+
+      const filaSinRucCliente = datosExcel.findIndex((deudor) =>
+        !String(valorCliente(deudor, [
+          'rucCliente',
+          'ruc cliente',
+          'ruc del cliente',
+          'ruc cliente relacionado',
+        ])).trim()
+      )
+
+      if (filaSinRucCliente >= 0) {
+        throw new Error(`Falta el RUC Cliente en la fila ${filaSinRucCliente + 2}.`)
+      }
+
       setDeudoresExcel(datosExcel)
 
     } catch (error) {
@@ -378,9 +407,10 @@ function Configuracion({ esAdministrador = false }) {
 
       setArchivoDeudores(null)
       setDeudoresExcel([])
+      setErrorDeudoresExcel(error.message || 'No se pudo leer el archivo Excel de deudores.')
 
       alert(
-        "No se pudo leer el archivo Excel de deudores."
+        error.message || "No se pudo leer el archivo Excel de deudores."
       )
 
     }
@@ -651,11 +681,6 @@ function Configuracion({ esAdministrador = false }) {
         datosDeudores.append(
           "archivo",
           archivoDeudores
-        )
-
-        datosDeudores.append(
-          "configuracionEmpresaId",
-          configuracionEmpresaId
         )
 
         await apiClient.post(
@@ -1736,7 +1761,7 @@ function Configuracion({ esAdministrador = false }) {
               <div className="asistente-campo">
 
                 <label>
-                  Deudores
+                  Deudores (RUC Cliente requerido)
                 </label>
 
 
@@ -1773,6 +1798,12 @@ function Configuracion({ esAdministrador = false }) {
 
                   </p>
 
+                )}
+
+                {errorDeudoresExcel && (
+                  <p role="alert" className="integraciones-error">
+                    {errorDeudoresExcel}
+                  </p>
                 )}
 
 

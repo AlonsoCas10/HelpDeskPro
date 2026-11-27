@@ -1,9 +1,12 @@
 package com.helpdeskpro.helpdeskpro_backend.model;
 
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import jakarta.persistence.*;
 import lombok.*;
 
 import java.math.BigDecimal;
+import java.util.ArrayList;
+import java.util.List;
 
 @Entity
 @Table(name = "cliente")
@@ -21,6 +24,16 @@ public class Cliente {
     @ManyToOne
     @JoinColumn(name = "configuracion_empresa_id")
     private ConfiguracionEmpresa configuracionEmpresa;
+
+    @Builder.Default
+    @JsonIgnore
+    @OneToMany(
+        mappedBy = "cliente",
+        fetch = FetchType.LAZY,
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    private List<ClienteDeudor> relacionesDeudores = new ArrayList<>();
 
     private String razonSocial;
     private String ruc;

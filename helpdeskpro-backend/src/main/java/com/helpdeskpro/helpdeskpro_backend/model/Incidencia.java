@@ -29,10 +29,9 @@ public class Incidencia {
     )
     private Evento evento;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
-        name = "id_cliente",
-        nullable = false
+        name = "id_cliente"
     )
     private Cliente cliente;
 
@@ -79,10 +78,9 @@ public class Incidencia {
     @Column(name = "explicacion_calculo")
     private String explicacionCalculo;
 
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(
         name = "idMoneda",
-        nullable = false,
         referencedColumnName = "id"
     )
     private Moneda moneda;

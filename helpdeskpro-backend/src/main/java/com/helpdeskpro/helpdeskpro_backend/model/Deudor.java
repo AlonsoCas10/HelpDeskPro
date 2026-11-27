@@ -1,22 +1,38 @@
 package com.helpdeskpro.helpdeskpro_backend.model;
 
-import jakarta.persistence.Entity;
-import jakarta.persistence.GeneratedValue;
-import jakarta.persistence.GenerationType;
-import jakarta.persistence.Id;
-import jakarta.persistence.JoinColumn;
-import jakarta.persistence.ManyToOne;
-import jakarta.persistence.Table;
+import java.util.ArrayList;
+import java.util.List;
+
+import com.fasterxml.jackson.annotation.JsonIgnore;
+
+import jakarta.persistence.*;
+import lombok.*;
 
 @Entity
-@Table(name = "deudor")
+@Table(
+    name = "deudor",
+    uniqueConstraints = {
+        @UniqueConstraint(
+            name = "UK_deudor_ruc",
+            columnNames = "ruc"
+        )
+    }
+)
+@Getter
+@Setter
+@NoArgsConstructor
+@AllArgsConstructor
+@Builder
 public class Deudor {
 
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
+    @Column(name = "razon_social", length = 50, nullable = false)
     private String razonSocial;
+
+    @Column(name = "ruc", length = 11, nullable = false, unique = true)
     private String ruc;
 
     private String dominioAutorizado;
@@ -24,66 +40,13 @@ public class Deudor {
 
     private boolean activo;
 
-    @ManyToOne
-    @JoinColumn(name = "configuracion_empresa_id")
-    private ConfiguracionEmpresa configuracionEmpresa;
-
-    public Deudor() {
-    }
-
-    public Long getId() {
-        return id;
-    }
-
-    public void setId(Long id) {
-        this.id = id;
-    }
-
-    public String getRazonSocial() {
-        return razonSocial;
-    }
-
-    public void setRazonSocial(String razonSocial) {
-        this.razonSocial = razonSocial;
-    }
-
-    public String getRuc() {
-        return ruc;
-    }
-
-    public void setRuc(String ruc) {
-        this.ruc = ruc;
-    }
-
-    public String getDominioAutorizado() {
-        return dominioAutorizado;
-    }
-
-    public void setDominioAutorizado(String dominioAutorizado) {
-        this.dominioAutorizado = dominioAutorizado;
-    }
-
-    public String getCorreoAutorizado() {
-        return correoAutorizado;
-    }
-
-    public void setCorreoAutorizado(String correoAutorizado) {
-        this.correoAutorizado = correoAutorizado;
-    }
-
-    public boolean isActivo() {
-        return activo;
-    }
-
-    public void setActivo(boolean activo) {
-        this.activo = activo;
-    }
-
-    public ConfiguracionEmpresa getConfiguracionEmpresa() {
-        return configuracionEmpresa;
-    }
-
-    public void setConfiguracionEmpresa(ConfiguracionEmpresa configuracionEmpresa) {
-        this.configuracionEmpresa = configuracionEmpresa;
-    }
+    @Builder.Default
+    @JsonIgnore
+    @OneToMany(
+        mappedBy = "deudor",
+        fetch = FetchType.LAZY,
+        cascade = CascadeType.ALL,
+        orphanRemoval = true
+    )
+    private List<ClienteDeudor> relacionesClientes = new ArrayList<>();
 }
