@@ -32,7 +32,6 @@ const TABLAS = [
       { titulo: 'Tiempo de interrupción', valor: (fila) => fila.tiempoInterrupcion },
       { titulo: 'VIP', valor: (fila) => siNo(fila.vip) },
       { titulo: 'Estado', valor: (fila) => estado(fila.activo) },
-      { titulo: 'Configuración', valor: configuracion },
     ],
   },
   {
@@ -45,7 +44,6 @@ const TABLAS = [
       { titulo: 'Dominio autorizado', valor: (fila) => fila.dominioAutorizado },
       { titulo: 'Correo autorizado', valor: (fila) => fila.correoAutorizado },
       { titulo: 'Estado', valor: (fila) => estado(fila.activo) },
-      { titulo: 'Configuración', valor: configuracion },
     ],
   },
   {
@@ -56,7 +54,6 @@ const TABLAS = [
       { titulo: 'Nombre', valor: (fila) => fila.nombre },
       { titulo: 'Correo', valor: (fila) => fila.correo },
       { titulo: 'Área', valor: (fila) => fila.area },
-      { titulo: 'Configuración', valor: configuracion },
     ],
   },
 ]

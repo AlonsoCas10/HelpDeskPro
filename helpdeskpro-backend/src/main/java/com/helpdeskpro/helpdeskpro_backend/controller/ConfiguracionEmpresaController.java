@@ -18,6 +18,13 @@ public class ConfiguracionEmpresaController {
         this.service = service;
     }
 
+    @GetMapping
+    public ResponseEntity<ConfiguracionEmpresa> obtenerActual() {
+        return service.obtenerActual()
+                .map(ResponseEntity::ok)
+                .orElseGet(() -> ResponseEntity.noContent().build());
+    }
+
     @PostMapping
     public ResponseEntity<?> guardar(@RequestBody ConfiguracionEmpresa configuracion) {
         try {

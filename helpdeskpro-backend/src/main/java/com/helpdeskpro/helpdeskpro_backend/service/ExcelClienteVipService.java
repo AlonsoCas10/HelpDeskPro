@@ -7,6 +7,7 @@ import com.helpdeskpro.helpdeskpro_backend.repository.ConfiguracionEmpresaReposi
 
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.math.BigDecimal;
@@ -14,6 +15,8 @@ import java.util.HashMap;
 import java.util.Locale;
 import java.util.Map;
 import java.util.Optional;
+import java.util.HashSet;
+import java.util.Set;
 
 @Service
 public class ExcelClienteVipService {
@@ -30,7 +33,8 @@ public class ExcelClienteVipService {
                 configuracionEmpresaRepository;
     }
 
-    public int importarClientesVip(
+        @Transactional
+        public int importarClientesVip(
             MultipartFile archivo,
             Long configuracionEmpresaId) throws Exception {
 
@@ -44,6 +48,7 @@ public class ExcelClienteVipService {
         );
 
         int procesados = 0;
+        Set<String> rucsImportados = new HashSet<>();
 
         // ==========================================
         // BUSCAR CONFIGURACIÓN DE EMPRESA
@@ -373,6 +378,8 @@ public class ExcelClienteVipService {
 
                 if (tieneColumna(columnas, "activo", "estado")) {
                     cliente.setActivo(activo);
+                                } else {
+                                        cliente.setActivo(true);
                 }
 
                 // ==========================================
@@ -388,9 +395,16 @@ public class ExcelClienteVipService {
                 // ==========================================
 
                 repository.save(cliente);
+                                rucsImportados.add(ruc);
 
                 procesados++;
             }
+
+                        repository.findByConfiguracionEmpresa_Id(configuracionEmpresaId)
+                                        .stream()
+                                        .filter(cliente -> !rucsImportados.contains(cliente.getRuc()))
+                                        .forEach(cliente -> cliente.setActivo(false));
+                        repository.flush();
 
         } finally {
 
