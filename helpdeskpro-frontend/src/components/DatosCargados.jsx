@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import '../App.css'
 import apiClient from '../api/apiClient'
+import GhostLoading from './GhostLoading'
 
 const siNo = (valor) => (valor ? 'Sí' : 'No')
 const estado = (valor) => (valor ? 'Activo' : 'Inactivo')
@@ -139,7 +140,11 @@ function DatosCargados() {
               {resultado?.filas ? ` (${resultado.filas.length})` : ''}
             </h3>
 
-            <div className="tabla-eventos-container tabla-scroll">
+            <div
+              className="tabla-eventos-container tabla-scroll"
+              aria-busy={!resultado}
+              aria-label={!resultado ? `Cargando ${tabla.titulo.toLowerCase()}` : undefined}
+            >
 
               <table className="tabla-eventos">
 
@@ -165,13 +170,22 @@ function DatosCargados() {
                     </tr>
                   ))}
 
-                  {(!resultado || resultado.error || resultado.filas.length === 0) && (
+                  {!resultado && Array.from({ length: 4 }, (_, fila) => (
+                    <tr key={`cargando-${fila}`} aria-hidden="true">
+                      {tabla.columnas.map((columna) => (
+                        <td key={columna.titulo}>
+                          <GhostLoading className="tabla-ghost-cell" />
+                        </td>
+                      ))}
+                    </tr>
+                  ))}
+
+                  {(resultado?.error || resultado?.filas.length === 0) && (
                     <tr>
                       <td
                         className="tabla-vacia"
                         colSpan={tabla.columnas.length}
                       >
-                        {!resultado && 'Cargando...'}
                         {resultado?.error && 'No se pudieron consultar estos datos.'}
                         {resultado?.filas && 'No hay datos cargados.'}
                       </td>

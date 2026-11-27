@@ -4,11 +4,13 @@ import Eventos from './Eventos'
 import { useState, useEffect } from 'react'
 import Configuracion from './Configuracion'
 import apiClient from '../api/apiClient'
+import GhostLoading from './GhostLoading'
 
 function Dashboard({ usuario, cerrarSesion, esAdministrador }) {
 
   const [pagina, setPagina] = useState("panel")
   const [eventos, setEventos] = useState([])
+  const [eventosCargando, setEventosCargando] = useState(true)
   const eventosAltoRiesgo = eventos.filter((evento) => {
   const score = Number(evento.riskScore)
 
@@ -132,6 +134,10 @@ useEffect(() => {
       }
     } catch (error) {
       console.error('Error al cargar eventos del Dashboard:', error)
+    } finally {
+      if (activo) {
+        setEventosCargando(false)
+      }
     }
   }
 
@@ -246,21 +252,21 @@ useEffect(() => {
         Bienvenido a FactSafe
       </p>
 
-      <div className="dashboard-cards">
+      <div className="dashboard-cards" aria-busy={eventosCargando}>
 
         <div className="dashboard-card">
         <h3>Eventos críticos</h3>
-        <p>{eventosCriticos}</p>
+        <p>{eventosCargando ? <GhostLoading className="dashboard-ghost-value" /> : eventosCriticos}</p>
       </div>
 
         <div className="dashboard-card">
         <h3>Eventos de alto riesgo</h3>
-        <p>{eventosAltoRiesgo}</p>
+        <p>{eventosCargando ? <GhostLoading className="dashboard-ghost-value" /> : eventosAltoRiesgo}</p>
       </div>
 
         <div className="dashboard-card">
         <h3>Eventos analizados</h3>
-        <p>{eventos.length}</p>
+        <p>{eventosCargando ? <GhostLoading className="dashboard-ghost-value" /> : eventos.length}</p>
       </div>
 
         
@@ -275,7 +281,9 @@ useEffect(() => {
         <div className="dashboard-card">
         <h3>Risk Score general</h3>
         <p>
-          {riskScoreGeneral !== null
+          {eventosCargando
+            ? <GhostLoading className="dashboard-ghost-value" />
+            : riskScoreGeneral !== null
             ? `${riskScoreGeneral}/100`
             : "Sin datos"}
         </p>
@@ -289,7 +297,13 @@ useEffect(() => {
  <div className="dashboard-grafico">
   <h2>Eventos por clasificación</h2>
 
-  <div className="grafico-barras">
+  {eventosCargando ? (
+    <div className="dashboard-ghost-bars" aria-label="Cargando clasificación de eventos">
+      {Array.from({ length: 4 }, (_, indice) => (
+        <GhostLoading className="dashboard-ghost-bar" key={indice} />
+      ))}
+    </div>
+  ) : <div className="grafico-barras">
     {[
       { nombre: "Bajo", cantidad: eventosPorClasificacion.bajo, color: "#22c55e" },
       { nombre: "Medio", cantidad: eventosPorClasificacion.medio, color: "#eab308" },
@@ -319,14 +333,16 @@ useEffect(() => {
         </div>
       )
     })}
-  </div>
+  </div>}
 
  </div>
 
 <div className="dashboard-grafico">
   <h2>Distribución de riesgos</h2>
 
-  {totalEventosClasificados > 0 ? (
+  {eventosCargando ? (
+    <GhostLoading className="dashboard-ghost-donut" />
+  ) : totalEventosClasificados > 0 ? (
     <>
       <div
         className="grafico-circular"
@@ -399,7 +415,17 @@ useEffect(() => {
       </thead>
 
       <tbody>
-        {eventosRecientes.map((evento) => {
+        {eventosCargando && Array.from({ length: 5 }, (_, fila) => (
+          <tr key={`cargando-${fila}`} aria-hidden="true">
+            {Array.from({ length: 6 }, (_, columna) => (
+              <td key={columna}>
+                <GhostLoading className="dashboard-ghost-table-cell" />
+              </td>
+            ))}
+          </tr>
+        ))}
+
+        {!eventosCargando && eventosRecientes.map((evento) => {
           const score = Number(evento.riskScore)
 
           const scoreValido =
@@ -437,7 +463,7 @@ useEffect(() => {
           )
         })}
 
-        {eventosRecientes.length === 0 && (
+        {!eventosCargando && eventosRecientes.length === 0 && (
           <tr>
             <td colSpan={6}>
               No hay eventos registrados.
