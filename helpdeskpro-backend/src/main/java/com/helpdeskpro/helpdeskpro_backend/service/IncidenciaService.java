@@ -1,12 +1,15 @@
 package com.helpdeskpro.helpdeskpro_backend.service;
 
 import com.helpdeskpro.helpdeskpro_backend.enums.CategoriaIncidencia;
+import com.helpdeskpro.helpdeskpro_backend.enums.ConfianzaCorrelacion;
 import com.helpdeskpro.helpdeskpro_backend.enums.ConfiabilidadImpacto;
+import com.helpdeskpro.helpdeskpro_backend.enums.EstadoCorrelacion;
 import com.helpdeskpro.helpdeskpro_backend.model.Cliente;
+import com.helpdeskpro.helpdeskpro_backend.model.Correlacion;
 import com.helpdeskpro.helpdeskpro_backend.model.Evento;
 import com.helpdeskpro.helpdeskpro_backend.model.Incidencia;
 import com.helpdeskpro.helpdeskpro_backend.model.ResultadoImpactoFinanciero;
-import com.helpdeskpro.helpdeskpro_backend.repository.ClienteRepository;
+import com.helpdeskpro.helpdeskpro_backend.repository.CorrelacionRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.IncidenciaRepository;
 
 import org.springframework.stereotype.Service;
@@ -24,15 +27,15 @@ import java.util.stream.Collectors;
 public class IncidenciaService {
 
     private final IncidenciaRepository incidenciaRepository;
-    private final ClienteRepository clienteRepository;
+    private final CorrelacionRepository correlacionRepository;
     private final ImpactoFinancieroService impactoFinancieroService;
 
     public IncidenciaService(
             IncidenciaRepository incidenciaRepository,
-            ClienteRepository clienteRepository,
+            CorrelacionRepository correlacionRepository,
             ImpactoFinancieroService impactoFinancieroService) {
         this.incidenciaRepository = incidenciaRepository;
-        this.clienteRepository = clienteRepository;
+        this.correlacionRepository = correlacionRepository;
         this.impactoFinancieroService = impactoFinancieroService;
     }
 
@@ -47,31 +50,26 @@ public class IncidenciaService {
             return existente.get();
         }
 
-        ClienteCorrelacion correlacion = correlacionPorRemitenteAutorizado(evento);
-        if (correlacion == null || correlacion.cliente().getMoneda() == null) {
-            return null;
-        }
-
-        Cliente cliente = correlacion.cliente();
-        ConfiabilidadImpacto confiabilidad;
-        BigDecimal montoDirecto;
-
-        String moneda = cliente.getMoneda().getNombre();
-        montoDirecto = extraerMontoDirecto(evento, moneda);
-
-        if (montoDirecto == null) {
-            confiabilidad = ConfiabilidadImpacto.NO_ESTIMABLE;
-        } else if (correlacion.porCorreoExacto()) {
-            confiabilidad = ConfiabilidadImpacto.CONFIRMADO_POR_CONTEXTO;
-        } else {
-            confiabilidad = ConfiabilidadImpacto.REFERENCIAL;
-        }
+        Correlacion correlacion = correlacionRepository.findByEvento_Id(evento.getId())
+            .orElse(null);
+        Cliente cliente = clienteConfiable(correlacion) ? correlacion.getCliente() : null;
+        String moneda = cliente == null || cliente.getMoneda() == null
+                ? null
+                : cliente.getMoneda().getNombre();
+        BigDecimal montoDirecto = moneda == null
+                ? null
+                : extraerMontoDirecto(evento, moneda);
 
         ResultadoImpactoFinanciero resultado = impactoFinancieroService.calcular(
-                cliente.getRuc(),
+                cliente,
                 evento.getRiskScore(),
                 montoDirecto
         );
+        ConfiabilidadImpacto confiabilidad = !resultado.estimable() || montoDirecto == null
+                ? ConfiabilidadImpacto.NO_ESTIMABLE
+                : correlacion.getNivelConfianza() == ConfianzaCorrelacion.ALTA
+                        ? ConfiabilidadImpacto.CONFIRMADO_POR_CONTEXTO
+                        : ConfiabilidadImpacto.REFERENCIAL;
 
         Incidencia incidencia = Incidencia.builder()
                 .id("INC-" + String.format("%03d", evento.getId()))
@@ -82,7 +80,7 @@ public class IncidenciaService {
                 .perdidaPotencialPorInterrupcion(resultado.perdidaIngresos())
                 .categoria(convertirCategoria(resultado.categoria()))
                 .fechaCalculo(LocalDateTime.now())
-                .moneda(cliente.getMoneda())
+                .moneda(cliente == null ? null : cliente.getMoneda())
                 .montoSemanal(resultado.montoSemanal())
                 .montoDiario(resultado.montoDiario())
                 .comision(resultado.comision())
@@ -96,46 +94,16 @@ public class IncidenciaService {
         return incidenciaRepository.save(incidencia);
     }
 
-    private ClienteCorrelacion correlacionPorRemitenteAutorizado(Evento evento) {
-        if (evento.getCorreoRemitente() != null) {
-            Optional<Cliente> porCorreo = clienteRepository
-                    .findByCorreoAutorizadoIgnoreCase(evento.getCorreoRemitente().trim());
-
-            if (porCorreo.isPresent()) {
-                return new ClienteCorrelacion(porCorreo.get(), true);
-            }
+    private boolean clienteConfiable(Correlacion correlacion) {
+        if (correlacion == null
+                || correlacion.getCliente() == null
+                || (correlacion.getEstado() != EstadoCorrelacion.CORRELACIONADO
+                        && correlacion.getEstado() != EstadoCorrelacion.PARCIAL)) {
+            return false;
         }
 
-        String ruc = extraerRuc(evento);
-        if (ruc != null) {
-            Optional<Cliente> porRuc = clienteRepository.findByRuc(ruc);
-
-            if (porRuc.isPresent()) {
-                return new ClienteCorrelacion(porRuc.get(), true);
-            }
-        }
-
-        String dominio = evento.getDominioRemitente();
-        if (dominio == null || dominio.isBlank()) {
-            return null;
-        }
-
-        Optional<Cliente> porDominio = clienteRepository
-                .findByDominioAutorizadoIgnoreCase(dominio.trim());
-
-        return porDominio
-                .map(cliente -> new ClienteCorrelacion(cliente, false))
-                .orElse(null);
-    }
-
-    private String extraerRuc(Evento evento) {
-        String texto = ((evento.getAsunto() == null ? "" : evento.getAsunto()) + " "
-                + (evento.getContenidoTexto() == null ? "" : evento.getContenidoTexto()));
-
-        Matcher matcher = Pattern.compile("(?i)\\b(?:RUC\\s*[:#-]?\\s*)?(20\\d{9}|10\\d{9}|15\\d{9}|17\\d{9})\\b")
-                .matcher(texto);
-
-        return matcher.find() ? matcher.group(1) : null;
+        return correlacion.getNivelConfianza() == ConfianzaCorrelacion.ALTA
+                || correlacion.getNivelConfianza() == ConfianzaCorrelacion.MEDIA;
     }
 
     private BigDecimal extraerMontoDirecto(Evento evento, String monedaCliente) {
@@ -220,6 +188,10 @@ public class IncidenciaService {
     }
 
     private String construirExplicacion(ResultadoImpactoFinanciero resultado) {
+        if (!resultado.estimable()) {
+            return resultado.mensaje();
+        }
+
         StringBuilder texto = new StringBuilder("Estimación potencial, no pérdida confirmada.");
 
         if (resultado.montoSemanal() != null) {
@@ -255,8 +227,5 @@ public class IncidenciaService {
         }
 
         return texto.toString();
-    }
-
-    private record ClienteCorrelacion(Cliente cliente, boolean porCorreoExacto) {
     }
 }

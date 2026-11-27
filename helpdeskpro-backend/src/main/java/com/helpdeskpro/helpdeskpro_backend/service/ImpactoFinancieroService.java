@@ -3,7 +3,6 @@ package com.helpdeskpro.helpdeskpro_backend.service;
 import com.helpdeskpro.helpdeskpro_backend.model.Cliente;
 import com.helpdeskpro.helpdeskpro_backend.model.ConfiguracionEmpresa;
 import com.helpdeskpro.helpdeskpro_backend.model.ResultadoImpactoFinanciero;
-import com.helpdeskpro.helpdeskpro_backend.repository.ClienteRepository;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,22 +21,13 @@ public class ImpactoFinancieroService {
     private static final BigDecimal VEINTICINCO_PORCIENTO = new BigDecimal("0.25");
     private static final BigDecimal CINCUENTA_PORCIENTO = new BigDecimal("0.50");
 
-    private final ClienteRepository clienteRepository;
-
-    public ImpactoFinancieroService(ClienteRepository clienteRepository) {
-        this.clienteRepository = clienteRepository;
-    }
-
     @Transactional(readOnly = true)
     public ResultadoImpactoFinanciero calcular(
-            String ruc,
+            Cliente cliente,
             Integer riskScore,
             BigDecimal montoDirecto) {
 
         validarMontoDirecto(montoDirecto);
-
-        Cliente cliente = clienteRepository.findByRuc(ruc)
-                .orElse(null);
 
         if (cliente == null) {
             return noEstimable(
@@ -57,6 +47,10 @@ public class ImpactoFinancieroService {
         String nivelRiesgo = clasificarRiesgo(riskScore);
         List<String> advertencias = new ArrayList<>();
         Map<String, String> fuentes = new LinkedHashMap<>();
+        fuentes.put("cliente", "Cliente identificado por Correlación; contexto de Data Helper");
+        if (moneda != null) {
+            fuentes.put("moneda", "Data Helper");
+        }
 
         BigDecimal montoSemanal = cliente.getMontoSemanal();
         BigDecimal montoDiario = cliente.getMontoDiario();
@@ -132,7 +126,7 @@ public class ImpactoFinancieroService {
 
         BigDecimal exposicionDirecta = montoDirecto;
         if (exposicionDirecta != null) {
-            fuentes.put("exposicionDirecta", "Evento");
+            fuentes.put("exposicionDirecta", "Correo");
         } else {
             advertencias.add(
                     "Exposición directa no estimable porque el evento no contiene un monto."

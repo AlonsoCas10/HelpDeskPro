@@ -61,10 +61,5 @@ public class ConfiguracionEmpresa {
     @Builder.Default
     @JsonIgnore
     @OneToMany(mappedBy = "configuracionEmpresa")
-    private List<Deudor> deudores = new ArrayList<>();
-
-    @Builder.Default
-    @JsonIgnore
-    @OneToMany(mappedBy = "configuracionEmpresa")
     private List<UsuarioCritico> usuariosCriticos = new ArrayList<>();
 }

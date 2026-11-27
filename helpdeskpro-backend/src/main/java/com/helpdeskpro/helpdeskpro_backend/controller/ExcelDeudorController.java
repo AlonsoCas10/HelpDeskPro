@@ -17,8 +17,7 @@ public class ExcelDeudorController {
 
     @PostMapping("/importar")
     public ResponseEntity<String> importarDeudores(
-            @RequestParam("archivo") MultipartFile archivo,
-            @RequestParam("configuracionEmpresaId") Long configuracionEmpresaId) {
+            @RequestParam("archivo") MultipartFile archivo) {
 
         try {
 
@@ -42,28 +41,22 @@ public class ExcelDeudorController {
                     "Tipo: " + archivo.getContentType()
             );
 
-            System.out.println(
-                    "Configuración de empresa ID: "
-                            + configuracionEmpresaId
-            );
-
             System.out.println("======================================");
 
             // ==========================================
             // PROCESAR EXCEL
             // ==========================================
 
-            int procesados =
-                    service.importarDeudores(
-                            archivo,
-                            configuracionEmpresaId
-                    );
+            int procesados = service.importarDeudores(archivo);
 
             return ResponseEntity.ok(
                     "Importación completada. Deudores procesados: "
                             + procesados
             );
 
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(
+                    "No se pudo procesar el archivo Excel: " + e.getMessage());
         } catch (Exception e) {
 
             e.printStackTrace();

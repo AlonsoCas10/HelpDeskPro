@@ -1,59 +1,48 @@
 package com.helpdeskpro.helpdeskpro_backend.service;
 
 import com.helpdeskpro.helpdeskpro_backend.model.Deudor;
-import com.helpdeskpro.helpdeskpro_backend.model.ConfiguracionEmpresa;
+import com.helpdeskpro.helpdeskpro_backend.model.Cliente;
+import com.helpdeskpro.helpdeskpro_backend.model.ClienteDeudor;
+import com.helpdeskpro.helpdeskpro_backend.repository.ClienteDeudorRepository;
+import com.helpdeskpro.helpdeskpro_backend.repository.ClienteRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.DeudorRepository;
-import com.helpdeskpro.helpdeskpro_backend.repository.ConfiguracionEmpresaRepository;
 
 import org.apache.poi.ss.usermodel.*;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Optional;
+import java.text.Normalizer;
+import java.util.HashMap;
+import java.util.Locale;
+import java.util.Map;
 
 @Service
 public class ExcelDeudorService {
 
     private final DeudorRepository repository;
-    private final ConfiguracionEmpresaRepository configuracionEmpresaRepository;
+    private final ClienteRepository clienteRepository;
+    private final ClienteDeudorRepository clienteDeudorRepository;
 
     public ExcelDeudorService(
             DeudorRepository repository,
-            ConfiguracionEmpresaRepository configuracionEmpresaRepository) {
-
+            ClienteRepository clienteRepository,
+            ClienteDeudorRepository clienteDeudorRepository) {
         this.repository = repository;
-        this.configuracionEmpresaRepository =
-                configuracionEmpresaRepository;
+        this.clienteRepository = clienteRepository;
+        this.clienteDeudorRepository = clienteDeudorRepository;
     }
 
+    @Transactional
     public int importarDeudores(
-            MultipartFile archivo,
-            Long configuracionEmpresaId) throws Exception {
+            MultipartFile archivo) throws Exception {
 
         System.out.println(
                 "===== IMPORTANDO EXCEL DE DEUDORES ====="
         );
 
-        System.out.println(
-                "Configuración de empresa ID: "
-                        + configuracionEmpresaId
-        );
-
         int procesados = 0;
-
-        // ==========================================
-        // BUSCAR CONFIGURACIÓN DE EMPRESA
-        // ==========================================
-
-        ConfiguracionEmpresa configuracion =
-                configuracionEmpresaRepository
-                        .findById(configuracionEmpresaId)
-                        .orElseThrow(() ->
-                                new RuntimeException(
-                                        "No existe la configuración de empresa con ID: "
-                                                + configuracionEmpresaId
-                                )
-                        );
 
         Workbook workbook =
                 WorkbookFactory.create(
@@ -70,6 +59,15 @@ public class ExcelDeudorService {
 
             DataFormatter formatter =
                     new DataFormatter();
+            Map<String, Integer> columnas = construirMapaColumnas(
+                    hoja.getRow(0),
+                    formatter);
+
+            if (!tieneColumna(columnas,
+                    "rucCliente", "ruc cliente", "ruc del cliente", "ruc cliente relacionado")) {
+                throw new IllegalArgumentException(
+                        "El Excel debe incluir la columna RUC Cliente.");
+            }
 
             System.out.println(
                     "Cantidad de filas: "
@@ -101,35 +99,36 @@ public class ExcelDeudorService {
                 // LEER COLUMNAS DEL EXCEL
                 // ==========================================
 
-                // A - RUC
-                String ruc = obtenerTexto(
-                        fila.getCell(0),
-                        formatter
-                );
-
-                // B - Razón social
+                String ruc = obtenerTexto(fila, columnas, formatter, 0, "ruc");
                 String razonSocial = obtenerTexto(
-                        fila.getCell(1),
-                        formatter
-                );
-
-                // C - Dominio autorizado
+                        fila, columnas, formatter, 1, "razonSocial", "razon social");
                 String dominioAutorizado = obtenerTexto(
-                        fila.getCell(2),
-                        formatter
-                );
-
-                // D - Correo autorizado
+                        fila, columnas, formatter, 2, "dominioAutorizado", "dominio autorizado");
                 String correoAutorizado = obtenerTexto(
-                        fila.getCell(3),
-                        formatter
-                );
-
-                // E - Estado
+                        fila, columnas, formatter, 3, "correoAutorizado", "correo autorizado");
                 String estadoTexto = obtenerTexto(
-                        fila.getCell(4),
-                        formatter
-                );
+                        fila, columnas, formatter, 4, "activo", "estado");
+                String rucCliente = obtenerTexto(
+                        fila, columnas, formatter, -1,
+                        "rucCliente", "ruc cliente", "ruc del cliente", "ruc cliente relacionado");
+
+                if (ruc.isEmpty() && razonSocial.isEmpty() && dominioAutorizado.isEmpty()
+                        && correoAutorizado.isEmpty() && estadoTexto.isEmpty()
+                        && rucCliente.isEmpty()) {
+                    continue;
+                }
+
+                if (rucCliente.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "Fila " + (i + 1) + ": falta el RUC del cliente relacionado.");
+                }
+
+                Optional<Cliente> clienteExistente = clienteRepository.findByRuc(rucCliente);
+                if (clienteExistente.isEmpty()) {
+                    throw new IllegalArgumentException(
+                            "Fila " + (i + 1) + ": no existe un cliente con RUC " + rucCliente + ".");
+                }
+                Cliente cliente = clienteExistente.get();
 
 
                 // ==========================================
@@ -278,21 +277,17 @@ public class ExcelDeudorService {
 
 
                 // ==========================================
-                // ASIGNAR CONFIGURACIÓN DE EMPRESA
-                // ==========================================
-
-                deudor.setConfiguracionEmpresa(
-                        configuracion
-                );
-
-
-                // ==========================================
                 // GUARDAR EN BASE DE DATOS
                 // ==========================================
 
-                repository.save(
-                        deudor
-                );
+                Deudor deudorGuardado = repository.save(deudor);
+                if (!clienteDeudorRepository.existsByCliente_IdAndDeudor_Id(
+                        cliente.getId(), deudorGuardado.getId())) {
+                    clienteDeudorRepository.save(ClienteDeudor.builder()
+                            .cliente(cliente)
+                            .deudor(deudorGuardado)
+                            .build());
+                }
 
 
                 procesados++;
@@ -337,4 +332,51 @@ public class ExcelDeudorService {
                 .formatCellValue(celda)
                 .trim();
     }
+
+        private Map<String, Integer> construirMapaColumnas(Row encabezados, DataFormatter formatter) {
+                Map<String, Integer> columnas = new HashMap<>();
+                if (encabezados == null) {
+                        return columnas;
+                }
+                for (Cell celda : encabezados) {
+                        String encabezado = normalizar(obtenerTexto(celda, formatter));
+                        if (!encabezado.isEmpty()) {
+                                columnas.put(encabezado, celda.getColumnIndex());
+                        }
+                }
+                return columnas;
+        }
+
+        private String obtenerTexto(
+                        Row fila,
+                        Map<String, Integer> columnas,
+                        DataFormatter formatter,
+                        int indiceAnterior,
+                        String... nombres) {
+                for (String nombre : nombres) {
+                        Integer indice = columnas.get(normalizar(nombre));
+                        if (indice != null) {
+                                return obtenerTexto(fila.getCell(indice), formatter);
+                        }
+                }
+                return indiceAnterior < 0
+                                ? ""
+                                : obtenerTexto(fila.getCell(indiceAnterior), formatter);
+        }
+
+        private boolean tieneColumna(Map<String, Integer> columnas, String... nombres) {
+                for (String nombre : nombres) {
+                        if (columnas.containsKey(normalizar(nombre))) {
+                                return true;
+                        }
+                }
+                return false;
+        }
+
+        private String normalizar(String valor) {
+                return Normalizer.normalize(valor == null ? "" : valor, Normalizer.Form.NFD)
+                                .replaceAll("\\p{M}", "")
+                                .replaceAll("[^a-zA-Z0-9]", "")
+                                .toLowerCase(Locale.ROOT);
+        }
 }
