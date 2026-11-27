@@ -14,6 +14,7 @@ import org.mockito.junit.jupiter.MockitoExtension;
 
 import com.helpdeskpro.helpdeskpro_backend.model.Evento;
 import com.helpdeskpro.helpdeskpro_backend.repository.EventoRepository;
+import com.helpdeskpro.helpdeskpro_backend.service.CorrelacionService;
 import com.helpdeskpro.helpdeskpro_backend.service.EvaluadorRiesgoService;
 import com.helpdeskpro.helpdeskpro_backend.service.EventoService;
 
@@ -28,6 +29,9 @@ class HU11EventoServiceTest {
 
     @Mock
     private EvaluadorRiesgoService evaluadorRiesgoService;
+
+    @Mock
+    private CorrelacionService correlacionService;
 
     @InjectMocks
     private EventoService eventoService;

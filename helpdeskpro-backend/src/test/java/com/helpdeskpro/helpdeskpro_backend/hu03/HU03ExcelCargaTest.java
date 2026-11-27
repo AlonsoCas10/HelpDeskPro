@@ -28,6 +28,7 @@ import org.springframework.mock.web.MockMultipartFile;
 import com.helpdeskpro.helpdeskpro_backend.model.Cliente;
 import com.helpdeskpro.helpdeskpro_backend.model.ConfiguracionEmpresa;
 import com.helpdeskpro.helpdeskpro_backend.model.Deudor;
+import com.helpdeskpro.helpdeskpro_backend.repository.ClienteDeudorRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.ClienteRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.ConfiguracionEmpresaRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.DeudorRepository;
@@ -46,7 +47,7 @@ class HU03ExcelCargaTest {
         "Monto promedio habitual", "Monto máximo habitual", "VIP", "Estado"
     };
     private static final String[] CABECERA_DEUDORES = {
-        "RUC", "Razón social", "Dominio autorizado", "Correo autorizado", "Estado"
+        "RUC", "Razón social", "Dominio autorizado", "Correo autorizado", "Estado", "RUC Cliente"
     };
 
     @Mock
@@ -54,6 +55,9 @@ class HU03ExcelCargaTest {
 
     @Mock
     private DeudorRepository deudorRepository;
+
+    @Mock
+    private ClienteDeudorRepository clienteDeudorRepository;
 
     @Mock
     private ConfiguracionEmpresaRepository configuracionRepository;
@@ -107,14 +111,19 @@ class HU03ExcelCargaTest {
     }
 
     private ExcelDeudorService deudores() {
-        return new ExcelDeudorService(deudorRepository, configuracionRepository);
+        return new ExcelDeudorService(deudorRepository, clienteRepository, clienteDeudorRepository, configuracionRepository);
     }
 
     @Test
     @DisplayName("HU03-CP-U-09 No guardar una fila de deudor incompleta")
     void HU03_CP_U_09_no_guardar_deudor_incompleto() throws Exception {
+        // Desde el módulo de impacto financiero cada deudor debe referir a un cliente existente.
+        Cliente cliente = new Cliente();
+        cliente.setId(1L);
+        lenient().when(clienteRepository.findByRuc("20999000001")).thenReturn(Optional.of(cliente));
+
         int procesados = deudores().importarDeudores(
-                excel(CABECERA_DEUDORES, new Object[] {"20999000009", "", "qa.invalid", "pagos@qa.invalid", "Activo"}), 1L);
+                excel(CABECERA_DEUDORES, new Object[] {"20999000009", "", "qa.invalid", "pagos@qa.invalid", "Activo", "20999000001"}));
 
         // El servicio solo devuelve un conteo: que la fila se informe como rechazada se comprueba por API (HU03-CP-A-08).
         assertAll(
@@ -142,7 +151,7 @@ class HU03ExcelCargaTest {
 
         assertTrue(clientesGuardados.isEmpty(),
                 "la fila con monto «abc» debe rechazarse, pero se guardó con monto promedio "
-                        + (clientesGuardados.isEmpty() ? "" : clientesGuardados.get(0).getMontoPromedioHabitual()));
+                        + (clientesGuardados.isEmpty() ? "" : clientesGuardados.get(0).getMontoSemanal()));
     }
 
     @Test
@@ -153,8 +162,8 @@ class HU03ExcelCargaTest {
 
         Cliente guardado = clientesGuardados.get(0);
         assertAll(
-                () -> assertNull(guardado.getMontoPromedioHabitual(), "un monto promedio vacío debe quedar ausente, no en 0"),
-                () -> assertNull(guardado.getMontoMaximoHabitual(), "un monto máximo vacío debe quedar ausente, no en 0"));
+                () -> assertNull(guardado.getMontoSemanal(), "un monto promedio vacío debe quedar ausente, no en 0"),
+                () -> assertNull(guardado.getMontoMaximo(), "un monto máximo vacío debe quedar ausente, no en 0"));
     }
 
     @Test
