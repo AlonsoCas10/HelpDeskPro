@@ -2,6 +2,7 @@
 import '../App.css'
 import apiClient from '../api/apiClient'
 import GhostLoading from './GhostLoading'
+import PasosASeguir from './PasosASeguir'
 
 // Cambiar a true para mostrar las secciones que aún no tienen contenido.
 const MOSTRAR_EN_DESARROLLO = false
@@ -241,7 +242,7 @@ function Eventos() {
 
   useEffect(() => {
     if (
-      seccionDetalle !== 'Contexto factoring' ||
+      !['Contexto factoring', 'Pasos a seguir'].includes(seccionDetalle) ||
       !eventoSeleccionado?.id
     ) {
       return
@@ -1553,6 +1554,13 @@ function Eventos() {
             </div>
           )}
 
+          {seccionDetalle === "Pasos a seguir" && (
+            <PasosASeguir
+              evento={eventoSeleccionado}
+              correlacion={correlacionError ? null : correlacion}
+              correlacionCargando={correlacionCargando}
+            />
+          )}
           {seccionDetalle === "Archivos adjuntos y enlaces" && (
             <div className="detalle-recursos">
 
