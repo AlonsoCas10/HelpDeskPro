@@ -26,7 +26,7 @@ Una historia terminada en el backlog puede tener hallazgos abiertos. Los criteri
 |---|---|
 | Frontend | React 19 y Vite |
 | Backend | Spring Boot 4 y Java 21 |
-| Base de datos | SQL Server 2022 |
+| Base de datos | Amazon RDS (SQL Server) |
 | Autenticación | Amazon Cognito |
 | Correo | Gmail API y Google Cloud Pub/Sub |
 | Ejecución | Docker Compose |
@@ -68,7 +68,7 @@ Si cambias `.env`, aplica los cambios con `docker compose up -d --force-recreate
 | Borrar también los datos | `docker compose down -v` |
 | Ejecutar las pruebas del backend | `cd helpdeskpro-backend && ./mvnw test` |
 
-`db-init` debe aparecer como `Exited (0)`: es un servicio de un solo uso.
+La base de datos es Amazon RDS: el backend se conecta con `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` de `.env`. El SQL Server local está obsoleto y solo arranca con `docker compose --profile local-db up -d`.
 
 ## Gmail
 
@@ -93,12 +93,10 @@ Un túnel de Cloudflare publica la demo en internet para que cualquiera la abra 
 
 2. Pide a quien administre Cognito que añada esa dirección, sin barra final, en **Allowed callback URLs** y **Allowed sign-out URLs**.
 
-3. En `.env`, pon esa dirección en estas tres variables. En la última, conserva `localhost` y añade la del túnel después de una coma:
+3. En `.env`, pon esa dirección en `TUNNEL_URL`. Las variables de Cognito y CORS la toman de ahí:
 
    ```properties
-   VITE_COGNITO_REDIRECT_URI=https://….trycloudflare.com
-   VITE_COGNITO_LOGOUT_URI=https://….trycloudflare.com
-   APP_CORS_ALLOWED_ORIGINS=http://localhost:5173,https://….trycloudflare.com
+   TUNNEL_URL=https://….trycloudflare.com
    ```
 
 4. Abre **una terminal nueva** (no cierres la del túnel) y aplica el cambio:

@@ -1,7 +1,9 @@
 name: helpdeskpro-db
 
 services:
+  # Obsoleto: la base oficial es Amazon RDS. Solo arranca con --profile local-db.
   sqlserver:
+    profiles: ["local-db"]
     image: mcr.microsoft.com/mssql/server:2022-latest
     container_name: helpdeskpro-sqlserver
     environment:
@@ -21,6 +23,7 @@ services:
       start_period: 30s
 
   db-init:
+    profiles: ["local-db"]
     image: mcr.microsoft.com/mssql/server:2022-latest
     entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
     command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-i", "/init/init.sql"]
@@ -40,7 +43,7 @@ services:
     image: factsafe-backend:dev
     environment:
       JAVA_TOOL_OPTIONS: -Djava.net.preferIPv4Stack=true
-      DB_HOST: sqlserver
+      DB_HOST: ${DB_HOST}             # Amazon RDS (ver .env)
       APP_CORS_ALLOWED_ORIGINS: ${APP_CORS_ALLOWED_ORIGINS:-http://localhost:5173}
       DB_NAME: ${DB_NAME}
       DB_USER: ${DB_USER}
@@ -61,9 +64,6 @@ services:
       GOOGLE_GMAIL_HISTORICAL_SYNC_ENABLED: ${GOOGLE_GMAIL_HISTORICAL_SYNC_ENABLED:-false}
     ports:
       - "8080:8080"
-    depends_on:
-      db-init:
-        condition: service_completed_successfully
     restart: unless-stopped
     develop:
       watch:
