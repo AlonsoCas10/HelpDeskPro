@@ -4,16 +4,39 @@ import Eventos from './Eventos'
 import { useState, useEffect } from 'react'
 import Configuracion from './Configuracion'
 import apiClient from '../api/apiClient'
+import GhostLoading from './GhostLoading'
+import logo from '../assets/logo.png'
 
 // Cambiar a true para mostrar las secciones que aún no tienen contenido.
 const MOSTRAR_EN_DESARROLLO = false
-import GhostLoading from './GhostLoading'
+
+const formatearMonto = (valor, moneda) => {
+  const texto = Number(valor || 0).toLocaleString('es-PE', {
+    minimumFractionDigits: 2,
+    maximumFractionDigits: 2,
+  })
+  const simbolos = { PEN: 'S/', USD: 'US$', EUR: '€' }
+  const simbolo = simbolos[String(moneda || '').toUpperCase()]
+  return simbolo ? `${simbolo} ${texto}` : moneda ? `${texto} ${moneda}` : texto
+}
+
 
 function Dashboard({ usuario, cerrarSesion, esAdministrador }) {
 
   const [pagina, setPagina] = useState("panel")
   const [eventos, setEventos] = useState([])
   const [eventosCargando, setEventosCargando] = useState(true)
+  const [resumenImpacto, setResumenImpacto] = useState(null)
+  const [resumenCargando, setResumenCargando] = useState(true)
+
+  useEffect(() => {
+    let activo = true
+    apiClient.get('/impacto-financiero/resumen')
+      .then((respuesta) => { if (activo) setResumenImpacto(respuesta.data) })
+      .catch((error) => console.error('Error al cargar el resumen de impacto financiero:', error))
+      .finally(() => { if (activo) setResumenCargando(false) })
+    return () => { activo = false }
+  }, [])
   const eventosAltoRiesgo = eventos.filter((evento) => {
   const score = Number(evento.riskScore)
 
@@ -165,7 +188,7 @@ useEffect(() => {
           {/* LOGO */}
 
           <div className="logo-dashboard">
-              <img src="/src/assets/logo.png" alt="Logo HelpDeskPro" />
+              <img src={logo} alt="Logo HelpDeskPro" />
           </div>
 
 
@@ -277,9 +300,13 @@ useEffect(() => {
 
         
         <div className="dashboard-card">
-          <h3>Pérdida estimada</h3>
+          <h3>Exposición potencial</h3>
           <p className="perdida-estimada-valor">
-            Sin datos
+            {resumenCargando
+              ? <GhostLoading className="dashboard-ghost-value" />
+              : resumenImpacto?.incidenciasEstimables > 0
+              ? formatearMonto(resumenImpacto.exposicionDirectaTotal, resumenImpacto.moneda)
+              : "Sin datos"}
           </p>
         </div>
 
@@ -383,14 +410,93 @@ useEffect(() => {
 <div className="dashboard-grafico">
   <h2>Pérdida potencial estimada</h2>
 
-  <div className="grafico-sin-datos">
-    <p>Información financiera no disponible</p>
-    <span>
-      El impacto financiero se mostrará cuando
-      los eventos estén vinculados con las
-      facturas y sus montos.
-    </span>
-  </div>
+  {resumenCargando ? (
+    <div className="dashboard-ghost-bars" aria-label="Cargando impacto financiero">
+      {Array.from({ length: 3 }, (_, indice) => (
+        <GhostLoading className="dashboard-ghost-bar" key={indice} />
+      ))}
+    </div>
+  ) : !resumenImpacto || resumenImpacto.incidenciasEstimables === 0 ? (
+    <div className="grafico-sin-datos">
+      <p>Aún no hay impacto estimable</p>
+      <span>
+        Se calcula cuando un correo se correlaciona con un cliente
+        cargado en Data Helper (por ejemplo, mencionando su RUC).
+      </span>
+    </div>
+  ) : (
+    <div className="impacto-dashboard">
+      {(() => {
+        const r = resumenImpacto
+        const total = Number(r.exposicionDirectaTotal || 0)
+        const altoCritico = Number(r.exposicionRiesgoAltoCritico || 0)
+        const porcentajeAlto = total > 0 ? Math.round((altoCritico / total) * 100) : 0
+        const cobertura = r.incidenciasTotales > 0
+          ? Math.round((r.incidenciasEstimables / r.incidenciasTotales) * 100)
+          : 0
+        const maximo = Math.max(1, ...r.porNivelRiesgo.map((n) => Number(n.exposicionDirecta)))
+        const colores = { Bajo: '#22c55e', Medio: '#eab308', Alto: '#f97316', 'Crítico': '#ef4444' }
+        const principal = r.porCliente?.[0]
+        return (
+          <>
+            <div className="impacto-dashboard-totales">
+              <div>
+                <span>Exposición potencial total</span>
+                <strong>{formatearMonto(total, r.moneda)}</strong>
+              </div>
+              <div>
+                <span>En correos de riesgo alto o crítico</span>
+                <strong>{formatearMonto(altoCritico, r.moneda)}</strong>
+                <small>{porcentajeAlto} % del total</small>
+              </div>
+              <div>
+                <span>Correos con exposición estimable</span>
+                <strong>{r.incidenciasEstimables} de {r.incidenciasTotales}</strong>
+                <small>
+                  Los otros {r.incidenciasTotales - r.incidenciasEstimables} no identifican
+                  a un cliente cargado ({cobertura} % cubierto)
+                </small>
+              </div>
+            </div>
+
+            <div className="impacto-dashboard-niveles">
+              <span className="impacto-dashboard-subtitulo">
+                Exposición directa según el nivel de riesgo del correo
+              </span>
+              {r.porNivelRiesgo.map((n) => (
+                <div className="impacto-dashboard-fila" key={n.nivel}>
+                  <span className="impacto-dashboard-etiqueta">{n.nivel} ({n.incidencias})</span>
+                  <div className="impacto-dashboard-barra-fondo">
+                    <div
+                      className="impacto-dashboard-barra"
+                      style={{
+                        width: `${(Number(n.exposicionDirecta) / maximo) * 100}%`,
+                        background: colores[n.nivel],
+                      }}
+                    />
+                  </div>
+                  <span className="impacto-dashboard-monto">
+                    {formatearMonto(n.exposicionDirecta, r.moneda)}
+                  </span>
+                </div>
+              ))}
+            </div>
+
+            <p className="impacto-dashboard-nota">
+              {principal && Number(principal.exposicionDirecta) > 0 && (
+                <>
+                  Mayor exposición: <strong>{principal.cliente}</strong>{' '}
+                  ({formatearMonto(principal.exposicionDirecta, r.moneda)}).{' '}
+                </>
+              )}
+              La exposición solo se estima en correos cuyo cliente se identificó.
+              Son estimaciones potenciales, no pérdidas confirmadas.
+            </p>
+          </>
+        )
+      })()}
+    </div>
+  )}
 </div>
 
 

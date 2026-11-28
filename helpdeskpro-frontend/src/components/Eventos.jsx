@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import '../App.css'
 import apiClient from '../api/apiClient'
 import GhostLoading from './GhostLoading'
@@ -187,104 +187,87 @@ function Eventos() {
 
   }, [])
 
+  // Impacto financiero y correlación del evento abierto.
+  // Se piden juntos y en paralelo apenas se abre el detalle (mientras se lee el Resumen),
+  // y se guardan por evento: cambiar de pestaña o volver a abrir el evento no repite la consulta.
+  const cacheDetalle = useRef(new Map())
+
   useEffect(() => {
-    if (
-      seccionDetalle !== "Impacto financiero" ||
-      !eventoSeleccionado?.id
-    ) {
+    const id = eventoSeleccionado?.id
+    if (!id) {
       return
     }
 
     let componenteActivo = true
 
-    async function cargarImpactoFinanciero() {
-      setImpactoFinancieroCargando(true)
-      setImpactoFinancieroError("")
-
-      try {
-        const respuesta = await apiClient.get(
-          `/impacto-financiero/eventos/${eventoSeleccionado.id}`
-        )
-
-        if (componenteActivo) {
-          setImpactoFinanciero(respuesta.data)
-        }
-      } catch (error) {
-        if (!componenteActivo) {
-          return
-        }
-
-        setImpactoFinanciero(null)
-
-        if (error.response?.status === 404) {
-          setImpactoFinancieroError(
-            "Impacto financiero no estimable por falta de contexto."
-          )
-        } else {
-          setImpactoFinancieroError(
-            error.response?.data?.message ||
-            "No se pudo consultar el impacto financiero."
-          )
-        }
-      } finally {
-        if (componenteActivo) {
-          setImpactoFinancieroCargando(false)
-        }
-      }
+    const mostrarImpacto = (r) => {
+      setImpactoFinanciero(r.ok ? r.data : null)
+      setImpactoFinancieroError(r.ok ? '' : r.error)
+      setImpactoFinancieroCargando(false)
+    }
+    const mostrarCorrelacion = (r) => {
+      setCorrelacion(r.ok ? r.data : null)
+      setCorrelacionError(r.ok ? '' : r.error)
+      setCorrelacionCargando(false)
     }
 
-    cargarImpactoFinanciero()
-
-    return () => {
-      componenteActivo = false
-    }
-  }, [seccionDetalle, eventoSeleccionado])
-
-  useEffect(() => {
-    if (
-      !['Contexto factoring', 'Pasos a seguir'].includes(seccionDetalle) ||
-      !eventoSeleccionado?.id
-    ) {
+    const guardado = cacheDetalle.current.get(id)
+    if (guardado) {
+      mostrarImpacto(guardado.impacto)
+      mostrarCorrelacion(guardado.correlacion)
       return
     }
 
-    let componenteActivo = true
+    setImpactoFinanciero(null)
+    setImpactoFinancieroError('')
+    setImpactoFinancieroCargando(true)
+    setCorrelacion(null)
+    setCorrelacionError('')
+    setCorrelacionCargando(true)
 
-    async function cargarCorrelacion() {
-      setCorrelacionCargando(true)
-      setCorrelacionError('')
-      setCorrelacion(null)
+    const pedirImpacto = apiClient
+      .get(`/impacto-financiero/eventos/${id}`)
+      .then((respuesta) => ({ ok: true, data: respuesta.data }))
+      .catch((error) => ({
+        ok: false,
+        error: error.response?.status === 404
+          ? 'Impacto financiero no estimable por falta de contexto.'
+          : error.response?.data?.message || 'No se pudo consultar el impacto financiero.',
+        temporal: error.response?.status !== 404,
+      }))
+      .then((r) => {
+        if (componenteActivo) mostrarImpacto(r)
+        return r
+      })
 
-      try {
-        const respuesta = await apiClient.get(
-          `/correlaciones/eventos/${eventoSeleccionado.id}`
-        )
+    const pedirCorrelacion = apiClient
+      .get(`/correlaciones/eventos/${id}`)
+      .then((respuesta) => ({ ok: true, data: respuesta.data }))
+      .catch((error) => (
+        error.response?.status === 404
+          ? { ok: true, data: null }
+          : {
+              ok: false,
+              error: error.response?.data?.message || 'No se pudo consultar la correlación.',
+              temporal: true,
+            }
+      ))
+      .then((r) => {
+        if (componenteActivo) mostrarCorrelacion(r)
+        return r
+      })
 
-        if (componenteActivo) {
-          setCorrelacion(respuesta.data)
-        }
-      } catch (error) {
-        if (!componenteActivo) return
-
-        if (error.response?.status !== 404) {
-          setCorrelacionError(
-            error.response?.data?.message ||
-            'No se pudo consultar la correlación.'
-          )
-        }
-      } finally {
-        if (componenteActivo) {
-          setCorrelacionCargando(false)
-        }
+    Promise.all([pedirImpacto, pedirCorrelacion]).then(([impacto, correlacion]) => {
+      // Los errores de red no se guardan, para reintentar al volver a abrir el evento.
+      if (!impacto.temporal && !correlacion.temporal) {
+        cacheDetalle.current.set(id, { impacto, correlacion })
       }
-    }
-
-    cargarCorrelacion()
+    })
 
     return () => {
       componenteActivo = false
     }
-  }, [seccionDetalle, eventoSeleccionado?.id])
+  }, [eventoSeleccionado?.id])
 
 
   // =====================================================
@@ -895,129 +878,53 @@ function Eventos() {
 
           {/* DOS TARJETAS */}
           
-          {seccionDetalle === "Resumen" && (
-
-          <div className="detalle-cards">
-
-
-            {/* =================================================
-                TARJETA 1
-                ================================================= */}
-
-            <div className="detalle-card">
-
-              <h2>
-                Información del correo
-              </h2>
-
-              
-            <div className="detalle-info">
-
-              <p>
-                <strong>Remitente:</strong>
-                {eventoSeleccionado.correoRemitente || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Asunto:</strong>
-                {eventoSeleccionado.asunto || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Fecha:</strong>
-                {eventoSeleccionado.fechaHora
-                  ? new Date(eventoSeleccionado.fechaHora).toLocaleString("es-PE")
-                  : "No disponible"}
-              </p>
-
-              <p>
-                <strong>Para:</strong>
-                {eventoSeleccionado.destinatario || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Clasificación:</strong>
-                {eventoSeleccionado.clasificacion || "No disponible"}
-              </p>
-
-            </div>
-
-
-
-              {/* RISK SCORE */}
-
-              <div className="risk-score">
-
-                <h3>
-                  Risk Score
-                </h3>
-
-                
-<div
-  className="risk-circle"
-  style={{
-    borderColor:
-      eventoSeleccionado.riskScore == null
-        ? "#94a3b8"
-        : eventoSeleccionado.riskScore <= 25
-          ? "#22c55e"
-          : eventoSeleccionado.riskScore <= 50
-            ? "#eab308"
-            : eventoSeleccionado.riskScore <= 75
-              ? "#f97316"
-              : "#ef4444"
-  }}
->
-
-
-                  <span>
-                    {eventoSeleccionado.riskScore}
-                  </span>
-
-                  <small>
-                    /100
-                  </small>
-
+          {seccionDetalle === "Resumen" && (() => {
+            const ev = eventoSeleccionado
+            const score = ev.riskScore == null || ev.riskScore === '' ? null : Number(ev.riskScore)
+            const nivel = score == null ? null
+              : score <= 25 ? 'Bajo'
+              : score <= 50 ? 'Medio'
+              : score <= 75 ? 'Alto'
+              : 'Crítico'
+            const claseNivel = nivel ? nivel.normalize('NFD').replace(/\p{M}/gu, '').toLowerCase() : 'ninguno'
+            return (
+            <div className="rs">
+              {/* Cabecera: asunto, remitente y riesgo */}
+              <div className="detalle-card rs-cabecera">
+                <div className="rs-titulo">
+                  <h2>{ev.asunto || 'Sin asunto'}</h2>
+                  <p>
+                    {ev.correoRemitente || 'Remitente no disponible'}
+                    {ev.fechaHora && ` · ${new Date(ev.fechaHora).toLocaleString('es-PE')}`}
+                  </p>
                 </div>
-
-                <p>
-                  Nivel de riesgo
-                </p>
-
-                
-            <strong
-              className="nivel-riesgo"
-              style={{
-                color:
-                  eventoSeleccionado.riskScore == null
-                    ? "#64748b"
-                    : eventoSeleccionado.riskScore <= 25
-                      ? "#22c55e"
-                      : eventoSeleccionado.riskScore <= 50
-                        ? "#ca8a04"
-                        : eventoSeleccionado.riskScore <= 75
-                          ? "#f97316"
-                          : "#ef4444"
-              }}
-            >
-              {eventoSeleccionado.riskScore == null
-                ? "Sin evaluar"
-                : eventoSeleccionado.riskScore <= 25
-                  ? "Bajo"
-                  : eventoSeleccionado.riskScore <= 50
-                    ? "Medio"
-                    : eventoSeleccionado.riskScore <= 75
-                      ? "Alto"
-                      : "Crítico"}
-            </strong>
-
-
+                <div className="rs-riesgo">
+                  <span className="ui-etiqueta">Risk Score</span>
+                  <strong className="rs-score">
+                    {score ?? '—'}<small>/100</small>
+                  </strong>
+                  <span className={`ui-nivel ui-nivel-${claseNivel}`}>
+                    {nivel ? `Riesgo ${nivel.toLowerCase()}` : 'Sin evaluar'}
+                  </span>
+                </div>
               </div>
 
-
-              {/* MOTIVO */}
-
-              <div className="motivo-container">
+              <div className="rs-columnas">
+                {/* Datos del correo */}
+                <div className="detalle-card">
+                  <h2>Información del correo</h2>
+                  <dl className="ui-datos">
+                    <dt>Remitente</dt><dd>{ev.correoRemitente || 'No disponible'}</dd>
+                    <dt>Para</dt><dd>{ev.destinatario || 'No disponible'}</dd>
+                    <dt>Fecha</dt>
+                    <dd>{ev.fechaHora ? new Date(ev.fechaHora).toLocaleString('es-PE') : 'No disponible'}</dd>
+                    <dt>Clasificación</dt><dd>{ev.clasificacion || 'No disponible'}</dd>
+                    <dt>Código</dt><dd>{ev.codigo || 'No disponible'}</dd>
+                    <dt>Adjuntos</dt><dd>{ev.archivos?.length ?? 0}</dd>
+                    <dt>Enlaces</dt><dd>{ev.enlaces?.length ?? 0}</dd>
+                  </dl>
+                  <div className="rs-motivo">
+<div className="motivo-container">
 
                 <label htmlFor="motivo">
                   Motivo
@@ -1034,24 +941,13 @@ function Eventos() {
                 </button>
 
               </div>
-            
-            
-</div>
+                  </div>
+                </div>
 
-
-
-
-
-            {/* TARJETA 2 */}
-
-<div className="detalle-card">
-
-  <h2>
-    Resumen del análisis
-  </h2>
-
-
-  {/* ÁREA PARA ESCRIBIR ANÁLISIS */}
+                {/* Trabajo del analista */}
+                <div className="detalle-card rs-analisis">
+                  <h2>Resumen del análisis</h2>
+{/* ÁREA PARA ESCRIBIR ANÁLISIS */}
 
 <div className="analisis-input">
 
@@ -1216,12 +1112,11 @@ function Eventos() {
   )}
 
 </div>
-
-
-</div>
-
-</div>
-)}
+                </div>
+              </div>
+            </div>
+            )
+          })()}
 
           {seccionDetalle === "Contexto factoring" && (
             <section className="correlacion-panel" aria-live="polite">
@@ -1382,175 +1277,124 @@ function Eventos() {
                   </p>
                 </div>
               )}
-              {!impactoFinancieroCargando && !impactoFinancieroError && impactoFinanciero && impactoFinanciero.clienteId && (
-                <>
-                  <div className="detalle-cards impacto-resumen-cards">
-                    <div className="detalle-card">
-                      <h2>Resumen del impacto</h2>
-
-                      <div className="impacto-categoria">
-                        <span>Categoría</span>
-                        <strong className={`impacto-categoria-${String(impactoFinanciero.categoria || '').toLowerCase()}`}>
-                          {impactoFinanciero.categoria || 'No estimable'}
+              {!impactoFinancieroCargando && !impactoFinancieroError && impactoFinanciero && impactoFinanciero.clienteId && (() => {
+                const f = impactoFinanciero
+                const m = (v) => formatearMontoImpacto(v, f.moneda)
+                const nivel = String(f.categoria || '')
+                  .normalize('NFD').replace(/\p{M}/gu, '').toLowerCase()
+                const pasos = []
+                if (f.montoSemanal != null && f.diasOperativos) {
+                  pasos.push(['Volumen diario', `${m(f.montoSemanal)} ÷ ${f.diasOperativos} días operativos`, m(f.montoDiario)])
+                } else if (f.montoDiario != null) {
+                  pasos.push(['Volumen diario', 'Dato cargado en Data Helper', m(f.montoDiario)])
+                }
+                if (f.montoDiario != null && f.diasInterrupcion != null) {
+                  pasos.push(['Volumen afectado', `${m(f.montoDiario)} × ${f.diasInterrupcion} días de interrupción`, m(f.volumenPotencialAfectado)])
+                }
+                if (f.volumenPotencialAfectado != null && f.comision != null) {
+                  pasos.push(['Pérdida de ingresos', `${m(f.volumenPotencialAfectado)} × ${formatearPorcentaje(f.comision)} de comisión`, m(f.perdidaEstimadaIngresos)])
+                }
+                const fuentes = separarFuentes(f.fuentesCalculo)
+                return (
+                  <div className="if">
+                    {/* Cabecera: categoría, cliente y confiabilidad */}
+                    <div className="detalle-card if-cabecera">
+                      <div className="if-categoria">
+                        <span className="ui-etiqueta">Impacto económico</span>
+                        <strong className={`ui-nivel ui-nivel-${nivel || 'ninguno'}`}>
+                          {f.categoria || 'No estimable'}
                         </strong>
+                        <span className="if-categoria-ayuda">
+                          Frente al umbral relevante de la empresa.
+                          No es el nivel de riesgo del correo.
+                        </span>
                       </div>
-
-                      <div className="detalle-info">
-                        <p>
-                          <strong>Cliente:</strong>{' '}
-                          {impactoFinanciero.razonSocialCliente || 'No disponible'}
-                        </p>
-                        <p>
-                          <strong>RUC:</strong>{' '}
-                          {impactoFinanciero.rucCliente || 'No disponible'}
-                        </p>
-                        <p>
-                          <strong>Moneda:</strong>{' '}
-                          {impactoFinanciero.moneda || 'No disponible'}
-                        </p>
+                      <div className="if-cliente">
+                        <span className="ui-etiqueta">Cliente</span>
+                        <strong>{f.razonSocialCliente}</strong>
+                        <span>RUC {f.rucCliente || 'No disponible'} · Moneda {f.moneda || 'No disponible'}</span>
                       </div>
-
-                      <p className="impacto-aviso">
-                        {impactoFinanciero.mensajePotencial ||
-                          'Impacto financiero estimado; no representa una pérdida confirmada.'}
-                      </p>
+                      <div className="if-confiabilidad">
+                        <span className="ui-etiqueta">Confiabilidad</span>
+                        <span>{nombreConfiabilidad(f.confiabilidadExposicion)}</span>
+                      </div>
                     </div>
 
-                    <div className="detalle-card">
-                      <h2>Exposición directa</h2>
+                    {/* Tres cifras principales */}
+                    <div className="if-kpis">
+                      <div className="detalle-card if-kpi">
+                        <span className="ui-etiqueta">Exposición directa</span>
+                        <strong>{m(f.exposicionDirectaPotencial)}</strong>
+                        <span className="if-kpi-ayuda">
+                          {f.exposicionDirectaPotencial == null
+                            ? 'El correo no menciona un monto en la moneda del cliente'
+                            : 'Monto mencionado en el correo'}
+                        </span>
+                      </div>
+                      <div className="detalle-card if-kpi">
+                        <span className="ui-etiqueta">Volumen afectado</span>
+                        <strong>{m(f.volumenPotencialAfectado)}</strong>
+                        <span className="if-kpi-ayuda">
+                          Operaciones detenidas o retrasadas durante {f.diasInterrupcion ?? '—'} día(s)
+                        </span>
+                      </div>
+                      <div className="detalle-card if-kpi">
+                        <span className="ui-etiqueta">Pérdida de ingresos</span>
+                        <strong>{m(f.perdidaEstimadaIngresos)}</strong>
+                        <span className="if-kpi-ayuda">Comisión que se dejaría de cobrar</span>
+                      </div>
+                    </div>
 
-                      <div className="impacto-monto-principal">
-                        {formatearMontoImpacto(
-                          impactoFinanciero.exposicionDirectaPotencial,
-                          impactoFinanciero.moneda
+                    {/* Cálculo y datos usados */}
+                    <div className="if-detalle">
+                      <div className="detalle-card">
+                        <h2>Cómo se calculó</h2>
+                        {pasos.length > 0 ? (
+                          <ol className="if-pasos">
+                            {pasos.map(([titulo, formula, resultado]) => (
+                              <li key={titulo}>
+                                <div className="if-paso-linea">
+                                  <span className="if-paso-titulo">{titulo}</span>
+                                  <strong>{resultado}</strong>
+                                </div>
+                                <span className="if-paso-formula">{formula}</span>
+                              </li>
+                            ))}
+                          </ol>
+                        ) : (
+                          <p className="if-vacio">No hay datos suficientes para mostrar el cálculo.</p>
                         )}
                       </div>
 
-                      <div className="detalle-info">
-                        <p>
-                          <strong>Origen:</strong>{' '}
-                          {impactoFinanciero.exposicionDirectaPotencial == null
-                            ? 'No disponible'
-                            : 'Correo'}
-                        </p>
-                        <p>
-                          <strong>Confiabilidad:</strong>{' '}
-                          {nombreConfiabilidad(impactoFinanciero.confiabilidadExposicion)}
-                        </p>
-                      </div>
-                    </div>
-                  </div>
-
-                  <div className="detalle-cards impacto-operacional-cards">
-                    <div className="detalle-card">
-                      <h2>Impacto por interrupción</h2>
-                      <div className="detalle-info">
-                        <p>
-                          <strong>Volumen semanal:</strong>{' '}
-                          {formatearMontoImpacto(
-                            impactoFinanciero.montoSemanal,
-                            impactoFinanciero.moneda
-                          )}
-                        </p>
-                        <p>
-                          <strong>Volumen diario:</strong>{' '}
-                          {formatearMontoImpacto(
-                            impactoFinanciero.montoDiario,
-                            impactoFinanciero.moneda
-                          )}
-                        </p>
-                        <p>
-                          <strong>Días operativos:</strong>{' '}
-                          {impactoFinanciero.diasOperativos ?? 'No estimable'}
-                        </p>
-                        <p>
-                          <strong>Días de interrupción:</strong>{' '}
-                          {impactoFinanciero.diasInterrupcion ?? 'No estimable'}
-                        </p>
-                        <p>
-                          <strong>Volumen potencial afectado:</strong>{' '}
-                          {formatearMontoImpacto(
-                            impactoFinanciero.volumenPotencialAfectado,
-                            impactoFinanciero.moneda
-                          )}
-                        </p>
-                        <p>
-                          <strong>Comisión:</strong>{' '}
-                          {formatearPorcentaje(impactoFinanciero.comision)}
-                        </p>
-                        <p>
-                          <strong>Pérdida estimada de ingresos:</strong>{' '}
-                          {formatearMontoImpacto(
-                            impactoFinanciero.perdidaEstimadaIngresos,
-                            impactoFinanciero.moneda
-                          )}
-                        </p>
+                      <div className="detalle-card">
+                        <h2>Datos del cliente usados</h2>
+                        <dl className="ui-datos">
+                          <dt>Volumen semanal</dt><dd>{m(f.montoSemanal)}</dd>
+                          <dt>Volumen diario</dt><dd>{m(f.montoDiario)}</dd>
+                          <dt>Días operativos</dt><dd>{f.diasOperativos ?? 'No disponible'}</dd>
+                          <dt>Días de interrupción</dt><dd>{f.diasInterrupcion ?? 'No disponible'}</dd>
+                          <dt>Comisión</dt><dd>{formatearPorcentaje(f.comision)}</dd>
+                        </dl>
+                        {fuentes.length > 0 && (
+                          <details className="if-fuentes">
+                            <summary>Ver de dónde sale cada dato</summary>
+                            <ul>
+                              {fuentes.map(([dato, fuente]) => (
+                                <li key={dato}><span>{dato}</span><span>{fuente}</span></li>
+                              ))}
+                            </ul>
+                          </details>
+                        )}
                       </div>
                     </div>
 
-                    <div className="detalle-card">
-                      <h2>Explicación del cálculo</h2>
-                      {(() => {
-                        const m = (v) => formatearMontoImpacto(v, impactoFinanciero.moneda)
-                        const f = impactoFinanciero
-                        const pasos = []
-                        if (f.montoSemanal != null && f.diasOperativos) {
-                          pasos.push(['Volumen diario', `${m(f.montoSemanal)} ÷ ${f.diasOperativos} días operativos`, m(f.montoDiario)])
-                        } else if (f.montoDiario != null) {
-                          pasos.push(['Volumen diario', 'Cargado en Data Helper', m(f.montoDiario)])
-                        }
-                        if (f.montoDiario != null && f.diasInterrupcion != null) {
-                          pasos.push(['Volumen afectado', `${m(f.montoDiario)} × ${f.diasInterrupcion} días de interrupción`, m(f.volumenPotencialAfectado)])
-                        }
-                        if (f.volumenPotencialAfectado != null && f.comision != null) {
-                          pasos.push(['Pérdida de ingresos', `${m(f.volumenPotencialAfectado)} × ${formatearPorcentaje(f.comision)} de comisión`, m(f.perdidaEstimadaIngresos)])
-                        }
-                        if (f.exposicionDirectaPotencial != null) {
-                          pasos.push(['Exposición directa', 'Monto mencionado en el correo', m(f.exposicionDirectaPotencial)])
-                        }
-                        return pasos.length > 0 ? (
-                          <div className="impacto-pasos">
-                            {pasos.map(([titulo, formula, resultado]) => (
-                              <div className="impacto-paso" key={titulo}>
-                                <span className="impacto-paso-titulo">{titulo}</span>
-                                <span className="impacto-paso-formula">{formula}</span>
-                                <strong className="impacto-paso-resultado">= {resultado}</strong>
-                              </div>
-                            ))}
-                          </div>
-                        ) : (
-                          <p className="impacto-explicacion">
-                            No existe una explicación disponible para este cálculo.
-                          </p>
-                        )
-                      })()}
-                      <p className="impacto-aviso">
-                        Estimación potencial: no representa una pérdida confirmada.
-                      </p>
-                      {separarFuentes(impactoFinanciero.fuentesCalculo).length > 0 && (
-                        <div className="impacto-fuentes">
-                          <strong>Fuentes de los datos</strong>
-                          <ul>
-                            {separarFuentes(impactoFinanciero.fuentesCalculo).map(([dato, fuente]) => (
-                              <li key={dato}>
-                                <span>{dato}</span>
-                                <span>{fuente}</span>
-                              </li>
-                            ))}
-                          </ul>
-                        </div>
-                      )}
-
-                      {impactoFinanciero.fechaCalculo && (
-                        <p className="impacto-fecha">
-                          <strong>Fecha de cálculo:</strong>{' '}
-                          {new Date(impactoFinanciero.fechaCalculo).toLocaleString('es-PE')}
-                        </p>
-                      )}
-                    </div>
+                    <p className="if-nota">
+                      Estimación potencial: no representa una pérdida confirmada.
+                      {f.fechaCalculo && ` Calculado el ${new Date(f.fechaCalculo).toLocaleString('es-PE')}.`}
+                    </p>
                   </div>
-                </>
-              )}
+                )
+              })()}
             </div>
           )}
 

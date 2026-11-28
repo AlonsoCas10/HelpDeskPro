@@ -48,8 +48,17 @@ const PASOS_BASE = {
   },
 }
 
-const nivelDe = (clasificacion) => {
-  const n = normalizar(clasificacion)
+// Mismos rangos que el resto de la aplicación. Los correos de Gmail no traen
+// "clasificacion", así que primero se usa el Risk Score.
+const nivelDe = (evento) => {
+  const score = evento.riskScore == null || evento.riskScore === '' ? null : Number(evento.riskScore)
+  if (Number.isFinite(score)) {
+    if (score <= 25) return 'bajo'
+    if (score <= 50) return 'medio'
+    if (score <= 75) return 'alto'
+    return 'critico'
+  }
+  const n = normalizar(evento.clasificacion)
   if (n.includes('critic')) return 'critico'
   if (n.includes('alto')) return 'alto'
   if (n.includes('medio')) return 'medio'
@@ -138,7 +147,7 @@ function senalesDelCorreo(evento, correlacion) {
 
 export default function PasosASeguir({ evento, correlacion, correlacionCargando }) {
   const [hechos, setHechos] = useState({})
-  const nivel = nivelDe(evento.clasificacion)
+  const nivel = nivelDe(evento)
   const base = PASOS_BASE[nivel]
   const adicionales = senalesDelCorreo(evento, correlacion)
 
@@ -173,10 +182,10 @@ export default function PasosASeguir({ evento, correlacion, correlacionCargando 
 
   return (
     <div className="pasos-seguir">
-      <div className={`detalle-card pasos-cabecera pasos-nivel-${nivel}`}>
+      <div className="detalle-card pasos-cabecera">
         <div>
-          <span className="pasos-etiqueta">Nivel de riesgo</span>
-          <strong className="pasos-nivel">{NOMBRE_NIVEL[nivel]}</strong>
+          <span className="ui-etiqueta">Nivel de riesgo</span>
+          <strong className={`pasos-nivel ui-nivel ui-nivel-${nivel}`}>{NOMBRE_NIVEL[nivel]}</strong>
         </div>
         <p>{base.resumen}</p>
         <span className="pasos-progreso">

@@ -4015,106 +4015,331 @@ body,
 }
 
 
-/* ==========================================
-   IMPACTO FINANCIERO: pasos del cálculo y fuentes
-========================================== */
+/* ==========================================================
+   VISTAS DE DETALLE Y DASHBOARD: estilo común
+   Usa la paleta de la aplicación: grises #111827 / #374151 /
+   #6b7280 / #e5e7eb, y el acento #0891b2 de las pestañas.
+   El color de riesgo solo aparece como un punto junto al nivel,
+   con los mismos tonos de las etiquetas de clasificación.
+========================================================== */
 
-.impacto-pasos {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  margin: 8px 0 12px;
-}
-
-.impacto-paso {
-  display: grid;
-  grid-template-columns: 150px 1fr auto;
-  align-items: baseline;
-  gap: 12px;
-  padding: 10px 12px;
-  border-radius: 8px;
-  background: #f9fafb;
+.ui-etiqueta {
+  display: block;
+  margin-bottom: 4px;
   font-size: 13px;
-}
-
-.impacto-paso-titulo {
-  font-weight: 600;
-  color: #374151;
-}
-
-.impacto-paso-formula {
   color: #6b7280;
 }
 
-.impacto-paso-resultado {
+.ui-nivel {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  color: #111827;
+}
+
+.ui-nivel::before {
+  content: "";
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #9ca3af;
+  flex-shrink: 0;
+}
+
+.ui-nivel-bajo::before { background: #166534; }
+.ui-nivel-medio::before { background: #b45309; }
+.ui-nivel-alto::before { background: #c2410c; }
+.ui-nivel-critico::before { background: #991b1b; }
+
+.ui-datos {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  column-gap: 24px;
+  margin: 0;
+}
+
+.ui-datos dt,
+.ui-datos dd {
+  margin: 0;
+  padding: 10px 0;
+  border-top: 1px solid #e5e7eb;
+  font-size: 14px;
+}
+
+.ui-datos dt:first-of-type,
+.ui-datos dd:first-of-type {
+  border-top: none;
+}
+
+.ui-datos dt {
+  color: #6b7280;
+}
+
+.ui-datos dd {
+  text-align: right;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+
+/* ---------- Resumen ---------- */
+
+.rs {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.rs-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 20px 40px;
+}
+
+.rs-titulo {
+  flex: 1 1 320px;
+  min-width: 0;
+}
+
+.detalle-card.rs-cabecera h2 {
+  margin: 0 0 6px;
+  font-size: 20px;
+  overflow-wrap: anywhere;
+}
+
+.rs-titulo p {
+  margin: 0;
+  font-size: 14px;
+  color: #6b7280;
+  overflow-wrap: anywhere;
+}
+
+.rs-riesgo {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 2px;
+}
+
+.rs-score {
+  font-size: 32px;
+  line-height: 1.1;
+  color: #111827;
+}
+
+.rs-score small {
+  margin-left: 2px;
+  font-size: 14px;
+  font-weight: 400;
+  color: #6b7280;
+}
+
+.rs-riesgo .ui-nivel {
+  font-size: 14px;
+}
+
+.rs-columnas {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 20px;
+}
+
+.rs-motivo {
+  margin-top: 20px;
+}
+
+.rs-motivo .motivo-container {
+  margin-top: 0;
+}
+
+
+/* ---------- Impacto financiero ---------- */
+
+.if {
+  display: flex;
+  flex-direction: column;
+  gap: 20px;
+  margin-top: 25px;
+}
+
+.if-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px 48px;
+}
+
+.if-categoria strong {
+  font-size: 22px;
+}
+
+.if-categoria .ui-nivel::before {
+  width: 10px;
+  height: 10px;
+}
+
+.if-cliente {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.if-cliente strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+  color: #111827;
+}
+
+.if-cliente span:last-child {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.if-confiabilidad span:last-child {
+  font-size: 15px;
+  color: #111827;
+}
+
+.if-kpis {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+}
+
+.if-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.if-kpi strong {
+  font-size: 24px;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+.if-kpi-ayuda {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+.if-detalle {
+  display: grid;
+  grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  gap: 20px;
+}
+
+.if-detalle .detalle-card h2 {
+  margin: 0 0 12px;
+  font-size: 17px;
+}
+
+.if-pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.if-pasos li {
+  padding: 12px 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.if-pasos li:first-child {
+  border-top: none;
+  padding-top: 4px;
+}
+
+.if-paso-linea {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.if-paso-titulo {
+  color: #374151;
+}
+
+.if-paso-linea strong {
   color: #111827;
   white-space: nowrap;
 }
 
-.impacto-fuentes ul {
-  list-style: none;
-  margin: 8px 0 0;
-  padding: 0;
+.if-paso-formula {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #6b7280;
 }
 
-.impacto-fuentes li {
+.if-fuentes {
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.if-fuentes summary {
+  cursor: pointer;
+  color: #0891b2;
+}
+
+.if-fuentes ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.if-fuentes li {
   display: flex;
   justify-content: space-between;
   gap: 12px;
   padding: 6px 0;
   border-top: 1px solid #e5e7eb;
-  font-size: 13px;
-}
-
-.impacto-fuentes li span:first-child {
   color: #374151;
 }
 
-.impacto-fuentes li span:last-child {
-  color: #6b7280;
+.if-fuentes li span:last-child {
   text-align: right;
+  color: #6b7280;
 }
 
-@media (max-width: 700px) {
-  .impacto-paso {
-    grid-template-columns: 1fr;
-    gap: 4px;
-  }
+.if-vacio,
+.if-nota {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
 }
 
 
-/* ==========================================
-   PASOS A SEGUIR
-========================================== */
+/* ---------- Pasos a seguir ---------- */
 
 .pasos-seguir {
   display: flex;
   flex-direction: column;
-  gap: 16px;
+  gap: 20px;
+  margin-top: 25px;
 }
 
 .pasos-cabecera {
   display: flex;
   flex-wrap: wrap;
   align-items: center;
-  gap: 16px 24px;
-  border-left: 6px solid #9ca3af;
+  gap: 16px 40px;
 }
 
 .pasos-cabecera p {
   flex: 1 1 280px;
   margin: 0;
+  font-size: 14px;
   color: #374151;
 }
 
-.pasos-etiqueta {
-  display: block;
-  font-size: 12px;
-  color: #6b7280;
-}
-
 .pasos-nivel {
-  font-size: 22px;
+  font-size: 20px;
 }
 
 .pasos-progreso {
@@ -4123,26 +4348,22 @@ body,
   white-space: nowrap;
 }
 
-.pasos-nivel-bajo { border-left-color: #16a34a; }
-.pasos-nivel-medio { border-left-color: #ca8a04; }
-.pasos-nivel-alto { border-left-color: #ea580c; }
-.pasos-nivel-critico { border-left-color: #dc2626; }
-.pasos-nivel-bajo .pasos-nivel { color: #15803d; }
-.pasos-nivel-medio .pasos-nivel { color: #a16207; }
-.pasos-nivel-alto .pasos-nivel { color: #c2410c; }
-.pasos-nivel-critico .pasos-nivel { color: #b91c1c; }
+.pasos-seguir .detalle-card h2 {
+  margin: 0 0 8px;
+  font-size: 17px;
+}
 
 .pasos-lista {
-  list-style: none;
   margin: 0;
   padding: 0;
+  list-style: none;
 }
 
 .paso-item {
   display: flex;
   justify-content: space-between;
   align-items: flex-start;
-  gap: 16px;
+  gap: 20px;
   padding: 12px 0;
   border-top: 1px solid #e5e7eb;
 }
@@ -4153,10 +4374,11 @@ body,
 
 .paso-item label {
   display: flex;
-  gap: 10px;
+  gap: 12px;
   align-items: flex-start;
   cursor: pointer;
   font-size: 14px;
+  line-height: 1.45;
   color: #111827;
 }
 
@@ -4165,14 +4387,15 @@ body,
   width: 16px;
   height: 16px;
   flex-shrink: 0;
+  accent-color: #0891b2;
 }
 
 .paso-senal {
   display: block;
-  font-size: 12px;
-  font-weight: 600;
-  color: #b45309;
   margin-bottom: 2px;
+  font-size: 13px;
+  font-weight: 600;
+  color: #374151;
 }
 
 .paso-hecho .paso-texto {
@@ -4185,20 +4408,138 @@ body,
   flex-direction: column;
   align-items: flex-end;
   gap: 2px;
-  font-size: 12px;
+  font-size: 13px;
   color: #6b7280;
   white-space: nowrap;
 }
 
 .paso-plazo {
-  font-weight: 600;
   color: #374151;
 }
 
 .pasos-nota {
-  font-size: 12px;
-  color: #6b7280;
   margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+
+/* ---------- Dashboard: impacto financiero ---------- */
+
+.impacto-dashboard {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+.impacto-dashboard-totales {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(140px, 1fr));
+  gap: 16px;
+}
+
+.impacto-dashboard-totales div {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.impacto-dashboard-totales span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.impacto-dashboard-totales strong {
+  font-size: 17px;
+  color: #111827;
+}
+
+.impacto-dashboard-categorias {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.impacto-dashboard-fila {
+  display: grid;
+  grid-template-columns: 90px 1fr auto;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+}
+
+.impacto-dashboard-etiqueta {
+  color: #374151;
+}
+
+.impacto-dashboard-barra-fondo {
+  height: 8px;
+  border-radius: 4px;
+  background: #f3f4f6;
+  overflow: hidden;
+}
+
+.impacto-dashboard-barra {
+  height: 100%;
+  border-radius: 4px;
+  background: #0891b2;
+}
+
+.impacto-dashboard-monto {
+  color: #111827;
+  white-space: nowrap;
+}
+
+.impacto-dashboard-principales > span {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.impacto-dashboard-principales ul {
+  margin: 6px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.impacto-dashboard-principales li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 8px 0;
+  border-top: 1px solid #e5e7eb;
+  font-size: 13px;
+}
+
+.impacto-dashboard-principales li span {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  color: #374151;
+}
+
+.impacto-dashboard-principales li strong {
+  color: #111827;
+}
+
+.impacto-dashboard-nota {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+
+/* ---------- Pantallas angostas ---------- */
+
+@media (max-width: 900px) {
+  .rs-columnas,
+  .if-kpis,
+  .if-detalle {
+    grid-template-columns: 1fr;
+  }
+
+  .rs-riesgo {
+    align-items: flex-start;
+  }
 }
 
 @media (max-width: 700px) {
@@ -4209,7 +4550,77 @@ body,
 
   .paso-meta {
     flex-direction: row;
-    gap: 10px;
-    padding-left: 26px;
+    gap: 12px;
+    padding-left: 28px;
   }
+}
+
+
+/* ---------- Dashboard: exposición por cliente ---------- */
+
+.impacto-dashboard-clientes {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.impacto-dashboard-subtitulo {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.impacto-dashboard-clientes .impacto-dashboard-fila {
+  grid-template-columns: minmax(110px, 190px) 1fr auto;
+}
+
+.impacto-dashboard-clientes .impacto-dashboard-etiqueta {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+.impacto-dashboard-principales li > div {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+}
+
+.impacto-dashboard-incidencia {
+  color: #111827;
+}
+
+.impacto-dashboard-principales li span.impacto-dashboard-medidas {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.if-categoria-ayuda {
+  display: block;
+  max-width: 220px;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+
+/* ---------- Dashboard: KPIs y exposición por nivel de riesgo ---------- */
+
+.impacto-dashboard-totales small {
+  font-size: 12px;
+  color: #6b7280;
+}
+
+.impacto-dashboard-niveles {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.impacto-dashboard-nota strong {
+  font-weight: 600;
+  color: #374151;
 }

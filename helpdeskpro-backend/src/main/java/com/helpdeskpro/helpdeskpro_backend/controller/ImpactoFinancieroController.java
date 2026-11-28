@@ -1,6 +1,7 @@
 package com.helpdeskpro.helpdeskpro_backend.controller;
 
 import com.helpdeskpro.helpdeskpro_backend.dto.ImpactoFinancieroResponse;
+import com.helpdeskpro.helpdeskpro_backend.dto.ResumenImpactoFinancieroResponse;
 import com.helpdeskpro.helpdeskpro_backend.service.ImpactoFinancieroConsultaService;
 
 import org.springframework.http.HttpStatus;
@@ -21,6 +22,12 @@ public class ImpactoFinancieroController {
     public ImpactoFinancieroController(
             ImpactoFinancieroConsultaService consultaService) {
         this.consultaService = consultaService;
+    }
+
+    // Totales para el Dashboard.
+    @GetMapping("/resumen")
+    public ResponseEntity<ResumenImpactoFinancieroResponse> resumen() {
+        return ResponseEntity.ok(consultaService.resumen());
     }
 
     @GetMapping("/eventos/{eventoId}")
