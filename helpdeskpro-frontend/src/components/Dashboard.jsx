@@ -4,6 +4,9 @@ import Eventos from './Eventos'
 import { useState, useEffect } from 'react'
 import Configuracion from './Configuracion'
 import apiClient from '../api/apiClient'
+
+// Cambiar a true para mostrar las secciones que aún no tienen contenido.
+const MOSTRAR_EN_DESARROLLO = false
 import GhostLoading from './GhostLoading'
 
 function Dashboard({ usuario, cerrarSesion, esAdministrador }) {
@@ -141,13 +144,11 @@ useEffect(() => {
     }
   }
 
+  // Una sola carga: con RDS cada consulta tarda segundos y repetirla cada 5 s saturaba el backend.
   cargarEventos()
-
-  const intervalo = setInterval(cargarEventos, 5000)
 
   return () => {
     activo = false
-    clearInterval(intervalo)
   }
 }, [])
 
@@ -191,13 +192,18 @@ useEffect(() => {
             Eventos
           </button>
 
-            <button>
-              Alertas
-            </button>
+            {/* Ocultos hasta que tengan contenido: Alertas y Reportes */}
+            {MOSTRAR_EN_DESARROLLO && (
+              <>
+                <button>
+                  Alertas
+                </button>
 
-            <button>
-              Reportes
-            </button>
+                <button>
+                  Reportes
+                </button>
+              </>
+            )}
 
             <button
             className={pagina === "configuracion" ? "menu-activo" : ""}

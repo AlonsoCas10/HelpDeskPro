@@ -3954,3 +3954,130 @@ body,
 
 
 }
+
+
+/* ==========================================
+   TABLA DE EVENTOS: detalle siempre visible
+========================================== */
+
+/* La caja tiene su propio scroll: la barra horizontal queda a la vista
+   sin bajar hasta el final de la lista. */
+.tabla-eventos-container {
+  max-height: calc(100vh - 260px);
+  overflow: auto;
+}
+
+.tabla-eventos {
+  min-width: 0;
+}
+
+/* Cabecera fija arriba */
+.tabla-eventos thead th {
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  background: #f3f4f6;
+}
+
+/* Columna "Detalle" fija a la derecha */
+.tabla-eventos th:last-child,
+.tabla-eventos td:last-child {
+  position: sticky;
+  right: 0;
+  z-index: 1;
+  background: white;
+  box-shadow: -8px 0 8px -8px rgba(0, 0, 0, 0.18);
+}
+
+.tabla-eventos thead th:last-child {
+  z-index: 3;
+  background: #f3f4f6;
+}
+
+/* Toda la fila abre el detalle */
+.fila-evento {
+  cursor: pointer;
+}
+
+.tabla-eventos tbody tr.fila-evento:hover td {
+  background: #f3f6fb;
+}
+
+/* Textos largos: cortar con "…" (el texto completo aparece al pasar el mouse) */
+.tabla-eventos td.celda-truncada {
+  max-width: 200px;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.tabla-eventos td.celda-asunto {
+  max-width: 320px;
+}
+
+
+/* ==========================================
+   IMPACTO FINANCIERO: pasos del cálculo y fuentes
+========================================== */
+
+.impacto-pasos {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  margin: 8px 0 12px;
+}
+
+.impacto-paso {
+  display: grid;
+  grid-template-columns: 150px 1fr auto;
+  align-items: baseline;
+  gap: 12px;
+  padding: 10px 12px;
+  border-radius: 8px;
+  background: #f9fafb;
+  font-size: 13px;
+}
+
+.impacto-paso-titulo {
+  font-weight: 600;
+  color: #374151;
+}
+
+.impacto-paso-formula {
+  color: #6b7280;
+}
+
+.impacto-paso-resultado {
+  color: #111827;
+  white-space: nowrap;
+}
+
+.impacto-fuentes ul {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0;
+}
+
+.impacto-fuentes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid #e5e7eb;
+  font-size: 13px;
+}
+
+.impacto-fuentes li span:first-child {
+  color: #374151;
+}
+
+.impacto-fuentes li span:last-child {
+  color: #6b7280;
+  text-align: right;
+}
+
+@media (max-width: 700px) {
+  .impacto-paso {
+    grid-template-columns: 1fr;
+    gap: 4px;
+  }
+}

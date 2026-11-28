@@ -1,0 +1,11 @@
+# Modo demo: sirve el frontend compilado (pocos archivos, con caché) en vez del
+# servidor de desarrollo de Vite, que por el túnel descarga decenas de módulos
+# uno por uno. Mismo puerto 5173, mismo proxy /api y mismos hosts permitidos.
+#
+# Uso:
+#   docker compose -f compose.yaml -f compose.override.yaml -f compose.demo.yaml up -d --build frontend
+# Volver al modo desarrollo:
+#   docker compose up -d --build frontend
+services:
+  frontend:
+    command: ["sh", "-c", "npm run build && npx vite preview --host 0.0.0.0 --port 5173 --strictPort"]
