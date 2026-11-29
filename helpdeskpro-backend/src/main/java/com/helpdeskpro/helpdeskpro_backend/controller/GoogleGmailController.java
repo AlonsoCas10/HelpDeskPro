@@ -14,8 +14,8 @@ import org.springframework.web.bind.annotation.RestController;
 import com.google.api.client.googleapis.json.GoogleJsonResponseException;
 import com.helpdeskpro.helpdeskpro_backend.service.GoogleGmailService;
 import com.helpdeskpro.helpdeskpro_backend.service.GoogleGmailPubSubConsumer;
-import com.helpdeskpro.helpdeskpro_backend.service.GoogleGmailService.GmailConnectionResult;
-import com.helpdeskpro.helpdeskpro_backend.service.GoogleGmailService.GoogleGmailConfigurationException;
+import com.helpdeskpro.helpdeskpro_backend.dto.GmailConnectionResult;
+import com.helpdeskpro.helpdeskpro_backend.exception.GoogleGmailConfigurationException;
 
 import com.helpdeskpro.helpdeskpro_backend.service.GoogleGmailEventPersistenceService;
 

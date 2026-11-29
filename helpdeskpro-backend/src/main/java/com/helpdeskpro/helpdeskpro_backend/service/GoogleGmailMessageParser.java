@@ -1,5 +1,8 @@
 package com.helpdeskpro.helpdeskpro_backend.service;
 
+import com.helpdeskpro.helpdeskpro_backend.dto.ParsedGmailMessage;
+import com.helpdeskpro.helpdeskpro_backend.dto.AttachmentMetadata;
+
 import java.nio.charset.Charset;
 import java.nio.charset.StandardCharsets;
 import java.util.Base64;
@@ -193,38 +196,4 @@ public class GoogleGmailMessageParser {
         return isBlank(value) ? null : value;
     }
 
-    public record ParsedGmailMessage(
-            String messageId,
-            String threadId,
-            String from,
-            String senderName,
-            String senderAddress,
-            String senderDomain,
-            String to,
-            String subject,
-            String date,
-            java.util.List<String> labelIds,
-            String textBody,
-            String htmlBody,
-            List<String> links,
-            List<AttachmentMetadata> attachments) {
-        public ParsedGmailMessage(
-                String messageId,
-                String threadId,
-                String from,
-                String to,
-                String subject,
-                String date,
-                List<String> labelIds,
-                String textBody,
-                String htmlBody) {
-            this(messageId, threadId, from, null, null, null, to, subject, date, labelIds, textBody, htmlBody, List.of(), List.of());
-        }
-    }
-
-    public record AttachmentMetadata(
-            String name,
-            String mimeType,
-            String extension) {
-    }
 }

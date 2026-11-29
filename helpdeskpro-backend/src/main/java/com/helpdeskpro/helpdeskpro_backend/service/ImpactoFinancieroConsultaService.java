@@ -1,5 +1,7 @@
 package com.helpdeskpro.helpdeskpro_backend.service;
 
+import com.helpdeskpro.helpdeskpro_backend.exception.IncidenciaNoEncontradaException;
+
 import com.helpdeskpro.helpdeskpro_backend.dto.ImpactoFinancieroResponse;
 import com.helpdeskpro.helpdeskpro_backend.dto.ResumenImpactoFinancieroResponse;
 import com.helpdeskpro.helpdeskpro_backend.enums.CategoriaIncidencia;
@@ -211,11 +213,4 @@ public class ImpactoFinancieroConsultaService {
                 .reduce(BigDecimal.ZERO, BigDecimal::add);
     }
 
-    public static class IncidenciaNoEncontradaException
-            extends RuntimeException {
-
-        public IncidenciaNoEncontradaException(String mensaje) {
-            super(mensaje);
-        }
-    }
 }

@@ -1,5 +1,7 @@
 package com.helpdeskpro.helpdeskpro_backend.service;
 
+import com.helpdeskpro.helpdeskpro_backend.dto.ParsedGmailMessage;
+
 import java.time.LocalDateTime;
 import java.time.OffsetDateTime;
 import java.time.ZonedDateTime;
@@ -40,7 +42,7 @@ public class GoogleGmailEventPersistenceService {
 
     @Transactional
     public Evento persist(
-            GoogleGmailMessageParser.ParsedGmailMessage message) {
+            ParsedGmailMessage message) {
 
         if (
             message == null ||
@@ -108,7 +110,7 @@ public class GoogleGmailEventPersistenceService {
     // =====================================================
 
     private Evento toEvento(
-            GoogleGmailMessageParser.ParsedGmailMessage message) {
+            ParsedGmailMessage message) {
 
         Evento evento =
             new Evento();

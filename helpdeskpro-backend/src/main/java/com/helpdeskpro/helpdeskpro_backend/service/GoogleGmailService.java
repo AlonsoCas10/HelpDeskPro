@@ -1,6 +1,10 @@
 
 package com.helpdeskpro.helpdeskpro_backend.service;
 
+import com.helpdeskpro.helpdeskpro_backend.dto.GmailConnectionResult;
+import com.helpdeskpro.helpdeskpro_backend.dto.ParsedGmailMessage;
+import com.helpdeskpro.helpdeskpro_backend.exception.GoogleGmailConfigurationException;
+
 import java.io.IOException;
 import java.math.BigInteger;
 import java.security.GeneralSecurityException;
@@ -153,7 +157,7 @@ public class GoogleGmailService {
     // RECIBIR CORREOS NUEVOS DESDE PUB/SUB
     // =====================================================
 
-    public synchronized List<GoogleGmailMessageParser.ParsedGmailMessage>
+    public synchronized List<ParsedGmailMessage>
             readMessagesFromNotification(
                     String emailAddress,
                     BigInteger notificationHistoryId)
@@ -175,7 +179,7 @@ public class GoogleGmailService {
                 ? configuredGmailClient
                 : createGmailClient();
 
-        List<GoogleGmailMessageParser.ParsedGmailMessage> messages =
+        List<ParsedGmailMessage> messages =
                 new ArrayList<>();
 
         String pageToken = null;
@@ -236,7 +240,7 @@ public class GoogleGmailService {
     // =====================================================
 
     
-public List<GoogleGmailMessageParser.ParsedGmailMessage>
+public List<ParsedGmailMessage>
         readRecentInboxMessages(int limit)
         throws IOException {
 
@@ -250,7 +254,7 @@ public List<GoogleGmailMessageParser.ParsedGmailMessage>
             ? configuredGmailClient
             : createGmailClient();
 
-    List<GoogleGmailMessageParser.ParsedGmailMessage> messages =
+    List<ParsedGmailMessage> messages =
             new ArrayList<>();
 
     String pageToken = null;
@@ -374,18 +378,4 @@ public List<GoogleGmailMessageParser.ParsedGmailMessage>
         return value == null || value.isBlank();
     }
 
-    public record GmailConnectionResult(
-            String status,
-            String emailAddress,
-            Integer messagesTotal,
-            Integer threadsTotal) {
-    }
-
-    public static class GoogleGmailConfigurationException
-            extends RuntimeException {
-
-        public GoogleGmailConfigurationException(String message) {
-            super(message);
-        }
-    }
 }

@@ -1,5 +1,7 @@
 package com.helpdeskpro.helpdeskpro_backend.service;
 
+import com.helpdeskpro.helpdeskpro_backend.dto.ParsedGmailMessage;
+
 import java.io.IOException;
 import java.math.BigInteger;
 import java.util.List;
@@ -151,7 +153,7 @@ public class GoogleGmailPubSubConsumer {
                 return;
             }
 
-            List<GoogleGmailMessageParser.ParsedGmailMessage> messages = gmailService
+            List<ParsedGmailMessage> messages = gmailService
                     .readMessagesFromNotification(notification.getEmailAddress(), historyId);
             logger.info("Notificación de Gmail procesada: historyId={}, mensajes={}.", historyId, messages.size());
             messages.forEach(parsedMessage -> {
@@ -185,7 +187,7 @@ public class GoogleGmailPubSubConsumer {
         return value == null || value.isJsonNull() ? null : value.getAsString();
     }
 
-    private void logMessage(GoogleGmailMessageParser.ParsedGmailMessage message) {
+    private void logMessage(ParsedGmailMessage message) {
         logger.info(
                 "Correo Gmail recibido: messageId={}, threadId={}, from={}, senderDomain={}, to={}, subject={}, date={}, labels={}, links={}, attachments={}, textBody={}, htmlBody={}",
                 message.messageId(),

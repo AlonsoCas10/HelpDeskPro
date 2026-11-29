@@ -1,5 +1,7 @@
 package com.helpdeskpro.helpdeskpro_backend.controller;
 
+import com.helpdeskpro.helpdeskpro_backend.dto.ConfiguracionEmpresaResponse;
+
 import com.helpdeskpro.helpdeskpro_backend.model.ConfiguracionEmpresa;
 import com.helpdeskpro.helpdeskpro_backend.service.ConfiguracionEmpresaService;
 import org.springframework.http.HttpStatus;
@@ -19,8 +21,9 @@ public class ConfiguracionEmpresaController {
     }
 
     @GetMapping
-    public ResponseEntity<ConfiguracionEmpresa> obtenerActual() {
+    public ResponseEntity<ConfiguracionEmpresaResponse> obtenerActual() {
         return service.obtenerActual()
+                .map(ConfiguracionEmpresaResponse::desde)
                 .map(ResponseEntity::ok)
                 .orElseGet(() -> ResponseEntity.noContent().build());
     }
@@ -28,7 +31,7 @@ public class ConfiguracionEmpresaController {
     @PostMapping
     public ResponseEntity<?> guardar(@RequestBody ConfiguracionEmpresa configuracion) {
         try {
-            return ResponseEntity.ok(service.guardar(configuracion));
+            return ResponseEntity.ok(ConfiguracionEmpresaResponse.desde(service.guardar(configuracion)));
         } catch (IllegalArgumentException error) {
             return ResponseEntity.badRequest().body(Map.of(
                     "message", error.getMessage(),

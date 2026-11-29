@@ -1,5 +1,7 @@
 package com.helpdeskpro.helpdeskpro_backend.controller;
 
+import com.helpdeskpro.helpdeskpro_backend.exception.IncidenciaNoEncontradaException;
+
 import com.helpdeskpro.helpdeskpro_backend.dto.ImpactoFinancieroResponse;
 import com.helpdeskpro.helpdeskpro_backend.dto.ResumenImpactoFinancieroResponse;
 import com.helpdeskpro.helpdeskpro_backend.service.ImpactoFinancieroConsultaService;
@@ -49,7 +51,7 @@ public class ImpactoFinancieroController {
 
             return ResponseEntity.ok(respuesta);
         } catch (
-                ImpactoFinancieroConsultaService.IncidenciaNoEncontradaException error
+                IncidenciaNoEncontradaException error
         ) {
             return ResponseEntity.status(HttpStatus.NOT_FOUND).body(Map.of(
                     "message", error.getMessage(),
