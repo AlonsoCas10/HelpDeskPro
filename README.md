@@ -68,7 +68,7 @@ Si cambias `.env`, aplica los cambios con `docker compose up -d --force-recreate
 | Borrar también los datos | `docker compose down -v` |
 | Ejecutar las pruebas del backend | `cd helpdeskpro-backend && ./mvnw test` |
 
-La base de datos es Amazon RDS: el backend se conecta con `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` de `.env`. El SQL Server local está obsoleto y solo arranca con `docker compose --profile local-db up -d`.
+La base de datos es Amazon RDS: el backend se conecta con `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` de `.env`. No hay base de datos local.
 
 ## Gmail
 

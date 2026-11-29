@@ -1,43 +1,8 @@
+# El nombre del proyecto define la red helpdeskpro-db_default que usa el túnel (README).
+# La base de datos es Amazon RDS (ver .env); no hay base local.
 name: helpdeskpro-db
 
 services:
-  # Obsoleto: la base oficial es Amazon RDS. Solo arranca con --profile local-db.
-  sqlserver:
-    profiles: ["local-db"]
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    container_name: helpdeskpro-sqlserver
-    environment:
-      ACCEPT_EULA: "Y"
-      MSSQL_PID: "Developer"          # edición gratuita, completa, solo para desarrollo/pruebas
-      MSSQL_SA_PASSWORD: ${MSSQL_SA_PASSWORD:-}   # Docker Compose lee esto de ".env" automáticamente
-    ports:
-      - "1433:1433"                   # mismo puerto que espera tu application.properties
-    volumes:
-      - sqlserver_data:/var/opt/mssql # persiste la base entre reinicios del contenedor
-    restart: unless-stopped
-    healthcheck:
-      test: ["CMD-SHELL", "/opt/mssql-tools18/bin/sqlcmd -S localhost -U sa -P \"$$MSSQL_SA_PASSWORD\" -C -b -Q 'SELECT 1' -o /dev/null"]
-      interval: 10s
-      timeout: 5s
-      retries: 10
-      start_period: 30s
-
-  db-init:
-    profiles: ["local-db"]
-    image: mcr.microsoft.com/mssql/server:2022-latest
-    entrypoint: ["/opt/mssql-tools18/bin/sqlcmd"]
-    command: ["-S", "sqlserver", "-U", "sa", "-C", "-b", "-i", "/init/init.sql"]
-    environment:
-      SQLCMDPASSWORD: ${MSSQL_SA_PASSWORD:-}
-      DB_NAME: ${DB_NAME}
-      DB_USER: ${DB_USER}
-      DB_PASSWORD: ${DB_PASSWORD}
-    volumes:
-      - ./helpdeskpro-db/init/init.sql:/init/init.sql:ro
-    depends_on:
-      sqlserver:
-        condition: service_healthy
-
   backend:
     build: ./helpdeskpro-backend
     image: factsafe-backend:dev
@@ -101,6 +66,3 @@ services:
         - action: rebuild
           path: ./helpdeskpro-frontend/package-lock.json
 
-
-volumes:
-  sqlserver_data:
