@@ -1,4 +1,4 @@
-package com.helpdeskpro.helpdeskpro_backend.configs;
+package com.helpdeskpro.helpdeskpro_backend.config;
 
 import java.util.Arrays;
 import java.util.List;

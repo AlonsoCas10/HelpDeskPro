@@ -1,6 +1,6 @@
 package com.helpdeskpro.helpdeskpro_backend.hu01;
 
-import com.helpdeskpro.helpdeskpro_backend.configs.SecurityConfig;
+import com.helpdeskpro.helpdeskpro_backend.config.SecurityConfig;
 
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertAll;
