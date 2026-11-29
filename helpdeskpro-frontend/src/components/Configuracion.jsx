@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import '../App.css'
 import apiClient from '../api/apiClient'
-import * as XLSX from 'xlsx'
+import { leerPrimeraHojaExcel } from '../utils/excel'
 import DatosCargados from './DatosCargados'
 
 const normalizarEncabezado = (valor) =>
@@ -250,31 +250,7 @@ function Configuracion({ esAdministrador = false }) {
 
     try {
 
-      const datos = await archivo.arrayBuffer()
-
-      const libro = XLSX.read(datos, {
-        type: "array"
-      })
-
-      if (!libro.SheetNames.length) {
-        throw new Error(
-          "El archivo no contiene hojas."
-        )
-      }
-
-      const nombrePrimeraHoja =
-        libro.SheetNames[0]
-
-      const hoja =
-        libro.Sheets[nombrePrimeraHoja]
-
-      const datosExcel =
-        XLSX.utils.sheet_to_json(
-          hoja,
-          {
-            defval: ""
-          }
-        )
+      const datosExcel = await leerPrimeraHojaExcel(archivo)
 
       setUsuariosExcel(datosExcel)
 
@@ -311,31 +287,7 @@ function Configuracion({ esAdministrador = false }) {
 
     try {
 
-      const datos = await archivo.arrayBuffer()
-
-      const libro = XLSX.read(datos, {
-        type: "array"
-      })
-
-      if (!libro.SheetNames.length) {
-        throw new Error(
-          "El archivo no contiene hojas."
-        )
-      }
-
-      const nombrePrimeraHoja =
-        libro.SheetNames[0]
-
-      const hoja =
-        libro.Sheets[nombrePrimeraHoja]
-
-      const datosExcel =
-        XLSX.utils.sheet_to_json(
-          hoja,
-          {
-            defval: ""
-          }
-        )
+      const datosExcel = await leerPrimeraHojaExcel(archivo)
 
       setClientesExcel(datosExcel)
 
@@ -373,31 +325,7 @@ function Configuracion({ esAdministrador = false }) {
 
     try {
 
-      const datos = await archivo.arrayBuffer()
-
-      const libro = XLSX.read(datos, {
-        type: "array"
-      })
-
-      if (!libro.SheetNames.length) {
-        throw new Error(
-          "El archivo no contiene hojas."
-        )
-      }
-
-      const nombrePrimeraHoja =
-        libro.SheetNames[0]
-
-      const hoja =
-        libro.Sheets[nombrePrimeraHoja]
-
-      const datosExcel =
-        XLSX.utils.sheet_to_json(
-          hoja,
-          {
-            defval: ""
-          }
-        )
+      const datosExcel = await leerPrimeraHojaExcel(archivo)
 
       if (datosExcel.length === 0) {
         throw new Error('El Excel de deudores no contiene registros.')

@@ -9,14 +9,12 @@ import com.helpdeskpro.helpdeskpro_backend.repository.ClienteRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.DeudorRepository;
 
 import org.apache.poi.ss.usermodel.*;
+import static com.helpdeskpro.helpdeskpro_backend.util.ExcelUtils.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
 
 import java.util.Optional;
-import java.text.Normalizer;
-import java.util.HashMap;
-import java.util.Locale;
 import java.util.Map;
 
 @Service
@@ -335,67 +333,4 @@ public class ExcelDeudorService {
     }
 
 
-    // ==========================================
-    // OBTENER TEXTO DE UNA CELDA
-    // ==========================================
-
-    private String obtenerTexto(
-            Cell celda,
-            DataFormatter formatter) {
-
-        if (celda == null) {
-            return "";
-        }
-
-        return formatter
-                .formatCellValue(celda)
-                .trim();
-    }
-
-        private Map<String, Integer> construirMapaColumnas(Row encabezados, DataFormatter formatter) {
-                Map<String, Integer> columnas = new HashMap<>();
-                if (encabezados == null) {
-                        return columnas;
-                }
-                for (Cell celda : encabezados) {
-                        String encabezado = normalizar(obtenerTexto(celda, formatter));
-                        if (!encabezado.isEmpty()) {
-                                columnas.put(encabezado, celda.getColumnIndex());
-                        }
-                }
-                return columnas;
-        }
-
-        private String obtenerTexto(
-                        Row fila,
-                        Map<String, Integer> columnas,
-                        DataFormatter formatter,
-                        int indiceAnterior,
-                        String... nombres) {
-                for (String nombre : nombres) {
-                        Integer indice = columnas.get(normalizar(nombre));
-                        if (indice != null) {
-                                return obtenerTexto(fila.getCell(indice), formatter);
-                        }
-                }
-                return indiceAnterior < 0
-                                ? ""
-                                : obtenerTexto(fila.getCell(indiceAnterior), formatter);
-        }
-
-        private boolean tieneColumna(Map<String, Integer> columnas, String... nombres) {
-                for (String nombre : nombres) {
-                        if (columnas.containsKey(normalizar(nombre))) {
-                                return true;
-                        }
-                }
-                return false;
-        }
-
-        private String normalizar(String valor) {
-                return Normalizer.normalize(valor == null ? "" : valor, Normalizer.Form.NFD)
-                                .replaceAll("\\p{M}", "")
-                                .replaceAll("[^a-zA-Z0-9]", "")
-                                .toLowerCase(Locale.ROOT);
-        }
 }
