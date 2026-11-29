@@ -3,6 +3,7 @@ import '../App.css'
 import { listarClientes, listarDeudores } from '../api/contextoApi'
 import { listarUsuariosCriticos } from '../api/configuracionApi'
 import GhostLoading from './GhostLoading'
+import './DatosCargados.css'
 
 const siNo = (valor) => (valor ? 'Sí' : 'No')
 const estado = (valor) => (valor ? 'Activo' : 'Inactivo')

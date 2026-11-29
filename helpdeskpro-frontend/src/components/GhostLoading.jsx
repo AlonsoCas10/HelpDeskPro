@@ -1,3 +1,4 @@
+import './GhostLoading.css'
 function GhostLoading({ className = '' }) {
   return (
     <span

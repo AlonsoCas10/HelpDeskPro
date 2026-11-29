@@ -1,0 +1,172 @@
+/* Estilos exclusivos de Configuracion. Los estilos compartidos están en App.css. */
+
+.configuracion-container {
+  width: 100%;
+  padding: 10px 20px;
+  text-align: left;
+}
+
+.configuracion-header {
+  margin-bottom: 25px;
+  text-align: left;
+}
+
+.configuracion-header h1 {
+  margin: 0 0 8px 0;
+  font-size: 28px;
+  color: #000000;
+}
+
+.configuracion-header p {
+  margin: 0;
+  font-size: 15px;
+  color: #000000;
+}
+
+.configuracion-card {
+  width: 100%;
+  box-sizing: border-box;
+  padding: 30px;
+  background-color: #ffffff;
+  border: 1px solid #e5e7eb;
+  border-radius: 10px;
+}
+
+.configuracion-card h2 {
+  color: #000000 !important;
+  font-weight: 700;
+}
+
+.asistente-campo {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+}
+
+.asistente-campo label {
+  display: block;
+  margin-bottom: 11px;
+  color: #111827;
+  font-size: 13px;
+  font-weight: 600;
+  line-height: 1.4;
+}
+
+.asistente-campo input:not([type="radio"]),
+.asistente-campo select,
+.asistente-campo textarea {
+  display: block;
+  width: 100%;
+  min-height: 44px;
+  box-sizing: border-box;
+
+  padding: 10px 13px;
+
+  background: #ffffff;
+  color: #111827;
+
+  border: 1px solid #cbd5e1;
+  border-radius: 6px;
+
+  font-family: Arial, sans-serif;
+  font-size: 14px;
+
+  outline: none;
+
+  transition:
+    border-color 0.2s ease,
+    box-shadow 0.2s ease;
+}
+
+.asistente-campo input:not([type="radio"])::placeholder,
+.asistente-campo textarea::placeholder {
+  color: #9ca3af;
+  opacity: 1;
+}
+
+.asistente-campo input:not([type="radio"]):hover,
+.asistente-campo select:hover,
+.asistente-campo textarea:hover {
+  border-color: #94a3b8;
+}
+
+.asistente-campo input:not([type="radio"]):focus,
+.asistente-campo select:focus,
+.asistente-campo textarea:focus {
+  border-color: #334155;
+  box-shadow: 0 0 0 2px rgba(51, 65, 85, 0.08);
+  background: #ffffff;
+}
+
+.asistente-campo select {
+  cursor: pointer;
+}
+
+.asistente-campo textarea {
+  min-height: 100px;
+  resize: vertical;
+}
+
+.clientes-tabla-container {
+  width: 100%;
+
+  margin-top: 28px;
+
+  background: #ffffff;
+
+  border: 1px solid #e5e7eb;
+
+  border-radius: 12px;
+
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
+
+  overflow: hidden;
+}
+
+.clientes-tabla {
+  width: 100%;
+
+  min-width: 1050px;
+
+  border-collapse: collapse;
+
+  font-size: 13px;
+}
+
+.clientes-tabla thead {
+  background: #f9fafb;
+}
+
+.clientes-tabla th {
+  padding: 13px 14px;
+
+  border-bottom: 1px solid #e5e7eb;
+
+  color: #374151;
+
+  text-align: left;
+
+  font-size: 12px;
+
+  font-weight: 700;
+
+  white-space: nowrap;
+}
+
+.clientes-tabla td {
+  padding: 14px;
+
+  border-bottom: 1px solid #f1f5f9;
+
+  color: #4b5563;
+
+  white-space: nowrap;
+}
+
+.clientes-tabla tbody tr:hover {
+  background: #f9fafb;
+}
+
+.clientes-tabla tbody tr:last-child td {
+  border-bottom: none;
+}

@@ -6,6 +6,7 @@ import IntegracionesPanel from './configuracion/IntegracionesPanel'
 import useIntegracionGmail from './configuracion/useIntegracionGmail'
 import { leerPrimeraHojaExcel } from '../utils/excel'
 import DatosCargados from './DatosCargados'
+import './Configuracion.css'
 
 const normalizarEncabezado = (valor) =>
   String(valor ?? '')

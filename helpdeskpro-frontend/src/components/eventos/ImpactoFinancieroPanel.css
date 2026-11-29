@@ -1,0 +1,148 @@
+/* Estilos exclusivos de ImpactoFinancieroPanel. Los estilos compartidos están en App.css. */
+
+.detalle-ghost-title {
+  width: 42%;
+  height: 20px;
+  margin-bottom: 20px;
+}
+
+@media (min-width: 1100px) {
+  .impacto-estado {
+    width: 100%;
+  }
+  .impacto-aviso {
+    color: #475569;
+    line-height: 1.55;
+  }
+}
+.if-cabecera {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 20px 48px;
+}
+
+.if-cliente {
+  flex: 1 1 260px;
+  min-width: 0;
+}
+
+.if-cliente strong {
+  display: block;
+  margin-bottom: 2px;
+  font-size: 16px;
+  color: #111827;
+}
+
+.if-cliente span:last-child {
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.if-confiabilidad span:last-child {
+  font-size: 15px;
+  color: #111827;
+}
+
+.if-kpi {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.if-kpi strong {
+  font-size: 24px;
+  color: #111827;
+  overflow-wrap: anywhere;
+}
+
+.if-kpi-ayuda {
+  font-size: 13px;
+  line-height: 1.4;
+  color: #6b7280;
+}
+
+.if-pasos {
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.if-pasos li {
+  padding: 12px 0;
+  border-top: 1px solid #e5e7eb;
+}
+
+.if-pasos li:first-child {
+  border-top: none;
+  padding-top: 4px;
+}
+
+.if-paso-linea {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  font-size: 14px;
+}
+
+.if-paso-titulo {
+  color: #374151;
+}
+
+.if-paso-linea strong {
+  color: #111827;
+  white-space: nowrap;
+}
+
+.if-paso-formula {
+  display: block;
+  margin-top: 4px;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.if-fuentes {
+  margin-top: 14px;
+  font-size: 13px;
+}
+
+.if-fuentes summary {
+  cursor: pointer;
+  color: #0891b2;
+}
+
+.if-fuentes ul {
+  margin: 8px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.if-fuentes li {
+  display: flex;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 6px 0;
+  border-top: 1px solid #e5e7eb;
+  color: #374151;
+}
+
+.if-fuentes li span:last-child {
+  text-align: right;
+  color: #6b7280;
+}
+
+.if-vacio,
+.if-nota {
+  margin: 0;
+  font-size: 13px;
+  color: #6b7280;
+}
+
+.if-categoria-ayuda {
+  display: block;
+  max-width: 220px;
+  margin-top: 4px;
+  font-size: 12px;
+  line-height: 1.4;
+  color: #6b7280;
+}

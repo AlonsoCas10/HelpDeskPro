@@ -1,4 +1,5 @@
 import GhostLoading from '../GhostLoading'
+import './ImpactoFinancieroPanel.css'
 
 const formatearMontoImpacto = (valor, moneda) => {
   if (valor === null || valor === undefined) {

@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import './PasosASeguir.css'
 
 // Pasos a seguir: simulación basada en reglas.
 // 1) Pasos base según el nivel de riesgo del evento.

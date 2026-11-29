@@ -1,4 +1,5 @@
 import GhostLoading from '../GhostLoading'
+import './ContextoFactoringPanel.css'
 
 const nombresEstadoCorrelacion = {
   CORRELACIONADO: 'Correlacionado',

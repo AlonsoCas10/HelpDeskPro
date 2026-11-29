@@ -1,0 +1,7 @@
+/* Estilos exclusivos de DatosCargados. Los estilos compartidos están en App.css. */
+
+.tabla-scroll {
+  width: 100%;
+
+  overflow-x: auto;
+}

@@ -1,4 +1,5 @@
 import Logo from './Logo'
+import './LoadingScreen.css'
 
 function LoadingScreen({ mensaje }) {
   return (

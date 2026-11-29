@@ -7,6 +7,7 @@ import { listarEventos } from '../api/eventosApi'
 import { obtenerResumenImpacto } from '../api/impactoApi'
 import GhostLoading from './GhostLoading'
 import logo from '../assets/logo.png'
+import './Dashboard.css'
 
 // Cambiar a true para mostrar las secciones que aún no tienen contenido.
 const MOSTRAR_EN_DESARROLLO = false

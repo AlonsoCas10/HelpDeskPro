@@ -7,6 +7,7 @@ import GhostLoading from './GhostLoading'
 import PasosASeguir from './PasosASeguir'
 import ContextoFactoringPanel from './eventos/ContextoFactoringPanel'
 import ImpactoFinancieroPanel from './eventos/ImpactoFinancieroPanel'
+import './Eventos.css'
 
 // Cambiar a true para mostrar las secciones que aún no tienen contenido.
 const MOSTRAR_EN_DESARROLLO = false

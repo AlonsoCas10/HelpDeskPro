@@ -1,3 +1,4 @@
+import './IntegracionesPanel.css'
 // Sección Integraciones de Configuración: activa o desactiva la conexión con Gmail.
 function IntegracionesPanel({ gmailActivo, gmailCargando, gmailError, cambiarEstadoGmail }) {
   return (
