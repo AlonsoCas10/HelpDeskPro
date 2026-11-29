@@ -1,6 +1,8 @@
 ﻿import { useState, useEffect, useRef } from 'react'
 import '../App.css'
-import apiClient from '../api/apiClient'
+import { listarEventos, crearEvento } from '../api/eventosApi'
+import { obtenerImpactoEvento } from '../api/impactoApi'
+import { obtenerCorrelacionEvento } from '../api/correlacionApi'
 import GhostLoading from './GhostLoading'
 import PasosASeguir from './PasosASeguir'
 
@@ -147,7 +149,7 @@ function Eventos() {
 
     async function cargarEventos() {
       try {
-        const respuesta = await apiClient.get("/eventos")
+        const respuesta = await listarEventos()
 
         
       console.log("RESPUESTA DEL BACKEND:", respuesta.data)
@@ -225,8 +227,7 @@ function Eventos() {
     setCorrelacionError('')
     setCorrelacionCargando(true)
 
-    const pedirImpacto = apiClient
-      .get(`/impacto-financiero/eventos/${id}`)
+    const pedirImpacto = obtenerImpactoEvento(id)
       .then((respuesta) => ({ ok: true, data: respuesta.data }))
       .catch((error) => ({
         ok: false,
@@ -240,8 +241,7 @@ function Eventos() {
         return r
       })
 
-    const pedirCorrelacion = apiClient
-      .get(`/correlaciones/eventos/${id}`)
+    const pedirCorrelacion = obtenerCorrelacionEvento(id)
       .then((respuesta) => ({ ok: true, data: respuesta.data }))
       .catch((error) => (
         error.response?.status === 404
@@ -292,10 +292,7 @@ function Eventos() {
       }
 
 
-      const respuesta = await apiClient.post(
-        "/eventos",
-        nuevoEvento
-      )
+      const respuesta = await crearEvento(nuevoEvento)
 
 
       setEventos((eventosActuales) => [

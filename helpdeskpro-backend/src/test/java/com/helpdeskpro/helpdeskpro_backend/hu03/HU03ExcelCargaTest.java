@@ -1,5 +1,15 @@
 package com.helpdeskpro.helpdeskpro_backend.hu03;
 
+import com.helpdeskpro.helpdeskpro_backend.configuracion.ConfiguracionEmpresa;
+import com.helpdeskpro.helpdeskpro_backend.configuracion.ConfiguracionEmpresaRepository;
+import com.helpdeskpro.helpdeskpro_backend.contexto.Cliente;
+import com.helpdeskpro.helpdeskpro_backend.contexto.ClienteDeudorRepository;
+import com.helpdeskpro.helpdeskpro_backend.contexto.ClienteRepository;
+import com.helpdeskpro.helpdeskpro_backend.contexto.Deudor;
+import com.helpdeskpro.helpdeskpro_backend.contexto.DeudorRepository;
+import com.helpdeskpro.helpdeskpro_backend.contexto.ExcelClienteVipService;
+import com.helpdeskpro.helpdeskpro_backend.contexto.ExcelDeudorService;
+
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertNull;
@@ -25,15 +35,6 @@ import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.mock.web.MockMultipartFile;
 
-import com.helpdeskpro.helpdeskpro_backend.model.Cliente;
-import com.helpdeskpro.helpdeskpro_backend.model.ConfiguracionEmpresa;
-import com.helpdeskpro.helpdeskpro_backend.model.Deudor;
-import com.helpdeskpro.helpdeskpro_backend.repository.ClienteDeudorRepository;
-import com.helpdeskpro.helpdeskpro_backend.repository.ClienteRepository;
-import com.helpdeskpro.helpdeskpro_backend.repository.ConfiguracionEmpresaRepository;
-import com.helpdeskpro.helpdeskpro_backend.repository.DeudorRepository;
-import com.helpdeskpro.helpdeskpro_backend.service.ExcelClienteVipService;
-import com.helpdeskpro.helpdeskpro_backend.service.ExcelDeudorService;
 
 /**
  * Pruebas unitarias de QA para HU03: validación de las filas en la carga de clientes y deudores.

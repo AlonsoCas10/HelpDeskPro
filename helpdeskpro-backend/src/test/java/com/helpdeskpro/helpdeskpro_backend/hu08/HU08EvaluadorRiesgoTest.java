@@ -1,5 +1,11 @@
 package com.helpdeskpro.helpdeskpro_backend.hu08;
 
+import com.helpdeskpro.helpdeskpro_backend.configuracion.UsuarioCriticoRepository;
+import com.helpdeskpro.helpdeskpro_backend.contexto.ClienteRepository;
+import com.helpdeskpro.helpdeskpro_backend.contexto.DeudorRepository;
+import com.helpdeskpro.helpdeskpro_backend.evento.Evento;
+import com.helpdeskpro.helpdeskpro_backend.riesgo.EvaluadorRiesgoService;
+
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertTrue;
@@ -11,11 +17,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.helpdeskpro.helpdeskpro_backend.model.Evento;
-import com.helpdeskpro.helpdeskpro_backend.repository.ClienteRepository;
-import com.helpdeskpro.helpdeskpro_backend.repository.DeudorRepository;
-import com.helpdeskpro.helpdeskpro_backend.repository.UsuarioCriticoRepository;
-import com.helpdeskpro.helpdeskpro_backend.service.EvaluadorRiesgoService;
 
 /**
  * Pruebas unitarias de QA para el cálculo del Risk Score (HU08). Repositorios simulados: no tocan la base.

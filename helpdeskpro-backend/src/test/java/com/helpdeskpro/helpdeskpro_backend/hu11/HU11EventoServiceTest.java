@@ -1,5 +1,11 @@
 package com.helpdeskpro.helpdeskpro_backend.hu11;
 
+import com.helpdeskpro.helpdeskpro_backend.correlacion.CorrelacionService;
+import com.helpdeskpro.helpdeskpro_backend.evento.Evento;
+import com.helpdeskpro.helpdeskpro_backend.evento.EventoRepository;
+import com.helpdeskpro.helpdeskpro_backend.evento.EventoService;
+import com.helpdeskpro.helpdeskpro_backend.riesgo.EvaluadorRiesgoService;
+
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -12,11 +18,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.helpdeskpro.helpdeskpro_backend.model.Evento;
-import com.helpdeskpro.helpdeskpro_backend.repository.EventoRepository;
-import com.helpdeskpro.helpdeskpro_backend.service.CorrelacionService;
-import com.helpdeskpro.helpdeskpro_backend.service.EvaluadorRiesgoService;
-import com.helpdeskpro.helpdeskpro_backend.service.EventoService;
 
 /**
  * Pruebas unitarias de QA para HU11. Usan el repositorio y el evaluador simulados: no tocan la base.

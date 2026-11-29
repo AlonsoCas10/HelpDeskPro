@@ -1,5 +1,7 @@
 package com.helpdeskpro.helpdeskpro_backend.hu01;
 
+import com.helpdeskpro.helpdeskpro_backend.configs.SecurityConfig;
+
 import static java.nio.charset.StandardCharsets.UTF_8;
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
@@ -23,7 +25,6 @@ import org.springframework.security.oauth2.jwt.JwtException;
 import org.springframework.security.oauth2.server.resource.authentication.JwtAuthenticationConverter;
 import org.springframework.test.util.ReflectionTestUtils;
 
-import com.helpdeskpro.helpdeskpro_backend.configs.SecurityConfig;
 import com.nimbusds.jose.JOSEException;
 import com.nimbusds.jose.JWSAlgorithm;
 import com.nimbusds.jose.JWSHeader;

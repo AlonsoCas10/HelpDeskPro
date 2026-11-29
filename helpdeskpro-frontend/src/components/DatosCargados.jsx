@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import '../App.css'
-import apiClient from '../api/apiClient'
+import { listarClientes, listarDeudores } from '../api/contextoApi'
+import { listarUsuariosCriticos } from '../api/configuracionApi'
 import GhostLoading from './GhostLoading'
 
 const siNo = (valor) => (valor ? 'Sí' : 'No')
@@ -15,7 +16,7 @@ const TABLAS = [
   {
     id: 'clientes',
     titulo: 'Clientes',
-    ruta: '/clientes',
+    cargar: listarClientes,
     columnas: [
       { titulo: 'RUC', valor: (fila) => fila.ruc },
       { titulo: 'Razón social', valor: (fila) => fila.razonSocial },
@@ -36,7 +37,7 @@ const TABLAS = [
   {
     id: 'deudores',
     titulo: 'Deudores',
-    ruta: '/deudores',
+    cargar: listarDeudores,
     columnas: [
       { titulo: 'RUC', valor: (fila) => fila.ruc },
       { titulo: 'Razón social', valor: (fila) => fila.razonSocial },
@@ -48,7 +49,7 @@ const TABLAS = [
   {
     id: 'criticos',
     titulo: 'Usuarios críticos',
-    ruta: '/usuarios-criticos',
+    cargar: listarUsuariosCriticos,
     columnas: [
       { titulo: 'Nombre', valor: (fila) => fila.nombre },
       { titulo: 'Correo', valor: (fila) => fila.correo },
@@ -68,7 +69,7 @@ function DatosCargados() {
 
     // Cada tabla se consulta por separado: si una falla, las demás se muestran.
     Promise.allSettled(
-      TABLAS.map((tabla) => apiClient.get(tabla.ruta))
+      TABLAS.map((tabla) => tabla.cargar())
     ).then((respuestas) => {
 
       if (!componenteActivo) {

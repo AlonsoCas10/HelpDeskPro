@@ -3,7 +3,8 @@ import '../App.css'
 import Eventos from './Eventos'
 import { useState, useEffect } from 'react'
 import Configuracion from './Configuracion'
-import apiClient from '../api/apiClient'
+import { listarEventos } from '../api/eventosApi'
+import { obtenerResumenImpacto } from '../api/impactoApi'
 import GhostLoading from './GhostLoading'
 import logo from '../assets/logo.png'
 
@@ -31,7 +32,7 @@ function Dashboard({ usuario, cerrarSesion, esAdministrador }) {
 
   useEffect(() => {
     let activo = true
-    apiClient.get('/impacto-financiero/resumen')
+    obtenerResumenImpacto()
       .then((respuesta) => { if (activo) setResumenImpacto(respuesta.data) })
       .catch((error) => console.error('Error al cargar el resumen de impacto financiero:', error))
       .finally(() => { if (activo) setResumenCargando(false) })
@@ -149,7 +150,7 @@ useEffect(() => {
 
   async function cargarEventos() {
     try {
-      const respuesta = await apiClient.get('/eventos')
+      const respuesta = await listarEventos()
 
       if (activo) {
         setEventos(Array.isArray(respuesta.data) ? respuesta.data : [])

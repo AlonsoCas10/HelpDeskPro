@@ -1,0 +1,69 @@
+package com.helpdeskpro.helpdeskpro_backend.contexto;
+
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+@RestController
+@RequestMapping("/deudores")
+public class ExcelDeudorController {
+
+    private final ExcelDeudorService service;
+
+    public ExcelDeudorController(ExcelDeudorService service) {
+        this.service = service;
+    }
+
+    @PostMapping("/importar")
+    public ResponseEntity<String> importarDeudores(
+            @RequestParam("archivo") MultipartFile archivo) {
+
+        try {
+
+            // ==========================================
+            // DIAGNÓSTICO DEL ARCHIVO RECIBIDO
+            // ==========================================
+
+            System.out.println("======================================");
+            System.out.println("ARCHIVO RECIBIDO POR SPRING BOOT");
+            System.out.println("======================================");
+
+            System.out.println(
+                    "Nombre: " + archivo.getOriginalFilename()
+            );
+
+            System.out.println(
+                    "Tamaño: " + archivo.getSize()
+            );
+
+            System.out.println(
+                    "Tipo: " + archivo.getContentType()
+            );
+
+            System.out.println("======================================");
+
+            // ==========================================
+            // PROCESAR EXCEL
+            // ==========================================
+
+            int procesados = service.importarDeudores(archivo);
+
+            return ResponseEntity.ok(
+                    "Importación completada. Deudores procesados: "
+                            + procesados
+            );
+
+        } catch (IllegalArgumentException e) {
+            return ResponseEntity.badRequest().body(
+                    "No se pudo procesar el archivo Excel: " + e.getMessage());
+        } catch (Exception e) {
+
+            e.printStackTrace();
+
+            return ResponseEntity.internalServerError().body(
+                    "No se pudo procesar el archivo Excel: "
+                            + e.getMessage()
+            );
+        }
+    }
+}

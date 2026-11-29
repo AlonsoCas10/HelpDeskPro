@@ -1,6 +1,9 @@
 import { useEffect, useState } from 'react'
 import '../App.css'
-import apiClient from '../api/apiClient'
+import { obtenerConfiguracion, guardarConfiguracion as enviarConfiguracion, obtenerMonedas, reemplazarUsuariosCriticos } from '../api/configuracionApi'
+import { importarClientesVip, importarDeudores } from '../api/contextoApi'
+import IntegracionesPanel from './configuracion/IntegracionesPanel'
+import useIntegracionGmail from './configuracion/useIntegracionGmail'
 import { leerPrimeraHojaExcel } from '../utils/excel'
 import DatosCargados from './DatosCargados'
 
@@ -99,21 +102,14 @@ function Configuracion({ esAdministrador = false }) {
   const [perdidaNoVipMax, setPerdidaNoVipMax] = useState('')
   const [situacionesRiesgosas, setSituacionesRiesgosas] = useState("")
 
-  // ==========================================
-  // INTEGRACIÓN GMAIL
-  // ==========================================
-
-  const [gmailActivo, setGmailActivo] = useState(false)
-  const [gmailCargando, setGmailCargando] = useState(false)
-  const [gmailError, setGmailError] = useState('')
 
   useEffect(() => {
 
     let componenteActivo = true
 
     Promise.allSettled([
-      apiClient.get('/monedas'),
-      apiClient.get('/configuracion'),
+      obtenerMonedas(),
+      obtenerConfiguracion(),
     ]).then(([respuestaMonedas, respuestaConfiguracion]) => {
         if (!componenteActivo) {
           return
@@ -164,76 +160,8 @@ function Configuracion({ esAdministrador = false }) {
   }, [])
 
 
-  useEffect(() => {
-
-    if (!esAdministrador) {
-      return
-    }
-
-    let componenteActivo = true
-
-    apiClient.get('/integraciones/gmail/status')
-      .then((respuesta) => {
-
-        if (componenteActivo) {
-          setGmailActivo(
-            Boolean(respuesta.data.enabled)
-          )
-        }
-
-      })
-      .catch(() => {
-
-        if (componenteActivo) {
-          setGmailError(
-            'No se pudo consultar el estado de Gmail.'
-          )
-        }
-
-      })
-
-    return () => {
-      componenteActivo = false
-    }
-
-  }, [esAdministrador])
-
-
-  const cambiarEstadoGmail = async (event) => {
-
-    const nuevoEstado = event.target.checked
-    const estadoAnterior = gmailActivo
-
-    setGmailActivo(nuevoEstado)
-    setGmailCargando(true)
-    setGmailError('')
-
-    try {
-
-      const respuesta = await apiClient.post(
-        `/integraciones/gmail/activation?enabled=${nuevoEstado}`
-      )
-
-      setGmailActivo(
-        Boolean(respuesta.data.enabled)
-      )
-
-    } catch (error) {
-
-      setGmailActivo(estadoAnterior)
-
-      setGmailError(
-        error.response?.data?.message ||
-        'No se pudo actualizar la conexión de Gmail.'
-      )
-
-    } finally {
-
-      setGmailCargando(false)
-
-    }
-
-  }
+  const { gmailActivo, gmailCargando, gmailError, cambiarEstadoGmail } =
+    useIntegracionGmail(esAdministrador)
 
 
   // ==========================================
@@ -507,8 +435,7 @@ function Configuracion({ esAdministrador = false }) {
       // ==========================================
 
       const respuestaConfiguracion =
-        await apiClient.post(
-          "/configuracion",
+        await enviarConfiguracion(
           {
 
             nombreEmpresa,
@@ -570,8 +497,8 @@ function Configuracion({ esAdministrador = false }) {
       // 2. GUARDAR USUARIOS CRÍTICOS
       // ==========================================
 
-      await apiClient.put(
-        `/usuarios-criticos/configuracion/${configuracionEmpresaId}`,
+      await reemplazarUsuariosCriticos(
+        configuracionEmpresaId,
         usuariosParaGuardar
       )
 
@@ -595,16 +522,7 @@ function Configuracion({ esAdministrador = false }) {
           configuracionEmpresaId
         )
 
-        await apiClient.post(
-          "/clientes/importar-vip",
-          datosClientes,
-          {
-            headers: {
-              "Content-Type":
-                "multipart/form-data"
-            }
-          }
-        )
+        await importarClientesVip(datosClientes)
 
       }
 
@@ -623,16 +541,7 @@ function Configuracion({ esAdministrador = false }) {
           archivoDeudores
         )
 
-        await apiClient.post(
-          "/deudores/importar",
-          datosDeudores,
-          {
-            headers: {
-              "Content-Type":
-                "multipart/form-data"
-            }
-          }
-        )
+        await importarDeudores(datosDeudores)
 
       }
 
@@ -784,253 +693,12 @@ function Configuracion({ esAdministrador = false }) {
         {esAdministrador &&
           seccion === "integraciones" && (
 
-            <div className="integraciones-panel">
-
-              <div className="integraciones-header">
-
-                <div>
-
-                  <h2>
-                    Conexiones disponibles
-                  </h2>
-
-                  <p>
-                    Activa la fuente de correo que utilizará
-                    FactSafe para recibir eventos.
-                  </p>
-
-                </div>
-
-              </div>
-
-
-              <div className="integraciones-grid">
-
-                {/* ==================================
-                    GMAIL
-                =================================== */}
-
-                <article
-                  className={
-                    `integracion-card ${
-                      gmailActivo
-                        ? 'integracion-card-activa'
-                        : ''
-                    }`
-                  }
-                >
-
-                  <div className="integracion-card-topline">
-
-                    <span
-                      className="integracion-icono"
-                      aria-hidden="true"
-                    >
-                      ✉
-                    </span>
-
-                    <label className="integracion-switch">
-
-                      <input
-                        type="checkbox"
-                        checked={gmailActivo}
-                        onChange={cambiarEstadoGmail}
-                        disabled={gmailCargando}
-                        aria-label="Activar Gmail"
-                      />
-
-                      <span className="integracion-slider" />
-
-                    </label>
-
-                  </div>
-
-
-                  <h3>
-                    Gmail
-                  </h3>
-
-
-                  <p>
-                    Analiza correos entrantes de Google Workspace
-                    contra tu configuración.
-                  </p>
-
-
-                  <span
-                    className={
-                      `integracion-estado ${
-                        gmailActivo
-                          ? 'integracion-estado-activa'
-                          : ''
-                      }`
-                    }
-                  >
-                    {
-                      gmailCargando
-                        ? 'Actualizando...'
-                        : gmailActivo
-                          ? 'Activo'
-                          : 'Inactivo'
-                    }
-                  </span>
-
-                </article>
-
-
-                {/* ==================================
-                    OUTLOOK
-                =================================== */}
-
-                <article
-                  className="integracion-card integracion-card-deshabilitada"
-                >
-
-                  <div className="integracion-card-topline">
-
-                    <span
-                      className="integracion-icono"
-                      aria-hidden="true"
-                    >
-                      ✉
-                    </span>
-
-                    <span
-                      className="integracion-switch integracion-switch-disabled"
-                      aria-hidden="true"
-                    >
-                      <span className="integracion-slider" />
-                    </span>
-
-                  </div>
-
-
-                  <h3>
-                    Microsoft Outlook
-                  </h3>
-
-
-                  <p>
-                    Esta integración no está disponible
-                    en el MVP.
-                  </p>
-
-
-                  <span className="integracion-estado">
-                    No disponible
-                  </span>
-
-                </article>
-
-
-                {/* ==================================
-                    WHATSAPP
-                =================================== */}
-
-                <article
-                  className="integracion-card integracion-card-deshabilitada"
-                >
-
-                  <div className="integracion-card-topline">
-
-                    <span
-                      className="integracion-icono"
-                      aria-hidden="true"
-                    >
-                      ♙
-                    </span>
-
-                    <span
-                      className="integracion-switch integracion-switch-disabled"
-                      aria-hidden="true"
-                    >
-                      <span className="integracion-slider" />
-                    </span>
-
-                  </div>
-
-
-                  <h3>
-                    WhatsApp Business
-                  </h3>
-
-
-                  <p>
-                    Las alertas por WhatsApp están
-                    fuera del alcance del MVP.
-                  </p>
-
-
-                  <span className="integracion-estado">
-                    No disponible
-                  </span>
-
-                </article>
-
-
-                {/* ==================================
-                    TEAMS
-                =================================== */}
-
-                <article
-                  className="integracion-card integracion-card-deshabilitada"
-                >
-
-                  <div className="integracion-card-topline">
-
-                    <span
-                      className="integracion-icono"
-                      aria-hidden="true"
-                    >
-                      ♙
-                    </span>
-
-                    <span
-                      className="integracion-switch integracion-switch-disabled"
-                      aria-hidden="true"
-                    >
-                      <span className="integracion-slider" />
-                    </span>
-
-                  </div>
-
-
-                  <h3>
-                    Microsoft Teams
-                  </h3>
-
-
-                  <p>
-                    Las alertas por Teams están
-                    fuera del alcance del MVP.
-                  </p>
-
-
-                  <span className="integracion-estado">
-                    No disponible
-                  </span>
-
-                </article>
-
-              </div>
-
-
-              {/* ==================================
-                  ERROR GMAIL
-              =================================== */}
-
-              {gmailError && (
-
-                <p
-                  className="integraciones-error"
-                  role="alert"
-                >
-                  {gmailError}
-                </p>
-
-              )}
-
-            </div>
+            <IntegracionesPanel
+              gmailActivo={gmailActivo}
+              gmailCargando={gmailCargando}
+              gmailError={gmailError}
+              cambiarEstadoGmail={cambiarEstadoGmail}
+            />
 
           )}
 
