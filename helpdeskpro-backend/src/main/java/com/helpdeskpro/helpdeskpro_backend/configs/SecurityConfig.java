@@ -124,7 +124,7 @@ public class SecurityConfig {
             .exceptionHandling(c->c.authenticationEntryPoint(new HttpStatusEntryPoint(HttpStatus.UNAUTHORIZED)))
             .sessionManagement(c->c.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
             .authorizeHttpRequests(autorize->
-                autorize.requestMatchers("/", "/error").permitAll()
+                autorize.requestMatchers("/error").permitAll()
 
                 .requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                 // La autenticación se delega a Cognito: estas rutas no deben usarse.

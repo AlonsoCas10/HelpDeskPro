@@ -55,10 +55,6 @@ const eventosCriticos = eventos.filter((evento) => {
     score <= 100
 }).length
 
-const eventosPendientes = eventos.filter((evento) => {
-  return evento.estado?.trim().toLowerCase() === "revisar"
-}).length
-
 const scoresValidos = eventos
   .filter((evento) => {
     const score = Number(evento.riskScore)

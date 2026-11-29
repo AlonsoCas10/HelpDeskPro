@@ -10,7 +10,6 @@ const monto = (valor) =>
     ? ''
     : Number(valor).toLocaleString('es-PE')
 const moneda = (fila) => fila.moneda?.nombre ?? ''
-const configuracion = (fila) => fila.configuracionEmpresa?.id ?? ''
 
 const TABLAS = [
   {
