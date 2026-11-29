@@ -50,6 +50,7 @@ function Configuracion({ esAdministrador = false }) {
   // ==========================================
 
   const [nombreEmpresa, setNombreEmpresa] = useState('')
+  const [configuracionExistente, setConfiguracionExistente] = useState(false)
   const [monedas, setMonedas] = useState([])
   const [monedaId, setMonedaId] = useState('')
   const [umbralMontoRelevante, setUmbralMontoRelevante] = useState('')
@@ -108,9 +109,19 @@ function Configuracion({ esAdministrador = false }) {
 
   useEffect(() => {
 
-    apiClient.get('/monedas')
-      .then((respuesta) => {
-        const catalogo = (respuesta.data ?? [])
+    let componenteActivo = true
+
+    Promise.allSettled([
+      apiClient.get('/monedas'),
+      apiClient.get('/configuracion'),
+    ]).then(([respuestaMonedas, respuestaConfiguracion]) => {
+        if (!componenteActivo) {
+          return
+        }
+
+        const catalogo = (respuestaMonedas.status === 'fulfilled'
+          ? respuestaMonedas.value.data ?? []
+          : [])
           .map((moneda) => ({
             ...moneda,
             id: Number(
@@ -123,13 +134,32 @@ function Configuracion({ esAdministrador = false }) {
 
         setMonedas(catalogo)
 
-        if (!monedaId && catalogo.length > 0) {
+        const configuracion = respuestaConfiguracion.status === 'fulfilled'
+          ? respuestaConfiguracion.value.data
+          : null
+
+        if (configuracion) {
+          setConfiguracionExistente(true)
+          setNombreEmpresa(configuracion.nombreEmpresa ?? '')
+          setMonedaId(String(configuracion.moneda?.id ?? ''))
+          setUmbralMontoRelevante(String(configuracion.umbralMontoRelevante ?? ''))
+          setCantidadColaboradores(String(configuracion.cantidadColaboradores ?? ''))
+          setAreasCriticas(configuracion.areasCriticas ?? '')
+          setDocumentosRecibidosDiariamente(configuracion.documentosRecibidosDiariamente ?? '')
+          setPromedioOperacionesDiarias(String(configuracion.promedioOperacionesDiarias ?? ''))
+          setPerdidaVipMin(String(configuracion.perdidaMinVip ?? ''))
+          setPerdidaVipMax(String(configuracion.perdidaMaxVip ?? ''))
+          setPerdidaNoVipMin(String(configuracion.perdidaMinNoVip ?? ''))
+          setPerdidaNoVipMax(String(configuracion.perdidaMaxNoVip ?? ''))
+          setSituacionesRiesgosas(configuracion.situacionesRiesgosas ?? '')
+        } else if (catalogo.length > 0) {
           setMonedaId(String(catalogo[0].id))
         }
       })
-      .catch(() => {
-        setMonedas([])
-      })
+
+    return () => {
+      componenteActivo = false
+    }
 
   }, [])
 
@@ -612,28 +642,10 @@ function Configuracion({ esAdministrador = false }) {
       // 2. GUARDAR USUARIOS CRÍTICOS
       // ==========================================
 
-      for (
-        const usuario of usuariosParaGuardar
-      ) {
-
-        await apiClient.post(
-          "/usuarios-criticos",
-          {
-
-            nombre: usuario.nombre,
-
-            correo: usuario.correo,
-
-            area: usuario.area,
-
-            configuracionEmpresa: {
-              id: configuracionEmpresaId
-            }
-
-          }
-        )
-
-      }
+      await apiClient.put(
+        `/usuarios-criticos/configuracion/${configuracionEmpresaId}`,
+        usuariosParaGuardar
+      )
 
 
       // ==========================================
@@ -704,6 +716,7 @@ function Configuracion({ esAdministrador = false }) {
       alert(
         "Configuración guardada correctamente."
       )
+      setConfiguracionExistente(true)
 
     } catch (error) {
 
@@ -2069,7 +2082,9 @@ function Configuracion({ esAdministrador = false }) {
                   guardarConfiguracion
                 }
               >
-                Guardar configuración
+                {configuracionExistente
+                  ? 'Actualizar configuración'
+                  : 'Guardar configuración'}
               </button>
 
             </div>

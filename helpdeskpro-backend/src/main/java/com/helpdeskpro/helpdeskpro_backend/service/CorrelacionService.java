@@ -100,7 +100,10 @@ public class CorrelacionService {
 
         List<Cliente> clientes = clienteRepository.findAll();
         List<Deudor> deudores = deudorRepository.findAll();
-        List<ClienteDeudor> relaciones = clienteDeudorRepository.findAll();
+        List<ClienteDeudor> relaciones = clienteDeudorRepository.findAll().stream()
+            .filter(relacion -> relacion.getCliente().isActivo()
+                && relacion.getDeudor().isActivo())
+            .toList();
         Map<Cliente, EnumSet<Evidencia>> candidatos = new LinkedHashMap<>();
         Set<Deudor> deudoresMencionados = new LinkedHashSet<>();
 
@@ -115,6 +118,9 @@ public class CorrelacionService {
         String razonDetectada = normalizarTexto(datos.razonSocialDetectada());
 
         for (Cliente cliente : clientes) {
+            if (!cliente.isActivo()) {
+                continue;
+            }
             if (coincide(correo, cliente.getCorreoAutorizado())) {
                 agregarCandidato(candidatos, cliente, Evidencia.CORREO);
             }
@@ -130,6 +136,9 @@ public class CorrelacionService {
         }
 
         for (Deudor deudor : deudores) {
+            if (!deudor.isActivo()) {
+                continue;
+            }
             boolean coincideRuc = !ruc.isEmpty()
                     && ruc.equals(normalizarRuc(deudor.getRuc()));
             boolean coincideRazonSocial = nombreMencionado(

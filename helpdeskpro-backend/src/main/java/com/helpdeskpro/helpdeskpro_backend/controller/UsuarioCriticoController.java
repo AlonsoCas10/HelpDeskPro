@@ -50,6 +50,15 @@ public class UsuarioCriticoController {
         );
     }
 
+        @PutMapping("/configuracion/{configuracionEmpresaId}")
+        public ResponseEntity<List<UsuarioCritico>> reemplazarPorConfiguracion(
+                        @PathVariable Long configuracionEmpresaId,
+                        @RequestBody List<UsuarioCritico> usuarios) {
+                return ResponseEntity.ok(usuarioCriticoService.reemplazarPorConfiguracion(
+                                configuracionEmpresaId,
+                                usuarios));
+        }
+
     // ==========================================
     // ELIMINAR UN USUARIO CRÍTICO
     // ==========================================

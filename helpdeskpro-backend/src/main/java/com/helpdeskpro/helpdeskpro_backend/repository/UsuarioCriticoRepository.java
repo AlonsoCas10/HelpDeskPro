@@ -11,4 +11,6 @@ public interface UsuarioCriticoRepository
 
         Optional<UsuarioCritico> findByCorreoIgnoreCase(String correo);
 
+        void deleteByConfiguracionEmpresa_Id(Long configuracionEmpresaId);
+
 }

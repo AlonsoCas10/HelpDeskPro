@@ -3,6 +3,7 @@ package com.helpdeskpro.helpdeskpro_backend.service;
 import com.helpdeskpro.helpdeskpro_backend.model.Deudor;
 import com.helpdeskpro.helpdeskpro_backend.model.Cliente;
 import com.helpdeskpro.helpdeskpro_backend.model.ClienteDeudor;
+import com.helpdeskpro.helpdeskpro_backend.repository.ConfiguracionEmpresaRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.ClienteDeudorRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.ClienteRepository;
 import com.helpdeskpro.helpdeskpro_backend.repository.DeudorRepository;
@@ -24,17 +25,20 @@ public class ExcelDeudorService {
     private final DeudorRepository repository;
     private final ClienteRepository clienteRepository;
     private final ClienteDeudorRepository clienteDeudorRepository;
+        private final ConfiguracionEmpresaRepository configuracionEmpresaRepository;
 
     public ExcelDeudorService(
             DeudorRepository repository,
             ClienteRepository clienteRepository,
-            ClienteDeudorRepository clienteDeudorRepository) {
+                        ClienteDeudorRepository clienteDeudorRepository,
+                        ConfiguracionEmpresaRepository configuracionEmpresaRepository) {
         this.repository = repository;
         this.clienteRepository = clienteRepository;
         this.clienteDeudorRepository = clienteDeudorRepository;
+                this.configuracionEmpresaRepository = configuracionEmpresaRepository;
     }
 
-    @Transactional
+        @Transactional(rollbackFor = Exception.class)
     public int importarDeudores(
             MultipartFile archivo) throws Exception {
 
@@ -43,6 +47,19 @@ public class ExcelDeudorService {
         );
 
         int procesados = 0;
+
+        configuracionEmpresaRepository.findFirstByOrderByIdAsc()
+                .ifPresent(configuracion -> {
+                    var relacionesActuales = clienteDeudorRepository
+                            .findByCliente_ConfiguracionEmpresa_Id(configuracion.getId());
+                    relacionesActuales.forEach(relacion ->
+                            relacion.getDeudor().setActivo(false));
+                    repository.saveAll(relacionesActuales.stream()
+                            .map(ClienteDeudor::getDeudor)
+                            .distinct()
+                            .toList());
+                    clienteDeudorRepository.deleteAll(relacionesActuales);
+                });
 
         Workbook workbook =
                 WorkbookFactory.create(
@@ -272,7 +289,9 @@ public class ExcelDeudorService {
                 );
 
                 deudor.setActivo(
-                        activo
+                        tieneColumna(columnas, "activo", "estado")
+                                ? activo
+                                : true
                 );
 
 

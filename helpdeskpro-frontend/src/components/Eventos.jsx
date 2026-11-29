@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect } from 'react'
 import '../App.css'
 import apiClient from '../api/apiClient'
+import GhostLoading from './GhostLoading'
 
 const formatearMontoImpacto = (valor, moneda) => {
   if (valor === null || valor === undefined) {
@@ -64,6 +65,7 @@ function Eventos() {
 
   const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [eventos, setEventos] = useState([])
+  const [eventosCargando, setEventosCargando] = useState(true)
   const [busqueda, setBusqueda] = useState("")
 
   const [correoRemitente, setCorreoRemitente] = useState("")
@@ -127,6 +129,10 @@ function Eventos() {
 
       } catch (error) {
         console.error("Error al obtener eventos:", error)
+      } finally {
+        if (componenteActivo) {
+          setEventosCargando(false)
+        }
       }
     }
 
@@ -588,7 +594,11 @@ function Eventos() {
               TABLA
               ================================================= */}
 
-          <div className="tabla-eventos-container">
+          <div
+            className="tabla-eventos-container"
+            aria-busy={eventosCargando}
+            aria-label={eventosCargando ? 'Cargando eventos' : undefined}
+          >
 
             <table className="tabla-eventos">
 
@@ -638,7 +648,17 @@ function Eventos() {
 
               <tbody>
 
-                {eventosFiltrados.map((evento) => (
+                {eventosCargando && Array.from({ length: 5 }, (_, fila) => (
+                  <tr key={`cargando-${fila}`} aria-hidden="true">
+                    {Array.from({ length: 8 }, (_, columna) => (
+                      <td key={columna}>
+                        <GhostLoading className="tabla-ghost-cell" />
+                      </td>
+                    ))}
+                  </tr>
+                ))}
+
+                {!eventosCargando && eventosFiltrados.map((evento) => (
 
                   <tr key={evento.id}>
 
@@ -702,6 +722,14 @@ function Eventos() {
                   </tr>
 
                 ))}
+
+                {!eventosCargando && eventosFiltrados.length === 0 && (
+                  <tr>
+                    <td className="tabla-vacia" colSpan={8}>
+                      No hay eventos registrados.
+                    </td>
+                  </tr>
+                )}
 
               </tbody>
 
@@ -1154,8 +1182,15 @@ function Eventos() {
           {seccionDetalle === "Contexto factoring" && (
             <section className="correlacion-panel" aria-live="polite">
               {correlacionCargando && (
-                <div className="detalle-card correlacion-mensaje">
-                  <p>Consultando el contexto factoring...</p>
+                <div className="detalle-card correlacion-mensaje" aria-busy="true">
+                  <h2>Contexto factoring</h2>
+                  <div className="detalle-ghost-grid">
+                    {Array.from({ length: 3 }, (_, indice) => (
+                      <GhostLoading className="detalle-ghost-line" key={indice} />
+                    ))}
+                  </div>
+                  <GhostLoading className="detalle-ghost-line" />
+                  <GhostLoading className="detalle-ghost-line detalle-ghost-line-corta" />
                 </div>
               )}
 
@@ -1270,8 +1305,15 @@ function Eventos() {
             <div className="impacto-financiero">
 
               {impactoFinancieroCargando && (
-                <div className="detalle-card impacto-estado">
-                  <p>Cargando impacto financiero...</p>
+                <div className="detalle-card impacto-estado" aria-busy="true">
+                  <h2>Impacto financiero</h2>
+                  <GhostLoading className="detalle-ghost-title" />
+                  <div className="detalle-ghost-grid">
+                    {Array.from({ length: 3 }, (_, indice) => (
+                      <GhostLoading className="detalle-ghost-line" key={indice} />
+                    ))}
+                  </div>
+                  <GhostLoading className="detalle-ghost-line" />
                 </div>
               )}
 
