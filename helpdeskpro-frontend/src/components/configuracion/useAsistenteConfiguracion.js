@@ -358,7 +358,7 @@ export default function useAsistenteConfiguracion() {
 
 
     if (
-      usuariosParaGuardar.length === 0 ||
+      (archivoUsuarios && usuariosParaGuardar.length === 0) ||
       usuariosParaGuardar.some(
         (usuario) =>
           !usuario.nombre ||
@@ -453,10 +453,9 @@ export default function useAsistenteConfiguracion() {
       // 2. GUARDAR USUARIOS CRÍTICOS
       // ==========================================
 
-      await reemplazarUsuariosCriticos(
-        configuracionEmpresaId,
-        usuariosParaGuardar
-      )
+      if (archivoUsuarios) {
+        await reemplazarUsuariosCriticos(configuracionEmpresaId, usuariosParaGuardar)
+      }
 
 
       // ==========================================

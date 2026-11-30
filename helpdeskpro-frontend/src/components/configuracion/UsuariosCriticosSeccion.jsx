@@ -1,3 +1,4 @@
+import SelectorExcel from '../SelectorExcel'
 // Sección Usuarios de áreas críticas del Asistente: carga del Excel, vista previa y tabla.
 function UsuariosCriticosSeccion({ archivoUsuarios, mostrarUsuariosExcel, seleccionarExcelUsuarios, setMostrarUsuariosExcel, usuariosExcel }) {
   return (
@@ -14,44 +15,16 @@ function UsuariosCriticosSeccion({ archivoUsuarios, mostrarUsuariosExcel, selecc
       <div className="asistente-campo">
 
         <label>
-          Cargar usuarios desde Excel *
+          Cargar usuarios desde Excel (opcional)
         </label>
 
 
-        <input
-          type="file"
-          accept=".xlsx,.xls"
-          id="excel-usuarios"
-          onChange={(e) =>
-            seleccionarExcelUsuarios(
-              e.target.files[0]
-            )
-          }
-          hidden
-        />
-
-
-        <label
-          htmlFor="excel-usuarios"
-          className="boton-secundario"
-        >
-          Seleccionar Excel
-        </label>
-
-
-        {archivoUsuarios && (
-
-          <p>
-
-            Archivo seleccionado:{" "}
-
-            <strong>
-              {archivoUsuarios.name}
-            </strong>
-
-          </p>
-
-        )}
+        <SelectorExcel
+  id="excel-usuarios"
+  archivo={archivoUsuarios}
+  onArchivoSeleccionado={seleccionarExcelUsuarios}
+  descripcion="Carga el Excel con nombre, correo y area."
+/>
 
       </div>
 

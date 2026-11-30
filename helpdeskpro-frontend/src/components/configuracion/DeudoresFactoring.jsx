@@ -1,3 +1,4 @@
+import SelectorExcel from '../SelectorExcel'
 // Contexto factoring → Deudores: carga del Excel de deudores y vista previa.
 function DeudoresFactoring({ archivoDeudores, deudoresExcel, errorDeudoresExcel, mostrarDeudores, seleccionarExcelDeudores, setMostrarDeudores, vistaFactoring }) {
   return (
@@ -15,40 +16,12 @@ function DeudoresFactoring({ archivoDeudores, deudoresExcel, errorDeudoresExcel,
           </label>
 
 
-          <input
-            type="file"
-            accept=".xlsx,.xls"
-            id="excel-deudores"
-            onChange={(e) =>
-              seleccionarExcelDeudores(
-                e.target.files[0]
-              )
-            }
-            hidden
-          />
-
-
-          <label
-            htmlFor="excel-deudores"
-            className="boton-secundario"
-          >
-            Seleccionar Excel
-          </label>
-
-
-          {archivoDeudores && (
-
-            <p>
-
-              Archivo seleccionado:{" "}
-
-              <strong>
-                {archivoDeudores.name}
-              </strong>
-
-            </p>
-
-          )}
+          <SelectorExcel
+  id="excel-deudores"
+  archivo={archivoDeudores}
+  onArchivoSeleccionado={seleccionarExcelDeudores}
+  descripcion="Carga el Excel de deudores. Debe incluir RUC Cliente."
+/>
 
           {errorDeudoresExcel && (
             <p role="alert" className="integraciones-error">

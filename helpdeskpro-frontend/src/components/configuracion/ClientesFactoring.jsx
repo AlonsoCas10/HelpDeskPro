@@ -1,3 +1,4 @@
+import SelectorExcel from '../SelectorExcel'
 import { columnasCliente } from './datosExcel'
 import { valorCliente } from './datosExcel'
 
@@ -18,40 +19,12 @@ function ClientesFactoring({ archivoClientes, clientesExcel, mostrarClientes, se
           </label>
 
 
-          <input
-            type="file"
-            accept=".xlsx,.xls"
-            id="excel-clientes"
-            onChange={(e) =>
-              seleccionarExcelClientes(
-                e.target.files[0]
-              )
-            }
-            hidden
-          />
-
-
-          <label
-            htmlFor="excel-clientes"
-            className="boton-secundario"
-          >
-            Seleccionar Excel
-          </label>
-
-
-          {archivoClientes && (
-
-            <p>
-
-              Archivo seleccionado:{" "}
-
-              <strong>
-                {archivoClientes.name}
-              </strong>
-
-            </p>
-
-          )}
+          <SelectorExcel
+  id="excel-clientes"
+  archivo={archivoClientes}
+  onArchivoSeleccionado={seleccionarExcelClientes}
+  descripcion="Carga el Excel con la informacion de tus clientes."
+/>
 
 
           {clientesExcel.length > 0 && (
