@@ -358,29 +358,24 @@ function Eventos() {
         <>
 
 
-          {/* ENCABEZADO */}
-
-          <div className="eventos-header">
-
-            <div>
-
-              <h1>
-                Eventos
-              </h1>
-
-              <p>
-                Registro de eventos de correo electrónico
-              </p>
-
-            </div>
+          
 
 
-            <button
-              className="btn-nuevo-evento"
-              onClick={() => setMostrarFormulario(true)}
-            >
-              + Nuevo evento
-            </button>
+            {/* ENCABEZADO */}
+
+            <div className="eventos-header">
+
+              <div>
+
+                <h1>
+                  Eventos
+                </h1>
+
+                <p>
+                  Registro de eventos de correo electrónico
+                </p>
+
+              </div>
 
           </div>
 
