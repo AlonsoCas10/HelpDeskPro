@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react'
 import '../App.css'
-import { listarClientes, listarDeudores } from '../api/contextoApi'
+import { listarClientes, listarDeudores, listarFacturas } from '../api/contextoApi'
 import { listarUsuariosCriticos } from '../api/configuracionApi'
 import GhostLoading from './GhostLoading'
 import './DatosCargados.css'
@@ -14,6 +14,22 @@ const monto = (valor) =>
 const moneda = (fila) => fila.moneda?.nombre ?? ''
 
 const TABLAS = [
+  {
+    id: 'facturas',
+    titulo: 'Facturas',
+    cargar: listarFacturas,
+    columnas: [
+      { titulo: 'Numero de factura', valor: (fila) => fila.numeroFactura },
+      { titulo: 'RUC cliente', valor: (fila) => fila.rucCliente },
+      { titulo: 'RUC deudor', valor: (fila) => fila.rucDeudor },
+      { titulo: 'Fecha de emision', valor: (fila) => fila.fechaEmision },
+      { titulo: 'Fecha de vencimiento', valor: (fila) => fila.fechaVencimiento },
+      { titulo: 'Moneda', valor: (fila) => fila.moneda },
+      { titulo: 'Monto', valor: (fila) => monto(fila.monto) },
+      { titulo: 'Estado', valor: (fila) => fila.estado },
+      { titulo: 'Cuenta bancaria', valor: (fila) => fila.cuentaBancaria },
+    ],
+  },
   {
     id: 'clientes',
     titulo: 'Clientes',

@@ -5,6 +5,7 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 
 import java.math.BigDecimal;
+import java.time.LocalDate;
 
 @Entity
 public class FacturaSimulada {
@@ -24,6 +25,12 @@ public class FacturaSimulada {
     private String moneda;
 
     private String estado;
+
+    private LocalDate fechaEmision;
+
+    private LocalDate fechaVencimiento;
+
+    private String cuentaBancaria;
 
     public FacturaSimulada() {
     }
@@ -82,5 +89,29 @@ public class FacturaSimulada {
 
     public void setEstado(String estado) {
         this.estado = estado;
+    }
+
+    public LocalDate getFechaEmision() {
+        return fechaEmision;
+    }
+
+    public void setFechaEmision(LocalDate fechaEmision) {
+        this.fechaEmision = fechaEmision;
+    }
+
+    public LocalDate getFechaVencimiento() {
+        return fechaVencimiento;
+    }
+
+    public void setFechaVencimiento(LocalDate fechaVencimiento) {
+        this.fechaVencimiento = fechaVencimiento;
+    }
+
+    public String getCuentaBancaria() {
+        return cuentaBancaria;
+    }
+
+    public void setCuentaBancaria(String cuentaBancaria) {
+        this.cuentaBancaria = cuentaBancaria;
     }
 }

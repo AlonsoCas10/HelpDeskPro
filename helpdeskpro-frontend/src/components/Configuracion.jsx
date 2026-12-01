@@ -392,10 +392,6 @@ useEffect(() => {
   // GUARDAR CONFIGURACIÓN
 
   const guardarConfiguracion = async () => {
-    if (archivoFacturas) {
-      alert('La importacion de facturas esta pendiente de integracion con el backend.')
-      return
-    }
     if (
       !nombreEmpresa.trim() ||
       !monedaId ||
@@ -573,7 +569,7 @@ useEffect(() => {
         datosFacturas.append('archivo', archivoFacturas)
 
         const respuestaFacturas = await apiClient.post(
-          '/api/facturas/importar',
+          '/facturas/importar',
           datosFacturas,
           {
             headers: { 'Content-Type': 'multipart/form-data' }

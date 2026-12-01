@@ -13,3 +13,5 @@ export const importarClientesVip = (formulario) =>
 
 export const importarDeudores = (formulario) =>
   apiClient.post('/deudores/importar', formulario, multipart)
+
+export const listarFacturas = () => apiClient.get('/facturas')
