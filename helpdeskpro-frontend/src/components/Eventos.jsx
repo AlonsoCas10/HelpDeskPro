@@ -8,8 +8,8 @@ import ContextoFactoringPanel from './eventos/ContextoFactoringPanel'
 import ImpactoFinancieroPanel from './eventos/ImpactoFinancieroPanel'
 import TablaEventos from './eventos/TablaEventos'
 import AdjuntosEnlacesPanel from './eventos/AdjuntosEnlacesPanel'
-import FormularioEvento from './eventos/FormularioEvento'
-import useFormularioEvento from './eventos/useFormularioEvento'
+/*import FormularioEvento from './eventos/FormularioEvento'
+import useFormularioEvento from './eventos/useFormularioEvento'*/
 import ResumenPanel from './eventos/ResumenPanel'
 import useRegistroAnalisis from './eventos/useRegistroAnalisis'
 import './Eventos.css'
@@ -23,8 +23,8 @@ function Eventos() {
   const [eventosCargando, setEventosCargando] = useState(true)
   const [busqueda, setBusqueda] = useState("")
 
-  const formulario = useFormularioEvento(setEventos)
-  const { mostrarFormulario, setMostrarFormulario } = formulario
+  /*const formulario = useFormularioEvento(setEventos)
+  const { mostrarFormulario, setMostrarFormulario } = formulario*/
 
 
   // Controla si mostramos la lista o el detalle
@@ -240,13 +240,6 @@ function Eventos() {
             </div>
 
 
-            <button
-              className="btn-nuevo-evento"
-              onClick={() => setMostrarFormulario(true)}
-            >
-              + Nuevo evento
-            </button>
-
           </div>
 
 
@@ -269,11 +262,6 @@ function Eventos() {
           {/* =================================================
               FORMULARIO
               ================================================= */}
-
-          {mostrarFormulario && (
-            <FormularioEvento formulario={formulario} />
-
-          )}
 
 
           {/* =================================================
