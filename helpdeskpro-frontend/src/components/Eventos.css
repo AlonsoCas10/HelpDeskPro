@@ -673,3 +673,45 @@ margin-top: 25px;
       align-items: flex-start;
     }
 }
+
+
+/* Etiquetas de clasificacion de eventos */
+
+.evento-clasificacion {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 72px;
+  padding: 5px 12px;
+  border-radius: 20px;
+  font-size: 12px;
+  font-weight: 600;
+  line-height: 1.4;
+  white-space: nowrap;
+  box-sizing: border-box;
+}
+
+.evento-clasificacion-bajo {
+  background: #dcfce7;
+  color: #166534;
+}
+
+.evento-clasificacion-medio {
+  background: #fef3c7;
+  color: #b45309;
+}
+
+.evento-clasificacion-alto {
+  background: #ffedd5;
+  color: #c2410c;
+}
+
+.evento-clasificacion-critico {
+  background: #fee2e2;
+  color: #991b1b;
+}
+
+.evento-clasificacion-desconocido {
+  background: #f1f5f9;
+  color: #64748b;
+}

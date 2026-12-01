@@ -520,14 +520,13 @@ useEffect(() => {
           <th>Asunto</th>
           <th>Clasificación</th>
           <th>Risk Score</th>
-          <th>Importancia</th>
         </tr>
       </thead>
 
       <tbody>
         {eventosCargando && Array.from({ length: 5 }, (_, fila) => (
           <tr key={`cargando-${fila}`} aria-hidden="true">
-            {Array.from({ length: 6 }, (_, columna) => (
+            {Array.from({ length: 5 }, (_, columna) => (
               <td key={columna}>
                 <GhostLoading className="dashboard-ghost-table-cell" />
               </td>
@@ -558,16 +557,15 @@ useEffect(() => {
           return (
             <tr key={evento.id}>
               <td>{evento.codigo || "—"}</td>
-              <td>{evento.remitente || "—"}</td>
+              <td>{evento.correoRemitente || evento.remitente || "—"}</td>
               <td>{evento.asunto || "—"}</td>
-              <td>{evento.clasificacion || "—"}</td>
               <td>
-                {scoreValido ? `${score}/100` : "—"}
-              </td>
-              <td>
-                <span className={`importancia-${importancia.toLowerCase().replace("í", "i").replace(" ", "-")}`}>
+                <span className={`evento-clasificacion evento-clasificacion-${!scoreValido ? 'desconocido' : score <= 25 ? 'bajo' : score <= 50 ? 'medio' : score <= 75 ? 'alto' : 'critico'}`}>
                   {importancia}
                 </span>
+              </td>
+              <td>
+                {scoreValido ? `${score}/100` : "\u2014"}
               </td>
             </tr>
           )
@@ -575,7 +573,7 @@ useEffect(() => {
 
         {!eventosCargando && eventosRecientes.length === 0 && (
           <tr>
-            <td colSpan={6}>
+            <td colSpan={5}>
               No hay eventos registrados.
             </td>
           </tr>

@@ -1,6 +1,56 @@
 import GhostLoading from '../GhostLoading'
 
 // Tabla del listado de eventos. Al elegir un evento se abre su detalle.
+function obtenerClasificacion(valor, riskScore) {
+  const nivel = String(valor ?? '')
+    .trim()
+    .toLowerCase()
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+
+  const niveles = {
+    bajo: { clase: 'bajo', etiqueta: 'Bajo' },
+    medio: { clase: 'medio', etiqueta: 'Medio' },
+    alto: { clase: 'alto', etiqueta: 'Alto' },
+    critico: { clase: 'critico', etiqueta: 'Cr\u00edtico' }
+  }
+
+  if (Object.prototype.hasOwnProperty.call(niveles, nivel)) {
+    return niveles[nivel]
+  }
+
+  const score = Number(riskScore)
+
+  const scoreValido =
+    riskScore != null &&
+    String(riskScore).trim() !== '' &&
+    Number.isFinite(score) &&
+    score >= 0 &&
+    score <= 100
+
+  if (scoreValido) {
+    if (score <= 25) return niveles.bajo
+    if (score <= 50) return niveles.medio
+    if (score <= 75) return niveles.alto
+    return niveles.critico
+  }
+
+  return {
+    clase: 'desconocido',
+    etiqueta: 'Sin evaluar'
+  }
+}
+
+function EtiquetaClasificacion({ valor, riskScore }) {
+  const { clase, etiqueta } = obtenerClasificacion(valor, riskScore)
+
+  return (
+    <span className={`evento-clasificacion evento-clasificacion-${clase}`}>
+      {etiqueta}
+    </span>
+  )
+}
+
 function TablaEventos({ eventosCargando, eventosFiltrados, setEventoSeleccionado, setVista }) {
   return (
     <div
@@ -101,7 +151,7 @@ function TablaEventos({ eventosCargando, eventosFiltrados, setEventoSeleccionado
 
 
               <td>
-                {evento.clasificacion}
+                <EtiquetaClasificacion valor={evento.clasificacion} riskScore={evento.riskScore} />
               </td>
 
 
