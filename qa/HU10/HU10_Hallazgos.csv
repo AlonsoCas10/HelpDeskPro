@@ -1,0 +1,2 @@
+﻿id,titulo,donde,evidencia,detectado_por,criterio_aceptacion,tipo,severidad,estado,issue_github,fecha_retest
+HU10-HZ-01,Un evento de riesgo Bajo usa los días de interrupción del cliente y muestra volumen afectado,ImpactoFinancieroService,"Con 3 días de interrupción cargados en el cliente, un evento de riesgo Bajo calcula 3 días y S/ 60,000 de volumen afectado. La especificación (§5.3) fija 0 días para Bajo y Medio y pide días por severidad; el código usa un único valor del cliente sin mirar el nivel de riesgo.",prueba unitaria HU10-CP-U-09,HU10-CA-05,error,Alta,abierto,,

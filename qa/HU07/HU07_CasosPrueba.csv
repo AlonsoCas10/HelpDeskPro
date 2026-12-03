@@ -1,0 +1,11 @@
+﻿id,titulo,criterio_aceptacion,correo_prueba,pasos,esperado,prioridad,resultado,fecha,hallazgo,version_probada,quien
+HU07-CP-U-01,Correo autorizado identifica al cliente,HU07-CA-01,ninguno,1. Correlacionar un correo de pagos@empresaabc.com.,"Correlacionado, confianza alta, Comercial ABC",Alta,pendiente,,,,
+HU07-CP-U-02,Suplantación con el RUC del cliente,HU07-CA-02,ninguno,1. Correlacionar un correo de tesoreria@abc-pagos.com que cita el RUC 20123456789.,Correlacionado con Comercial ABC; RUC coincide; correo y dominio NO coinciden,Alta,pendiente,,,,
+HU07-CP-U-03,RUC escrito con puntos,HU07-CA-01,ninguno,1. Correlacionar un correo con «RUC: 20.123.456.789».,Correlacionado con Comercial ABC,Media,pendiente,,,,
+HU07-CP-U-04,Solo el dominio,HU07-CA-03,ninguno,1. Correlacionar un correo de asistente@inversionesxyz.com sin RUC.,"Parcial, confianza baja, Inversiones XYZ",Media,pendiente,,,,
+HU07-CP-U-05,Dos clientes posibles,HU07-CA-04,ninguno,1. Correlacionar un correo que nombra a Comercial ABC y a Inversiones XYZ sin evidencia fuerte.,"Ambiguo, confianza no determinada, sin cliente",Alta,pendiente,,,,
+HU07-CP-U-06,Sin datos del contexto,HU07-CA-05,ninguno,1. Correlacionar un correo promocional de promo@tienda.com.,Sin correlación,Media,pendiente,,,,
+HU07-CP-U-07,Cliente inactivo,HU07-CA-05,ninguno,1. Desactivar a Comercial ABC. 2. Correlacionar un correo de su correo autorizado.,Sin correlación,Media,pendiente,,,,
+HU07-CP-U-08,RUC de un deudor relacionado,HU07-CA-06,ninguno,"1. Correlacionar un correo que cita a Distribuidora Norte, RUC 20555666777.",Correlacionado con Comercial ABC y deudor Distribuidora Norte,Media,pendiente,,,,
+HU07-CP-U-09,Monto fuera de lo habitual,HU07-CA-07,ninguno,"1. Correlacionar un correo de Comercial ABC (máximo S/ 40,000) que pide S/ 150,000.00.",Monto no coincide; moneda PEN sí coincide,Media,pendiente,,,,
+HU07-CP-U-10,Correlacionar de nuevo,HU07-CA-08,ninguno,1. Correlacionar un evento que ya tiene correlación.,Se devuelve la existente y no se guarda otra,Baja,pendiente,,HU07-HZ-01,,

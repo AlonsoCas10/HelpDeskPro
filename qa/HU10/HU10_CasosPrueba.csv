@@ -1,0 +1,10 @@
+﻿id,titulo,criterio_aceptacion,correo_prueba,pasos,esperado,prioridad,resultado,fecha,hallazgo,version_probada,quien
+HU10-CP-U-01,Ejemplo completo de la especificación,HU10-CA-01,ninguno,"1. Estimar con Comercial ABC (S/ 100,000 semanales, 5 días, 3 %, umbral S/ 50,000), riesgo Crítico y S/ 50,000 en el correo.","Exposición 50,000; diario 20,000; 2 días; afectado 40,000; pérdida 1,200; categoría Crítico",Alta,pendiente,,,,
+HU10-CP-U-02,Sin cliente correlacionado,HU10-CA-02,ninguno,1. Estimar sin cliente.,"No estimable por falta de contexto, sin cifras",Alta,pendiente,,,,
+HU10-CP-U-03,Cliente inactivo,HU10-CA-02,ninguno,1. Estimar con un cliente inactivo.,No estimable para un cliente inactivo,Media,pendiente,,,,
+HU10-CP-U-04,Sin comisión,HU10-CA-03,ninguno,1. Estimar con un cliente sin comisión.,"Volumen afectado 40,000; sin pérdida de ingresos; advertencia",Media,pendiente,,,,
+HU10-CP-U-05,Correo sin monto,HU10-CA-04,ninguno,1. Estimar con riesgo Crítico y sin monto en el correo.,"Exposición no estimable con advertencia; volumen afectado 40,000",Media,pendiente,,,,
+HU10-CP-U-06,Riesgo Medio,HU10-CA-05,ninguno,1. Estimar con riesgo Medio.,"0 días, volumen afectado 0, fuente «Regla estándar MVP»",Media,pendiente,,,,
+HU10-CP-U-07,Monto negativo,HU10-CA-07,ninguno,1. Estimar con un monto de -500.,Se rechaza con «El monto directo no puede ser negativo.»,Media,pendiente,,,,
+HU10-CP-U-08,Bordes de la categoría,HU10-CA-06,ninguno,"1. Estimar con montos de 12,499.99; 12,500; 25,000; 49,999.99 y 50,000 con umbral 50,000.","Bajo, Medio, Alto, Alto, Crítico",Media,pendiente,,,,
+HU10-CP-U-09,Riesgo Bajo con días de interrupción del cliente,HU10-CA-05,ninguno,1. Cargar 3 días de interrupción en el cliente. 2. Estimar con riesgo Bajo.,0 días y volumen afectado 0,Alta,pendiente,,HU10-HZ-01,,

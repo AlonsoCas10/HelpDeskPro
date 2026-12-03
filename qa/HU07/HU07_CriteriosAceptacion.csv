@@ -1,0 +1,9 @@
+﻿id,dado,cuando,entonces,fuente,prioridad,categoria,por_confirmar,verificacion,revisado_en_commit
+HU07-CA-01,un correo con evidencia fuerte de un cliente (correo autorizado o RUC),se correlaciona,se identifica un único cliente con confianza alta,especificación funcional §11,Alta,funcionalidad,no,unitaria,df53993
+HU07-CA-02,un correo que cita a un cliente pero no viene de su correo o dominio autorizado,se correlaciona,se identifica al cliente y se marca la inconsistencia de correo y dominio,especificación funcional §11 y §8 (CTX-03),Alta,seguridad,no,unitaria,df53993
+HU07-CA-03,un correo con solo evidencia débil (dominio o razón social),se correlaciona,la correlación es parcial y con confianza baja o media,especificación funcional §11,Media,funcionalidad,no,unitaria,df53993
+HU07-CA-04,un correo que apunta a varios clientes posibles,se correlaciona,queda ambiguo y no se asigna ningún cliente,especificación funcional §11,Alta,fiabilidad,no,unitaria,df53993
+HU07-CA-05,un correo sin datos del contexto o de un cliente inactivo,se correlaciona,queda sin correlación,especificación funcional §11 y §8 (CTX-02),Media,fiabilidad,no,unitaria,df53993
+HU07-CA-06,un correo que cita a un deudor relacionado,se correlaciona,se identifica al cliente por la relación cliente-deudor,especificación funcional §11,Media,funcionalidad,no,unitaria,df53993
+HU07-CA-07,un monto o una moneda en el correo,se compara con el contexto del cliente,"una desviación del monto habitual se marca como señal, no como fraude",especificación funcional §11 y §8 (CTX-04),Media,funcionalidad,no,unitaria,df53993
+HU07-CA-08,un evento ya correlacionado,se vuelve a correlacionar,se reutiliza el resultado existente y no se duplica,especificación funcional §11,Baja,fiabilidad,no,unitaria,df53993

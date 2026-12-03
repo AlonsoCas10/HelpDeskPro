@@ -1,0 +1,8 @@
+﻿id,dado,cuando,entonces,fuente,prioridad,categoria,por_confirmar,verificacion,revisado_en_commit
+HU10-CA-01,"un cliente correlacionado con volumen, días operativos y comisión",se estima el impacto,"exposición directa, volumen afectado y pérdida de ingresos siguen las fórmulas y el ejemplo de §6",especificación de impacto financiero §5 y §6,Alta,funcionalidad,no,unitaria,df53993
+HU10-CA-02,un evento sin cliente correlacionado o con un cliente inactivo,se estima el impacto,se muestra «no estimable» sin cifras,especificación de impacto financiero (IF-01),Alta,fiabilidad,no,unitaria,df53993
+HU10-CA-03,un cliente sin comisión,se estima el impacto,se calcula el volumen afectado y no se inventa la pérdida de ingresos,especificación de impacto financiero (IF-06),Media,fiabilidad,no,unitaria,df53993
+HU10-CA-04,un correo sin monto,se estima el impacto,la exposición directa queda «no estimable» y el resto se calcula igual,especificación de impacto financiero §7,Media,fiabilidad,no,unitaria,df53993
+HU10-CA-05,el nivel de riesgo del evento,se determinan los días de interrupción,"Bajo y Medio 0 días, Alto 1, Crítico 2, indicando que es un supuesto","especificación de impacto financiero §5.3 (IF-05, IF-09)",Alta,funcionalidad,sí,unitaria,df53993
+HU10-CA-06,la cifra mayor y el umbral de la empresa,se categoriza,"<25 % Bajo, desde 25 % Medio, desde 50 % Alto, desde 100 % Crítico",especificación de impacto financiero §7,Media,funcionalidad,no,unitaria,df53993
+HU10-CA-07,un monto negativo,se estima el impacto,se rechaza,especificación de impacto financiero,Media,fiabilidad,no,unitaria,df53993
