@@ -26,6 +26,8 @@ Por eso el objetivo de QA no es garantizar un producto sin errores, sino:
 
 HU09 (desglose del Risk Score) y HU13 (estado del evento) **no están implementadas**. Sus casos quedan bloqueados y se informan como funcionalidad faltante.
 
+**Punto de partida** (revisión del código de `integracion-final`, 2026-12-03): 46 defectos abiertos (17 de severidad alta), 3 decisiones pendientes del equipo, 7 correcciones por verificar y 8 corregidas. El detalle está en `qa/HUnn/HUnn_Hallazgos.csv`.
+
 ## 3. Enfoque
 
 | Nivel | Qué se prueba | Herramienta | Estado |
@@ -100,6 +102,7 @@ Un hallazgo abierto **no bloquea** la demo si cumple esas condiciones.
 | HU09 y HU13 no están implementadas | No incluirlas en el guion; informarlas como pendientes |
 | La base RDS es compartida y no hay `DELETE /eventos` | Probar en `FactSafeDB_dev`; los datos de prueba llevan prefijo QA |
 | Hallazgos de severidad alta abiertos (permisos por rol, validaciones) | Informarlos al equipo y evitar mostrarlos como funcionalidades terminadas |
+| Un mismo evento puede mostrar niveles distintos según la pantalla (límites corridos un punto) | Elegir para la demo eventos con puntajes lejos de los límites 25, 50 y 75 hasta que se corrija |
 
 ## 8. Entregables
 
