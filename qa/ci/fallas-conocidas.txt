@@ -17,7 +17,7 @@ HU05RemitenteDominioTest#HU05_CP_U_05_dominio_publico_no_autoriza_a_cualquiera |
 HU08EvaluadorRiesgoTest#HU08_CP_U_11_enlace_legitimo_no_es_acortador     | HU08-CP-U-11 | HU08-HZ-08
 HU08EventoServiceTest#HU08_CP_U_07_nivel_y_estado_se_derivan_del_puntaje | HU08-CP-U-07 | sin hallazgo registrado
 HU10ImpactoFinancieroTest#HU10_CP_U_09_riesgo_bajo_no_usa_dias_del_cliente  | HU10-CP-U-09 | HU10-HZ-01
-HU11EventoServiceTest#HU11_CP_U_04_calcular_puntaje_nivel_y_estado_en_el_servidor | HU11-CP-U-04 | HU11-HZ-05
+HU11EventoServiceTest#HU11_CP_U_04_calcular_puntaje_nivel_y_estado_en_el_servidor | HU11-CP-U-04 | HU08-HZ-03
 # Frontend (node --test): Suite#ID-del-caso
 HU12PasosASeguir#HU12-CP-U-02 | HU12-CP-U-02 | HU12-HZ-01
 HU12PasosASeguir#HU12-CP-U-03 | HU12-CP-U-03 | HU12-HZ-02
