@@ -167,7 +167,7 @@ Cada historia tiene sus pruebas en [`qa/`](qa/): criterios de aceptación, casos
 |---|---|---|---|
 | Unitarias | Reglas del backend, sin base de datos | HU01 a HU08, HU10, HU11 | Java 21 |
 | Unitarias (frontend) | Búsqueda de eventos, pasos a seguir e indicadores del Dashboard, sin navegador | HU11, HU12, HU14 | Node.js 22 |
-| API | Llamadas reales al backend: sesión, roles, validaciones | HU01, HU02, HU03, HU04, HU08, HU11 | La aplicación corriendo |
+| API | Llamadas reales al backend: sesión, roles, validaciones. Se ejecutarán con Postman + Newman (en preparación) | Todas las implementadas | La aplicación corriendo |
 
 Requisitos: Node.js 20.6 o superior y, para las unitarias, Java 21.
 
@@ -185,10 +185,7 @@ Requisitos: Node.js 20.6 o superior y, para las unitarias, Java 21.
 
    ```bash
    node --env-file=qa/.env qa/unitarias.mjs HU01
-   node --env-file=qa/.env qa/correr.mjs HU01
    ```
-
-   Para un solo caso: `node --env-file=qa/.env qa/correr.mjs HU01 HU01-CP-A-04`.
 
 Cada caso termina como `pasó`, `falló` o `bloqueado`. **Bloqueado** no es un error: indica qué falta, casi siempre un token.
 
