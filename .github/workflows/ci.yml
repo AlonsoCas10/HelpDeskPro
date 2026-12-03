@@ -2,7 +2,7 @@
 #
 # Se ejecuta en cada push y en cada pull request. Tiene dos trabajos en paralelo:
 #   backend  → pruebas unitarias de QA + compuerta de fallas conocidas (qa/ci/).
-#   frontend → lint + build.
+#   frontend → lint + build + pruebas unitarias (node --test) + compuerta.
 #
 # Las pruebas de API de qa/ no corren aquí: necesitan el backend levantado, la base de
 # datos y tokens de Cognito.
@@ -60,7 +60,7 @@ jobs:
           if-no-files-found: ignore
 
   frontend:
-    name: Frontend · lint y build
+    name: Frontend · lint, build y pruebas
     runs-on: ubuntu-latest
     defaults:
       run:
@@ -79,3 +79,17 @@ jobs:
         run: npx eslint .
       - name: Build
         run: npm run build
+
+      # Pruebas de la lógica del frontend con el ejecutor de Node (sin dependencias extra).
+      # No se detiene en las fallas: las evalúa la compuerta, igual que en el backend.
+      - name: Ejecutar pruebas unitarias
+        run: >
+          mkdir -p informes &&
+          node --test
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=junit --test-reporter-destination=informes/TEST-frontend.xml
+          'test/**/*.test.js' || true
+
+      - name: Compuerta de fallas conocidas
+        working-directory: .
+        run: node qa/ci/compuerta-unitarias.mjs helpdeskpro-frontend/informes

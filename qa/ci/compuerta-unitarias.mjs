@@ -6,6 +6,7 @@
 //                                                actualice la lista y se cierre el hallazgo.
 //   - Falla conocida que sigue fallando         → esperado: el CI pasa.
 //
+// Lee informes JUnit (TEST-*.xml) de Maven/Surefire (backend) o de node --test (frontend).
 // Uso local (después de ./mvnw test):
 //   node qa/ci/compuerta-unitarias.mjs helpdeskpro-backend/target/surefire-reports
 
@@ -39,16 +40,26 @@ if (archivos.length === 0) {
 }
 for (const archivo of archivos) {
   const xml = await readFile(join(carpeta, archivo), 'utf8')
-  const casos = xml.matchAll(/<testcase name="([^"]+)" classname="([^"]+)"[^>]*?(?:\/>|>([\s\S]*?)<\/testcase>)/g)
-  for (const [, metodo, clase, cuerpo = ''] of casos) {
-    const prueba = `${clase.split('.').pop()}#${metodo}`
-    resultados.set(prueba, /<(failure|error)\b/.test(cuerpo) ? 'falla' : 'pasa')
+  // Cada <testsuite> agrupa sus casos. Maven (JUnit) pone la clase Java en «classname»;
+  // node --test pone siempre classname="test", así que ahí se usa el nombre del describe
+  // como clase y el ID del caso (primera palabra del nombre, p. ej. HU12-CP-U-03) como método.
+  for (const [, suite, contenido] of xml.matchAll(/<testsuite\b[^>]*?\bname="([^"]*)"[^>]*>([\s\S]*?)<\/testsuite>/g)) {
+    const casos = contenido.matchAll(/<testcase name="([^"]+)"[^>]*?classname="([^"]+)"[^>]*?(?:\/>|>([\s\S]*?)<\/testcase>)/g)
+    for (const [, nombre, clase, cuerpo = ''] of casos) {
+      const prueba = clase === 'test'
+        ? `${suite}#${nombre.split(' ')[0]}`
+        : `${clase.split('.').pop()}#${nombre}`
+      resultados.set(prueba, /<(failure|error)\b/.test(cuerpo) ? 'falla' : 'pasa')
+    }
   }
 }
 
 const nuevas = [...resultados].filter(([p, r]) => r === 'falla' && !conocidas.has(p)).map(([p]) => p)
 const corregidas = [...conocidas.keys()].filter((p) => resultados.get(p) === 'pasa')
-const ausentes = [...conocidas.keys()].filter((p) => !resultados.has(p))
+// Solo se exige que estén las pruebas de las clases que corrieron en este informe
+// (el backend y el frontend se revisan en trabajos separados del CI).
+const clasesEjecutadas = new Set([...resultados.keys()].map((p) => p.split('#')[0]))
+const ausentes = [...conocidas.keys()].filter((p) => clasesEjecutadas.has(p.split('#')[0]) && !resultados.has(p))
 const esperadas = [...conocidas.keys()].filter((p) => resultados.get(p) === 'falla')
 const pasan = [...resultados.values()].filter((r) => r === 'pasa').length
 

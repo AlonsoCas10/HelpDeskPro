@@ -1,0 +1,7 @@
+﻿id,dado,cuando,entonces,fuente,prioridad,categoria,por_confirmar,verificacion,revisado_en_commit
+HU12-CA-01,un evento con nivel de riesgo,se abren los pasos a seguir,"se muestran los pasos base de su nivel; en Crítico, detener desembolsos de inmediato",especificación funcional §14 (EVT-04),Alta,funcionalidad,no,unitaria,6186f05
+HU12-CA-02,un Risk Score en el borde de un nivel,se determina el nivel para los pasos,"se usan los mismos límites que el resto del sistema (Bajo 0-24, Medio 25-49, Alto 50-74, Crítico 75-100)",especificación funcional §12 (RSK-04),Alta,funcionalidad,no,unitaria,6186f05
+HU12-CA-03,un evento sin Risk Score ni clasificación,se abren los pasos a seguir,no se presenta como riesgo Bajo: se indica que está sin evaluar,especificación funcional §12 (RSK-06) y §14,Media,fiabilidad,sí,unitaria,6186f05
+HU12-CA-04,"señales en el correo (cambio de cuenta, urgencia, credenciales)",se abren los pasos a seguir,se agregan pasos específicos para cada señal,especificación funcional §14 (EVT-03),Alta,funcionalidad,no,unitaria,6186f05
+HU12-CA-05,"señales de la correlación (remitente no autorizado, cliente no identificado)",se abren los pasos a seguir,se agregan pasos específicos para cada señal,especificación funcional §14 (EVT-03),Alta,funcionalidad,no,unitaria,6186f05
+HU12-CA-06,un correo sin señales,se abren los pasos a seguir,no se agregan pasos extra,especificación funcional §14,Media,funcionalidad,no,unitaria,6186f05

@@ -158,7 +158,8 @@ Cada historia tiene sus pruebas en [`qa/`](qa/): criterios de aceptación, casos
 
 | Tipo | Qué prueba | Historias | Necesita |
 |---|---|---|---|
-| Unitarias | Reglas del backend, sin base de datos | HU01, HU03, HU08, HU11 | Java 21 |
+| Unitarias | Reglas del backend, sin base de datos | HU01, HU03 a HU08, HU10, HU11 | Java 21 |
+| Unitarias (frontend) | Lógica de los pasos a seguir, sin navegador | HU12 | Node.js 22 |
 | API | Llamadas reales al backend: sesión, roles, validaciones | HU01, HU02, HU03, HU04, HU08, HU11 | La aplicación corriendo |
 
 Requisitos: Node.js 20.6 o superior y, para las unitarias, Java 21.
@@ -195,9 +196,11 @@ GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) corre en
 | Trabajo | Qué hace |
 |---|---|
 | Backend | Ejecuta las pruebas unitarias de QA y pasa sus resultados por la **compuerta de fallas conocidas** |
-| Frontend | `eslint` y `npm run build` |
+| Frontend | `eslint`, `npm run build` y las pruebas unitarias de la lógica del frontend (`npm test`, con el ejecutor que trae Node: sin dependencias extra), con la misma compuerta |
 
 La compuerta ([`qa/ci/compuerta-unitarias.mjs`](qa/ci/compuerta-unitarias.mjs)) compara las pruebas que fallan con [`qa/ci/fallas-conocidas.txt`](qa/ci/fallas-conocidas.txt), donde cada falla esperada tiene su caso y su hallazgo. El CI se pone en rojo si **falla una prueba nueva** (regresión) o si **una falla conocida empieza a pasar**. En ese caso hay que verificar la corrección, cerrar el hallazgo en su CSV y quitar la línea de la lista. El resultado se ve en la pestaña **Actions** de GitHub, en el resumen de cada ejecución.
+
+Las pruebas del frontend están en `helpdeskpro-frontend/test/` y se ejecutan con `npm test` desde `helpdeskpro-frontend`.
 
 Para probar la compuerta en tu equipo: `cd helpdeskpro-backend && ./mvnw test -Dtest='com.helpdeskpro.helpdeskpro_backend.hu*.**' -Dmaven.test.failure.ignore=true`, y después, desde la raíz, `node qa/ci/compuerta-unitarias.mjs`.
 

@@ -1,0 +1,10 @@
+﻿id,titulo,criterio_aceptacion,correo_prueba,pasos,esperado,prioridad,resultado,fecha,hallazgo,version_probada,quien
+HU12-CP-U-01,Evento Crítico,HU12-CA-01,ninguno,1. Obtener el nivel y los pasos de un evento con Risk Score 90.,"Nivel crítico; primer paso: detener desembolsos, plazo inmediato",Alta,pendiente,,,,
+HU12-CP-U-02,Bordes de nivel,HU12-CA-02,ninguno,"1. Obtener el nivel con 24, 25, 49, 50, 74 y 75 puntos.","bajo, medio, medio, alto, alto, crítico",Alta,pendiente,,HU12-HZ-01,,
+HU12-CP-U-03,Evento sin evaluar,HU12-CA-03,ninguno,1. Obtener el nivel de un evento sin Risk Score ni clasificación.,No es «bajo»,Media,pendiente,,HU12-HZ-02,,
+HU12-CP-U-04,Risk Score sobre clasificación,HU12-CA-02,ninguno,1. Obtener el nivel de un evento con clasificación «Bajo» y Risk Score 60.,alto,Media,pendiente,,,,
+HU12-CP-U-05,Fraude de factura,HU12-CA-04,ninguno,"1. Obtener las señales de un correo que pide, con urgencia, depositar en una nueva cuenta.",Señales de cambio de cuenta y de urgencia; exige confirmación telefónica,Alta,pendiente,,,,
+HU12-CP-U-06,Remitente no autorizado,HU12-CA-05,ninguno,1. Obtener las señales con una correlación cuyo correo y dominio no coinciden.,Señal de posible suplantación: responder solo al correo autorizado,Alta,pendiente,,,,
+HU12-CP-U-07,Credenciales sin tilde ni mayúsculas,HU12-CA-04,ninguno,"1. Obtener las señales de «Confirme su Contraseña», «CONTRASENA vencida» y «Debe verificar su cuenta».",Las tres agregan la señal de credenciales,Media,pendiente,,,,
+HU12-CP-U-08,Correo sin señales,HU12-CA-06,ninguno,1. Obtener las señales de una factura normal de un cliente correlacionado sin inconsistencias.,Ninguna señal,Media,pendiente,,,,
+HU12-CP-U-09,Cliente no identificado,HU12-CA-05,ninguno,1. Obtener las señales con una correlación SIN_CORRELACION.,Señal de cliente no identificado: identificarlo por su RUC,Media,pendiente,,,,
