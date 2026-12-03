@@ -12,4 +12,4 @@ HU08-CP-U-10,Fraude de factura: cambio de cuenta urgente,HU08-CA-05,ninguno,"1. 
 HU08-CP-U-11,Un enlace legítimo no cuenta como acortador,HU08-CA-04,ninguno,1. Evaluar un correo de un cliente conocido con un enlace a https://www.microsoft.com/es-pe.,No suma puntos: microsoft.com no es un acortador,Alta,pendiente,,HU08-HZ-08,,
 HU08-CP-A-01,El servidor fija el nivel y el estado,HU08-CA-11,ninguno,1. POST /eventos con clasificacion Crítico y estado Cerrado y un contenido de bajo riesgo.,El servidor recalcula el nivel y el estado y no guarda los que envió el cliente,Alta,pendiente,,,,Judith
 HU08-CP-A-02,El listado muestra el Risk Score y el nivel,HU08-CA-12,ninguno,1. GET /eventos.,Cada evento muestra su Risk Score y su nivel,Alta,pendiente,,,,Judith
-HU08-CP-N-01,Ver el nivel del evento en el dashboard,HU08-CA-12,ninguno,1. Abrir el dashboard y ver un evento.,El evento muestra su nivel calculado,Baja,pendiente,,,,Judith
+HU08-CP-E-01,Ver el nivel del evento en el dashboard,HU08-CA-12,ninguno,1. Abrir el dashboard y ver un evento.,El evento muestra su nivel calculado,Baja,pendiente,,,,Judith

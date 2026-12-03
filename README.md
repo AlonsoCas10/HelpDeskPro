@@ -95,7 +95,14 @@ Si cambias `.env`, aplica los cambios con `docker compose up -d --force-recreate
 | Detener | `docker compose down` |
 | Ejecutar las pruebas del backend | `cd helpdeskpro-backend && ./mvnw test` |
 
-La base de datos es Amazon RDS: el backend se conecta con `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` de `.env`. No hay base de datos local.
+La base de datos es Amazon RDS: el backend se conecta con `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` de `.env`. No hay base de datos local. En la misma instancia hay dos bases:
+
+| Base | Para qué |
+|---|---|
+| `FactSafeDB` | Base real: la usa la aplicación desplegada |
+| `FactSafeDB_dev` | Base de pruebas: migraciones y pruebas de API de `qa/` |
+
+Para levantar el backend contra la base de pruebas sin editar `.env`: `DB_NAME=FactSafeDB_dev docker compose up -d --build backend`. Para volver a la real, el mismo comando sin `DB_NAME=…`.
 
 ## Gmail
 
@@ -154,7 +161,7 @@ Un túnel de Cloudflare publica la demo en internet para que cualquiera la abra 
 
 ## Pruebas de QA
 
-Cada historia tiene sus pruebas en [`qa/`](qa/): criterios de aceptación, casos de prueba y hallazgos en CSV. Hay dos tipos de prueba automática:
+Cada historia tiene sus pruebas en [`qa/`](qa/): criterios de aceptación, casos de prueba y hallazgos en CSV. El método (niveles, tipos, flujo y CI) está explicado en [`qa/FLUJO_QA.md`](qa/FLUJO_QA.md). Hay dos tipos de prueba automática:
 
 | Tipo | Qué prueba | Historias | Necesita |
 |---|---|---|---|
@@ -171,6 +178,8 @@ Requisitos: Node.js 20.6 o superior y, para las unitarias, Java 21.
    ```
 
    Pon `QA_API_URL=http://localhost:8080`. Con eso ya corren las unitarias y las pruebas de API que no necesitan sesión.
+
+   **Las pruebas de API escriben datos:** córrelas con el backend local apuntando a `FactSafeDB_dev` (ver la sección de base de datos), nunca contra la aplicación desplegada, que usa la base real.
 
 2. Corre las pruebas de una historia desde la raíz del repositorio, por ejemplo de HU01:
 
