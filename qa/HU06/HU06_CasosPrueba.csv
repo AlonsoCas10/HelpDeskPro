@@ -1,9 +1,11 @@
-﻿id,titulo,criterio_aceptacion,correo_prueba,pasos,esperado,prioridad,resultado,fecha,hallazgo,version_probada,quien
-HU06-CP-U-01,Enlace con IP directa,HU06-CA-01,ninguno,1. Evaluar un correo de un cliente conocido con el enlace http://185.23.10.4/factura.pdf.,Suma 5 puntos,Alta,pendiente,,,,
-HU06-CP-U-02,Enlace con arroba engañosa,HU06-CA-02,ninguno,1. Evaluar un correo de un cliente conocido con el enlace https://www.bcp.com.pe@sitio-falso.com/login.,Suma 4 puntos,Alta,pendiente,,,,
-HU06-CP-U-03,Dominio internacional (punycode),HU06-CA-02,ninguno,1. Evaluar un correo de un cliente conocido con el enlace https://xn--bp-jmc.com/acceso.,Suma 4 puntos,Media,pendiente,,,,
-HU06-CP-U-04,Enlace acortado,HU06-CA-02,ninguno,1. Evaluar un correo de un cliente conocido con el enlace https://bit.ly/3factura.,Suma 3 puntos,Media,pendiente,,,,
-HU06-CP-U-05,Excel con macros,HU06-CA-03,ninguno,1. Evaluar un correo de un cliente conocido con un adjunto .xlsm.,Suma 5 puntos,Alta,pendiente,,,,
-HU06-CP-U-06,Extensión en mayúsculas o con punto,HU06-CA-04,ninguno,1. Evaluar un correo de un cliente conocido con un adjunto de extensión «.EXE».,"Suma 10 puntos, igual que .exe",Media,pendiente,,,,
-HU06-CP-U-07,Adjunto sin extensión,HU06-CA-05,ninguno,1. Evaluar un correo de un cliente conocido con un adjunto sin extensión.,Suma 0 puntos: no se asume el tipo,Media,pendiente,,,,
-HU06-CP-U-08,Tope del factor con varios ejecutables,HU06-CA-06,ninguno,"1. Evaluar un correo de un cliente conocido con adjuntos .exe, .js y .bat.","Suma 20 puntos (tope del factor), no 30",Media,pendiente,,,,
+﻿id,titulo,criterio_aceptacion,correo_prueba,pasos,esperado,prioridad,resultado,fecha,hallazgo,version_probada,quien,set_postman
+HU06-CP-U-01,Enlace con IP directa,HU06-CA-01,ninguno,1. Evaluar un correo de un cliente conocido con el enlace http://185.23.10.4/factura.pdf.,Suma 5 puntos,Alta,pendiente,,,,,
+HU06-CP-U-02,Enlace con arroba engañosa,HU06-CA-02,ninguno,1. Evaluar un correo de un cliente conocido con el enlace https://www.bcp.com.pe@sitio-falso.com/login.,Suma 4 puntos,Alta,pendiente,,,,,
+HU06-CP-U-03,Dominio internacional (punycode),HU06-CA-02,ninguno,1. Evaluar un correo de un cliente conocido con el enlace https://xn--bp-jmc.com/acceso.,Suma 4 puntos,Media,pendiente,,,,,
+HU06-CP-U-04,Enlace acortado,HU06-CA-02,ninguno,1. Evaluar un correo de un cliente conocido con el enlace https://bit.ly/3factura.,Suma 3 puntos,Media,pendiente,,,,,
+HU06-CP-U-05,Excel con macros,HU06-CA-03,ninguno,1. Evaluar un correo de un cliente conocido con un adjunto .xlsm.,Suma 5 puntos,Alta,pendiente,,,,,
+HU06-CP-U-06,Extensión en mayúsculas o con punto,HU06-CA-04,ninguno,1. Evaluar un correo de un cliente conocido con un adjunto de extensión «.EXE».,"Suma 10 puntos, igual que .exe",Media,pendiente,,,,,
+HU06-CP-U-07,Adjunto sin extensión,HU06-CA-05,ninguno,1. Evaluar un correo de un cliente conocido con un adjunto sin extensión.,Suma 0 puntos: no se asume el tipo,Media,pendiente,,,,,
+HU06-CP-U-08,Tope del factor con varios ejecutables,HU06-CA-06,ninguno,"1. Evaluar un correo de un cliente conocido con adjuntos .exe, .js y .bat.","Suma 20 puntos (tope del factor), no 30",Media,pendiente,,,,,
+HU06-CP-A-01,Un enlace a una IP suma riesgo y queda registrado,HU06-CA-01,ninguno,1. POST /eventos sin enlaces. 2. POST /eventos con el mismo remitente y contenido y el enlace http://192.168.10.5/pago. Deja el evento en FactSafeDB_dev: no existe DELETE /eventos (HU08-HZ-07).,El segundo evento tiene mayor Risk Score y su respuesta incluye el enlace guardado,Alta,,,,,,sí
+HU06-CP-A-02,Un adjunto ejecutable suma más riesgo que un PDF,HU06-CA-03,ninguno,1. POST /eventos con el adjunto factura.pdf. 2. POST /eventos con el mismo remitente y contenido y el adjunto factura.exe. Deja el evento en FactSafeDB_dev: no existe DELETE /eventos (HU08-HZ-07).,El evento con factura.exe tiene mayor Risk Score y la respuesta incluye el adjunto,Alta,,,,,,
