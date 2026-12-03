@@ -14,9 +14,9 @@ Es un MVP en desarrollo, pensado para demostración con datos simulados. **No es
 
 | Estado en el backlog | Historias |
 |---|---|
-| Terminadas | HU01 Acceso, HU02 Configuración, HU03 Carga de contexto, HU04 Integración con Gmail, HU08 Risk Score, HU11 Listado de eventos, HU15 Dashboard |
-| En desarrollo | HU09 Factores del Risk Score, HU10 Impacto financiero, HU12 Detalle del evento, HU13 Estado del evento |
-| No iniciadas | HU05 Remitente y dominio, HU06 Enlaces y adjuntos, HU07 Correlación, HU14 Alertas |
+| Terminadas | HU01 Acceso, HU02 Configuración, HU03 Carga de contexto, HU04 Integración con Gmail, HU05 Remitente y dominio, HU06 Enlaces y adjuntos, HU07 Correlación, HU08 Risk Score, HU09 Factores del Risk Score, HU10 Impacto financiero, HU11 Listado de eventos, HU12 Detalle del evento, HU13 Estado del evento, HU14 Dashboard |
+
+La historia de Alertas se retiró del backlog y su número pasó a Dashboard (antes HU15).
 
 Una historia terminada en el backlog puede tener hallazgos abiertos. Los criterios, casos de prueba y hallazgos de QA están en [`qa/`](qa/).
 
@@ -52,7 +52,7 @@ Una historia terminada en el backlog puede tener hallazgos abiertos. Los criteri
 │       │   ├── eventos/          Tabla, formulario y pestañas del detalle
 │       │   └── configuracion/    Secciones del Asistente e Integraciones
 │       └── utils/                Funciones reutilizables (lectura de Excel)
-├── qa/                           Pruebas de QA por historia (HU01…HU15)
+├── qa/                           Pruebas de QA por historia (HU01…HU14)
 ├── compose.yaml                  Backend y frontend con Docker Compose
 └── compose.demo.yaml             Modo demo: frontend compilado
 ```

@@ -9,5 +9,6 @@ HU03ExcelCargaTest#HU03_CP_U_11_rechazar_vip_y_estado_desconocidos       | HU03-
 HU03ExcelCargaTest#HU03_CP_U_12_rechazar_monto_no_numerico               | HU03-CP-U-12 | HU03-HZ-04
 HU03ExcelCargaTest#HU03_CP_U_14_rechazar_montos_negativos_o_incoherentes | HU03-CP-U-14 | HU03-HZ-04
 HU03ExcelCargaTest#HU03_CP_U_15_conservar_ausentes_dominio_y_correo      | HU03-CP-U-15 | HU03-HZ-05
+HU08EvaluadorRiesgoTest#HU08_CP_U_11_enlace_legitimo_no_es_acortador     | HU08-CP-U-11 | HU08-HZ-08
 HU08EventoServiceTest#HU08_CP_U_07_nivel_y_estado_se_derivan_del_puntaje | HU08-CP-U-07 | sin hallazgo registrado
 HU11EventoServiceTest#HU11_CP_U_04_calcular_puntaje_nivel_y_estado_en_el_servidor | HU11-CP-U-04 | HU11-HZ-05
