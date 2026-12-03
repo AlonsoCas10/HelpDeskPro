@@ -1,0 +1,119 @@
+# Plan de pruebas de FactSafe (demo)
+
+Estructura basada en ISO/IEC/IEEE 29119-3, resumida. El método (niveles, tipos, técnicas, archivos) está en [`FLUJO_QA.md`](FLUJO_QA.md).
+
+## 1. Contexto
+
+FactSafe es una **demo**: un prototipo académico que detecta amenazas en correos para empresas de factoring. Usa **datos simulados**, cuentas de prueba del equipo y un despliegue en Render gratuito con una base RDS compartida.
+
+Por eso el objetivo de QA no es garantizar un producto sin errores, sino:
+
+1. **Demostrar que el flujo principal funciona** de punta a punta.
+2. **Conocer y documentar el estado real** de cada historia: qué cumple, qué falla y qué falta.
+3. **Medir si el detector cumple su objetivo** (objetivo 4 de la especificación).
+
+## 2. Alcance
+
+**Entra:** las 14 historias de usuario del MVP, contra sus criterios de aceptación.
+
+**No entra:**
+
+- pruebas de carga y estrés;
+- compatibilidad entre navegadores y dispositivos;
+- portabilidad;
+- pruebas con usuarios externos;
+- pentest completo.
+
+HU09 (desglose del Risk Score) y HU13 (estado del evento) **no están implementadas**. Sus casos quedan bloqueados y se informan como funcionalidad faltante.
+
+## 3. Enfoque
+
+| Nivel | Qué se prueba | Herramienta | Estado |
+|---|---|---|---|
+| Componente | Reglas del backend y del frontend | JUnit 5 + Mockito, `node --test`, en el CI | Hecho |
+| Integración | Set crítico de API: 32 casos marcados con `set_postman` en los CSV | Postman + Newman | Diseñado, falta la colección |
+| Sistema | 5 recorridos que siguen el guion de la demo: configurar → cargar Excel → llega un correo → revisar el evento → seguir los pasos | Manual con guion | Por diseñar |
+| Aceptación | Criterios de cada historia, validados con el responsable o el docente, más la evaluación del detector | Lista de criterios y script de métricas | Por diseñar |
+
+| Tipo | Cómo se prueba |
+|---|---|
+| Funcional, fiabilidad, seguridad | Casos de los tres niveles, según la categoría del criterio |
+| Seguridad (complemento) | Escaneo pasivo con OWASP ZAP sobre la aplicación desplegada |
+| Rendimiento | Tiempo de clasificación de un correo, con un criterio nuevo |
+| Usabilidad | Evaluación heurística (10 heurísticas de Nielsen) por 2 evaluadoras |
+| Regresión | El CI en cada push, con la compuerta de fallas conocidas |
+
+**Prioridad:** primero lo que **se va a mostrar en la demo**, después el resto por severidad del riesgo.
+
+## 4. Trabajo pendiente de diseño
+
+| Pieza | Qué falta |
+|---|---|
+| Recorridos de sistema | Escribir los guiones de los 5 recorridos |
+| Rendimiento | Criterio de tiempo de clasificación y forma de medirlo |
+| Usabilidad | Criterio y plantilla de la evaluación heurística |
+| Seguridad (ZAP) | URLs del escaneo y qué cuenta como hallazgo |
+| Evaluación del detector | Conjunto de 30 a 50 correos etiquetados, métricas (precisión, sensibilidad, falsos positivos) y línea base sin contexto factoring |
+| Integración | Colección de Postman con los 32 casos del set |
+
+## 5. Entorno y datos
+
+| Entorno | Uso |
+|---|---|
+| Backend local + `FactSafeDB_dev` | Pruebas de integración. Escriben datos, por eso nunca van contra la aplicación desplegada |
+| Aplicación desplegada (Render + `FactSafeDB`) | Recorridos de sistema, evaluación heurística y escaneo ZAP, con cuentas de prueba |
+
+- **Datos:** simulados. RUC de prueba con prefijo `20999` y dominios `qa-…`.
+- **Cuentas:** una con rol de administrador y otra sin rol.
+- **Tokens:** se copian de la sesión y vencen en 1 hora.
+
+## 6. Criterios de entrada y de salida
+
+**Para empezar a probar una historia:**
+
+- su código está en `integracion-final`;
+- sus criterios y casos están en los CSV;
+- el entorno de pruebas responde.
+
+**Para darla por probada:**
+
+1. Cada criterio tiene al menos un caso.
+2. Los casos del set y de la demo tienen resultado.
+3. Cada falla o bloqueo tiene su hallazgo.
+4. El CI está en verde.
+
+**Para la demo:**
+
+- los 5 recorridos pasan;
+- ningún hallazgo abierto rompe el guion de la demo;
+- los demás hallazgos están registrados y el equipo los conoce.
+
+Un hallazgo abierto **no bloquea** la demo si cumple esas condiciones.
+
+## 7. Riesgos de la demo
+
+| Riesgo | Qué hacer |
+|---|---|
+| Render tarda unos 8 s en el primer acceso (arranque en frío) | Abrir la aplicación unos minutos antes de presentar |
+| Los tokens vencen en 1 hora | Iniciar sesión justo antes de cada sesión de pruebas o de la demo |
+| La integración con Gmail depende de Google y Pub/Sub | Tener eventos ya cargados para mostrar si Gmail no responde |
+| HU09 y HU13 no están implementadas | No incluirlas en el guion; informarlas como pendientes |
+| La base RDS es compartida y no hay `DELETE /eventos` | Probar en `FactSafeDB_dev`; los datos de prueba llevan prefijo QA |
+| Hallazgos de severidad alta abiertos (permisos por rol, validaciones) | Informarlos al equipo y evitar mostrarlos como funcionalidades terminadas |
+
+## 8. Entregables
+
+- CSV de criterios, casos y hallazgos por historia (`qa/HUnn/`).
+- Pruebas automáticas de componente y el CI.
+- Colección de Postman y su reporte de Newman.
+- Guiones y resultados de los recorridos de sistema.
+- Informe de la evaluación del detector, de la heurística y del escaneo ZAP.
+- Reporte final con la matriz nivel × tipo (`node qa/matriz.mjs`) y el estado de los hallazgos.
+
+## 9. Responsables
+
+| Rol | Quién |
+|---|---|
+| Diseño y ejecución de pruebas | Alejandra y Judith (QA) |
+| Corrección de hallazgos | Equipo de desarrollo |
+| Validación de aceptación | Responsable del producto o docente |
