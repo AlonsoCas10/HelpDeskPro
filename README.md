@@ -31,6 +31,34 @@ Una historia terminada en el backlog puede tener hallazgos abiertos. Los criteri
 | Correo | Gmail API y Google Cloud Pub/Sub |
 | Ejecución | Docker Compose |
 
+## Estructura del proyecto
+
+```
+├── helpdeskpro-backend/          API REST (Spring Boot)
+│   └── src/main/java/.../helpdeskpro_backend/
+│       ├── config/               Seguridad (Cognito) y CORS
+│       ├── configuracion/        Empresa, monedas y usuarios críticos
+│       ├── contexto/             Data Helper: clientes, deudores, facturas e importación Excel
+│       ├── gmail/                Conexión, lectura y sincronización con Gmail
+│       ├── evento/               Eventos de seguridad, adjuntos y enlaces
+│       ├── correlacion/          Correlación del correo con el contexto factoring
+│       ├── riesgo/               Cálculo del Risk Score
+│       └── impacto/              Impacto financiero
+├── helpdeskpro-frontend/         Aplicación web (React)
+│   └── src/
+│       ├── api/                  Llamadas al backend, un archivo por módulo
+│       ├── assets/               Imágenes (logo)
+│       ├── components/           Pantallas (Dashboard, Eventos, Configuracion) y sus partes
+│       │   ├── eventos/          Tabla, formulario y pestañas del detalle
+│       │   └── configuracion/    Secciones del Asistente e Integraciones
+│       └── utils/                Funciones reutilizables (lectura de Excel)
+├── qa/                           Pruebas de QA por historia (HU01…HU15)
+├── compose.yaml                  Backend y frontend con Docker Compose
+└── compose.demo.yaml             Modo demo: frontend compilado
+```
+
+El backend se organiza por módulos, según el mapa de módulos de la especificación funcional. Dentro de cada módulo están juntos el controller, el service, el repository, las entidades y los DTO. En el frontend, cada componente importa su propio `.css`; `App.css` solo tiene los estilos globales y compartidos. Las convenciones completas están en la documentación del equipo (`documentacion/convenciones.md`, fuera de git).
+
 ## Requisitos
 
 Solo necesitas Docker con Compose. Para iniciar sesión hacen falta los valores de Cognito, y para recibir correos, los de Gmail.
@@ -64,8 +92,7 @@ Si cambias `.env`, aplica los cambios con `docker compose up -d --force-recreate
 | Aplicar cambios de `.env` | `docker compose up -d --force-recreate` |
 | Ver el estado | `docker compose ps -a` |
 | Ver los logs del backend | `docker compose logs -f backend` |
-| Detener y conservar los datos | `docker compose down` |
-| Borrar también los datos | `docker compose down -v` |
+| Detener | `docker compose down` |
 | Ejecutar las pruebas del backend | `cd helpdeskpro-backend && ./mvnw test` |
 
 La base de datos es Amazon RDS: el backend se conecta con `DB_HOST`, `DB_NAME`, `DB_USER` y `DB_PASSWORD` de `.env`. No hay base de datos local.
@@ -111,14 +138,14 @@ Un túnel de Cloudflare publica la demo en internet para que cualquiera la abra 
 
 **La dirección cambia cada vez que se inicia el túnel.** Si lo cierras, repite todos los pasos. Mientras dure la demo, inicia sesión desde la dirección del túnel, no desde `localhost`.
 
-**Al terminar:** cierra el túnel con `Ctrl+C`, devuelve las dos variables de Cognito a `http://localhost:5173`, deja `APP_CORS_ALLOWED_ORIGINS=http://localhost:5173`, repite el paso 4 y pide que se quite la dirección de Cognito.
+**Al terminar:** cierra el túnel con `Ctrl+C`, devuelve `TUNNEL_URL` a `http://localhost:5173`, repite el paso 4 y pide que se quite la dirección de Cognito.
 
 **Si algo falla:**
 
 | Problema | Solución |
 |---|---|
 | `No matching state found in storage` | El frontend sigue con la dirección anterior. Cierra la terminal (con la papelera, no solo `Ctrl+C`), abre una nueva y repite el paso 4. No hace falta reiniciar Docker. |
-| No se guardan cambios o sale `403` al guardar o importar | Falta la dirección del túnel en `APP_CORS_ALLOWED_ORIGINS`. Corrígela y repite el paso 4. |
+| No se guardan cambios o sale `403` al guardar o importar | `TUNNEL_URL` no tiene la dirección actual del túnel (CORS la toma de ahí). Corrígela y repite el paso 4. |
 | `redirect_mismatch` en la página de Cognito | La dirección no está registrada en Cognito o la registraron con barra final. |
 | Inicias sesión, pero la lista de eventos sale vacía | `VITE_API_URL` debe estar vacía o valer `/api`. Corrígela y repite el paso 4. |
 | `network helpdeskpro-db_default not found` | La aplicación no está corriendo. Levántala con `docker compose up -d --build`. |
@@ -160,6 +187,19 @@ Cada caso termina como `pasó`, `falló` o `bloqueado`. **Bloqueado** no es un e
 **Para guardar los resultados** en el CSV de casos de prueba, añade `--anotar` al final y pon tu nombre en `QA_QUIEN`. Cada ejecución, con o sin `--anotar`, se agrega a `qa/HUnn/evidencia/`, que no se sube a git.
 
 Algunos casos fallan a propósito: muestran hallazgos abiertos. El CSV de hallazgos de cada historia indica cuáles.
+
+### Integración continua (CI)
+
+GitHub Actions ([`.github/workflows/ci.yml`](.github/workflows/ci.yml)) corre en cada push y en cada pull request:
+
+| Trabajo | Qué hace |
+|---|---|
+| Backend | Ejecuta las pruebas unitarias de QA y pasa sus resultados por la **compuerta de fallas conocidas** |
+| Frontend | `eslint` y `npm run build` |
+
+La compuerta ([`qa/ci/compuerta-unitarias.mjs`](qa/ci/compuerta-unitarias.mjs)) compara las pruebas que fallan con [`qa/ci/fallas-conocidas.txt`](qa/ci/fallas-conocidas.txt), donde cada falla esperada tiene su caso y su hallazgo. El CI se pone en rojo si **falla una prueba nueva** (regresión) o si **una falla conocida empieza a pasar**. En ese caso hay que verificar la corrección, cerrar el hallazgo en su CSV y quitar la línea de la lista. El resultado se ve en la pestaña **Actions** de GitHub, en el resumen de cada ejecución.
+
+Para probar la compuerta en tu equipo: `cd helpdeskpro-backend && ./mvnw test -Dtest='com.helpdeskpro.helpdeskpro_backend.hu*.**' -Dmaven.test.failure.ignore=true`, y después, desde la raíz, `node qa/ci/compuerta-unitarias.mjs`.
 
 ## Seguridad
 

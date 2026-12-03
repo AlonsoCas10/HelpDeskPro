@@ -8,9 +8,17 @@ import { obtenerResumenImpacto } from '../api/impactoApi'
 import GhostLoading from './GhostLoading'
 import logo from '../assets/logo.png'
 import './Dashboard.css'
+import {
+  LayoutDashboard,
+  Mail,
+  Bell,
+  FileText,
+  Settings,
+  UserRound,
+  LogOut,
+  ShieldCheck
+} from 'lucide-react'
 
-// Cambiar a true para mostrar las secciones que aún no tienen contenido.
-const MOSTRAR_EN_DESARROLLO = false
 
 const formatearMonto = (valor, moneda) => {
   const texto = Number(valor || 0).toLocaleString('es-PE', {
@@ -179,86 +187,110 @@ useEffect(() => {
 
       {/* BARRA LATERAL */}
 
-      <aside className="sidebar">
+      <aside className="sidebar sidebar-moderna">
 
-        <div>
+        <div className="sidebar-superior">
 
-          {/* LOGO */}
+          {/* IDENTIDAD DE LA PLATAFORMA */}
 
           <div className="logo-dashboard">
-              <img src={logo} alt="Logo HelpDeskPro" />
+            <img src={logo} alt="Logo FactSafe" />
           </div>
 
+          <div className="sidebar-titulo">
+            <span className="sidebar-etiqueta">FACTSAFE</span>
+            <h2>Plataforma Principal</h2>
+          </div>
 
-          {/* TÍTULO */}
+          {/* NAVEGACIÓN */}
 
-          <h2>Plataforma Principal</h2>
-
-
-          {/* MENÚ */}
+          <div className="sidebar-menu-titulo">
+            MENÚ PRINCIPAL
+          </div>
 
           <nav className="menu-dashboard">
 
             <button
-            className={pagina === "panel" ? "menu-activo" : ""}
-            onClick={() => setPagina("panel")}
-          >
-            Dashboard
-          </button>
+              type="button"
+              className={pagina === "panel" ? "menu-activo" : ""}
+              onClick={() => setPagina("panel")}
+            >
+              <LayoutDashboard size={19} strokeWidth={1.8} />
+              <span>Panel de control</span>
+            </button>
 
             <button
-            className={pagina === "eventos" ? "menu-activo" : ""}
-            onClick={() => setPagina("eventos")}
-          >
-            Eventos
-          </button>
-
-            {/* Ocultos hasta que tengan contenido: Alertas y Reportes */}
-            {MOSTRAR_EN_DESARROLLO && (
-              <>
-                <button>
-                  Alertas
-                </button>
-
-                <button>
-                  Reportes
-                </button>
-              </>
-            )}
+              type="button"
+              className={pagina === "eventos" ? "menu-activo" : ""}
+              onClick={() => setPagina("eventos")}
+            >
+              <Mail size={19} strokeWidth={1.8} />
+              <span>Eventos</span>
+            </button>
 
             <button
-            className={pagina === "configuracion" ? "menu-activo" : ""}
-            onClick={() => setPagina("configuracion")}
-          >
-            Configuración
-          </button>
+              type="button"
+              className="menu-no-disponible"
+              disabled
+              title="Módulo no disponible actualmente"
+            >
+              <Bell size={19} strokeWidth={1.8} />
+              <span>Alertas</span>
+              <small>Próximamente</small>
+            </button>
+
+            <button
+              type="button"
+              className="menu-no-disponible"
+              disabled
+              title="Módulo no disponible actualmente"
+            >
+              <FileText size={19} strokeWidth={1.8} />
+              <span>Informes</span>
+              <small>Próximamente</small>
+            </button>
+
+            <button
+              type="button"
+              className={pagina === "configuracion" ? "menu-activo" : ""}
+              onClick={() => setPagina("configuracion")}
+            >
+              <Settings size={19} strokeWidth={1.8} />
+              <span>Configuración</span>
+            </button>
 
           </nav>
-
         </div>
 
-
-        {/* PARTE INFERIOR */}
+        {/* PERFIL DEL USUARIO */}
 
         <div className="sidebar-bottom">
 
-          <p className="usuario-nombre">
-            {usuario.nombre}
-          </p>
+          <div className="perfil-usuario">
 
-          <p className="usuario-correo">
-            {usuario.correo}
-          </p>
+            <div className="perfil-avatar">
+              <UserRound size={23} strokeWidth={1.7} />
+            </div>
 
-          <p className="usuario-correo">
-            {esAdministrador ? "Administrador" : "Usuario"}
-          </p>
+            <div className="perfil-informacion">
+              <strong>{usuario.nombre}</strong>
+              <span>{usuario.correo}</span>
+            </div>
+
+          </div>
+
+          <div className="perfil-rol">
+            <ShieldCheck size={15} strokeWidth={1.8} />
+            <span>{esAdministrador ? "Administrador" : "Usuario"}</span>
+          </div>
 
           <button
+            type="button"
             className="cerrar-sesion"
             onClick={cerrarSesion}
           >
-            CERRAR SESIÓN
+            <LogOut size={17} strokeWidth={1.8} />
+            <span>Cerrar sesión</span>
           </button>
 
         </div>

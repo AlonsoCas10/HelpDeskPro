@@ -10,7 +10,6 @@ logs/frontend.log
 documentacion/
 
 .vscode/
-.github/
 .idea/
 
 *.iml

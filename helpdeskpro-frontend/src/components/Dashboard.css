@@ -626,3 +626,295 @@
   font-weight: 600;
   color: #374151;
 }
+
+/* Menú lateral rediseñado (Alonso, commit 2374f06 de origin/alonso).
+   En su rama quedó dentro de @media (min-width: 1100px); se mantiene igual. */
+@media (min-width: 1100px) {
+  .sidebar-moderna {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 25px 18px 18px;
+      box-sizing: border-box;
+      background: #ffffff;
+      border-right: 1px solid #e8edf3;
+  }
+
+  .sidebar-moderna .logo-dashboard {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 15px;
+  }
+
+  .sidebar-moderna .logo-dashboard img {
+      max-width: 145px;
+      max-height: 75px;
+      object-fit: contain;
+  }
+
+  .sidebar-titulo {
+      text-align: center;
+      margin-bottom: 35px;
+  }
+
+  .sidebar-etiqueta {
+      display: block;
+      color: #2563eb;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 2px;
+      margin-bottom: 7px;
+  }
+
+  .sidebar-titulo h2 {
+      margin: 0;
+      color: #172033;
+      font-size: 17px;
+      font-weight: 700;
+  }
+
+  .sidebar-menu-titulo {
+      margin: 0 0 12px 12px;
+      color: #94a3b8;
+      font-size: 10px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+  }
+
+  .sidebar-moderna .menu-dashboard {
+      display: flex;
+      flex-direction: column;
+      gap: 7px;
+  }
+
+  .sidebar-moderna .menu-dashboard button {
+      position: relative;
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      width: 100%;
+      min-height: 47px;
+      padding: 0 13px;
+      border: 1px solid transparent;
+      border-radius: 10px;
+      background: transparent;
+      color: #64748b;
+      font-size: 13px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      transition: all 0.2s ease;
+  }
+
+  .sidebar-moderna .menu-dashboard button svg {
+      flex-shrink: 0;
+      color: #94a3b8;
+      transition: color 0.2s ease;
+  }
+
+  .sidebar-moderna .menu-dashboard button:hover:not(:disabled) {
+      background: #f5f8fc;
+      color: #2563eb;
+  }
+
+  .sidebar-moderna .menu-dashboard button:hover:not(:disabled) svg {
+      color: #2563eb;
+  }
+
+  .sidebar-moderna .menu-dashboard button.menu-activo {
+      background: #eff6ff;
+      border-color: #dbeafe;
+      color: #2563eb;
+      font-weight: 650;
+  }
+
+  .sidebar-moderna .menu-dashboard button.menu-activo svg {
+      color: #2563eb;
+  }
+
+  .sidebar-moderna .menu-dashboard button.menu-no-disponible {
+      cursor: not-allowed;
+      opacity: 0.65;
+  }
+
+  .sidebar-moderna .menu-no-disponible small {
+      margin-left: auto;
+      color: #94a3b8;
+      font-size: 9px;
+      white-space: nowrap;
+  }
+
+  .sidebar-moderna .sidebar-bottom {
+      padding-top: 17px;
+      border-top: 1px solid #edf0f5;
+  }
+
+  .perfil-usuario {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      padding: 12px 9px;
+      border-radius: 12px;
+      background: #f8fafc;
+  }
+
+  .perfil-avatar {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      width: 40px;
+      height: 40px;
+      flex-shrink: 0;
+      border-radius: 11px;
+      background: #dbeafe;
+      color: #2563eb;
+  }
+
+  .perfil-informacion {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      gap: 4px;
+  }
+
+  .perfil-informacion strong {
+      overflow: hidden;
+      color: #1e293b;
+      font-size: 12px;
+      font-weight: 700;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+  }
+
+  .perfil-informacion span {
+      overflow: hidden;
+      color: #94a3b8;
+      font-size: 10px;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+  }
+
+  .perfil-rol {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      margin: 11px 10px 14px;
+      color: #2563eb;
+      font-size: 11px;
+      font-weight: 600;
+  }
+
+  .sidebar-moderna .cerrar-sesion {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 9px;
+      width: 100%;
+      min-height: 42px;
+      padding: 10px;
+      border: 1px solid #fee2e2;
+      border-radius: 10px;
+      background: #fff7f7;
+      color: #dc2626;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.2s ease;
+  }
+
+  .sidebar-moderna .cerrar-sesion:hover {
+      background: #fee2e2;
+      border-color: #fecaca;
+  }
+
+  .sidebar-moderna {
+      background: #111827 !important;
+      border-right: 1px solid #263244 !important;
+  }
+
+  .sidebar-titulo h2 {
+      color: #f8fafc !important;
+  }
+
+  .sidebar-etiqueta {
+      color: #60a5fa !important;
+  }
+
+  .sidebar-menu-titulo {
+      color: #64748b !important;
+  }
+
+  .sidebar-moderna .menu-dashboard button {
+      color: #cbd5e1 !important;
+      background: transparent;
+  }
+
+  .sidebar-moderna .menu-dashboard button svg {
+      color: #94a3b8 !important;
+  }
+
+  .sidebar-moderna .menu-dashboard button:hover:not(:disabled) {
+      background: #1e293b !important;
+      color: #ffffff !important;
+  }
+
+  .sidebar-moderna .menu-dashboard button:hover:not(:disabled) svg {
+      color: #60a5fa !important;
+  }
+
+  .sidebar-moderna .menu-dashboard button.menu-activo {
+      background: #1e3a5f !important;
+      border-color: #294d77 !important;
+      color: #93c5fd !important;
+  }
+
+  .sidebar-moderna .menu-dashboard button.menu-activo svg {
+      color: #60a5fa !important;
+  }
+
+  .sidebar-moderna .menu-dashboard button.menu-no-disponible {
+      color: #64748b !important;
+  }
+
+  .sidebar-moderna .menu-no-disponible small {
+      color: #64748b !important;
+  }
+
+  .sidebar-moderna .sidebar-bottom {
+      border-top-color: #263244 !important;
+  }
+
+  .perfil-usuario {
+      background: #1e293b !important;
+  }
+
+  .perfil-avatar {
+      background: #1e3a5f !important;
+      color: #93c5fd !important;
+  }
+
+  .perfil-informacion strong {
+      color: #f1f5f9 !important;
+  }
+
+  .perfil-informacion span {
+      color: #94a3b8 !important;
+  }
+
+  .perfil-rol {
+      color: #60a5fa !important;
+  }
+
+  .sidebar-moderna .cerrar-sesion {
+      background: #351d27 !important;
+      border-color: #633040 !important;
+      color: #fca5a5 !important;
+  }
+
+  .sidebar-moderna .cerrar-sesion:hover {
+      background: #51212f !important;
+      border-color: #843449 !important;
+      color: #fecaca !important;
+  }
+}

@@ -10,8 +10,25 @@ const estado = (valor) => (valor ? 'Activo' : 'Inactivo')
 const monto = (valor) =>
   valor === null || valor === undefined
     ? ''
-    : Number(valor).toLocaleString('es-PE')
-const moneda = (fila) => fila.moneda?.nombre ?? ''
+    : Number(valor).toLocaleString('es-PE', {
+        minimumFractionDigits: 2,
+        maximumFractionDigits: 2,
+      })
+// La moneda llega como objeto (clientes, deudores) o como texto (facturas).
+const moneda = (fila) =>
+  fila.moneda?.nombre ?? fila.moneda?.codigo ?? fila.moneda ?? ''
+// AAAA-MM-DD → DD/MM/AAAA
+const fecha = (valor) => {
+  if (!valor) return ''
+  const fechaValor = String(valor).substring(0, 10)
+  const partes = fechaValor.split('-')
+  if (partes.length === 3) {
+    return `${partes[2]}/${partes[1]}/${partes[0]}`
+  }
+  return fechaValor
+}
+// Celda vacía o sin dato → "—"; un 0 se muestra como 0.
+const celda = (valor) => (valor === null || valor === undefined || valor === '' ? '—' : valor)
 
 const TABLAS = [
   {
@@ -22,9 +39,9 @@ const TABLAS = [
       { titulo: 'Numero de factura', valor: (fila) => fila.numeroFactura },
       { titulo: 'RUC cliente', valor: (fila) => fila.rucCliente },
       { titulo: 'RUC deudor', valor: (fila) => fila.rucDeudor },
-      { titulo: 'Fecha de emision', valor: (fila) => fila.fechaEmision },
-      { titulo: 'Fecha de vencimiento', valor: (fila) => fila.fechaVencimiento },
-      { titulo: 'Moneda', valor: (fila) => fila.moneda },
+      { titulo: 'Fecha de emision', valor: (fila) => fecha(fila.fechaEmision) },
+      { titulo: 'Fecha de vencimiento', valor: (fila) => fecha(fila.fechaVencimiento) },
+      { titulo: 'Moneda', valor: moneda },
       { titulo: 'Monto', valor: (fila) => monto(fila.monto) },
       { titulo: 'Estado', valor: (fila) => fila.estado },
       { titulo: 'Cuenta bancaria', valor: (fila) => fila.cuentaBancaria },
@@ -174,11 +191,11 @@ function DatosCargados() {
 
                 <tbody>
 
-                  {resultado?.filas?.map((fila) => (
-                    <tr key={fila.id}>
+                  {resultado?.filas?.map((fila, indice) => (
+                    <tr key={fila.id ?? indice}>
                       {tabla.columnas.map((columna) => (
                         <td key={columna.titulo}>
-                          {columna.valor(fila) || '—'}
+                          {celda(columna.valor(fila))}
                         </td>
                       ))}
                     </tr>
@@ -194,14 +211,14 @@ function DatosCargados() {
                     </tr>
                   ))}
 
-                  {(resultado?.error || resultado?.filas.length === 0) && (
+                  {(resultado?.error || resultado?.filas?.length === 0) && (
                     <tr>
                       <td
                         className="tabla-vacia"
                         colSpan={tabla.columnas.length}
                       >
                         {resultado?.error && 'No se pudieron consultar estos datos.'}
-                        {resultado?.filas && 'No hay datos cargados.'}
+                        {resultado?.filas?.length === 0 && 'No hay datos cargados.'}
                       </td>
                     </tr>
                   )}
