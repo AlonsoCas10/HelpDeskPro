@@ -8,3 +8,11 @@ HU14-CP-E-06,Abrir el detalle desde el dashboard,HU14-CA-08,MAIL-02-A01,1. Abrir
 HU14-CP-E-07,Indicar los eventos sin puntaje,HU14-CA-10,MAIL-02-A01,"1. Abrir el dashboard con al menos un evento sin Risk Score. 2. Revisar la distribución y los recientes. Si no hay un evento así, el caso queda bloqueado.","Los indicadores se muestran, el evento figura como Sin evaluar y no se cuenta como Bajo",Media
 HU14-CP-E-08,Informar un fallo al cargar eventos,HU14-CA-11,MAIL-02-A01,"1. En las herramientas del navegador, bloquear las peticiones a /eventos. 2. Abrir el dashboard. 3. Quitar el bloqueo al terminar.","Se muestra un mensaje de que no se pudieron cargar los datos, no indicadores en cero",Media
 HU14-CP-E-09,Mostrar solo indicadores del alcance,HU14-CA-12,MAIL-02-A01,1. Abrir el dashboard. 2. Revisar cada indicador.,Solo hay indicadores acordados en el alcance del MVP,Baja
+HU14-CP-U-10,Niveles en los bordes,HU14-CA-03,ninguno,"1. Calcular los indicadores con eventos de 24, 25, 50 y 75 puntos.","Un evento en cada nivel: Bajo, Medio, Alto y Crítico",Alta,pendiente,,HU14-HZ-01,,
+HU14-CP-U-11,Alto riesgo sin Críticos,HU14-CA-05,ninguno,"1. Calcular los indicadores con eventos de 60, 70 y 90 puntos.","Alto riesgo 2, críticos 1",Alta,pendiente,,HU14-HZ-02,,
+HU14-CP-U-12,Evento sin puntaje,HU14-CA-10,ninguno,1. Calcular los indicadores con eventos sin puntaje y uno de 10 puntos.,Solo el de 10 puntos cuenta como Bajo,Media,pendiente,,,,
+HU14-CP-U-13,Cinco más recientes en orden,HU14-CA-07,ninguno,1. Calcular los recientes con seis eventos de fechas distintas.,"Los 5 más nuevos, del más nuevo al más antiguo",Media,pendiente,,,,
+HU14-CP-U-14,Evento sin fecha,HU14-CA-07,ninguno,1. Calcular los recientes con un evento sin fecha y otro con fecha.,El evento con fecha va primero,Baja,pendiente,,,,
+HU14-CP-U-15,Porcentajes suman 100,HU14-CA-02,ninguno,1. Calcular la distribución con siete eventos de distintos niveles.,Los porcentajes suman 100,Media,pendiente,,,,
+HU14-CP-U-16,Sin eventos,HU14-CA-09,ninguno,1. Calcular los indicadores sin eventos.,Todo en cero y el promedio vacío,Media,pendiente,,,,
+HU14-CP-U-17,Puntaje fuera de rango,HU14-CA-10,ninguno,"1. Calcular los indicadores con 150, -5 y 40 puntos.",Solo cuenta el de 40 (Medio); el promedio es 40,Media,pendiente,,,,

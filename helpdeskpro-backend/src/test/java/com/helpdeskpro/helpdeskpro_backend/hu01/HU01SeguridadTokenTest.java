@@ -7,6 +7,12 @@ import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertDoesNotThrow;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertThrows;
+import static org.junit.jupiter.api.Assertions.assertNotNull;
+import static org.junit.jupiter.api.Assertions.assertNull;
+import java.util.Base64;
+import org.springframework.http.HttpMethod;
+import org.springframework.mock.web.MockHttpServletRequest;
+import org.springframework.web.cors.CorsConfiguration;
 
 import java.net.InetSocketAddress;
 import java.util.Date;
@@ -152,5 +158,75 @@ class HU01SeguridadTokenTest {
                         "el grupo Usuario no debe dar el rol de administrador"),
                 () -> assertEquals(Set.of(), roles(conversor, null),
                         "un token sin grupos no debe tener ningún rol"));
+    }
+
+    // ---------------------------------------------------------------------
+    // Ataques al token y al navegador
+    // ---------------------------------------------------------------------
+
+    @Test
+    @DisplayName("HU01-CP-U-21 Un token editado a mano para hacerse administrador se rechaza")
+    void HU01_CP_U_21_token_manipulado_se_rechaza() throws Exception {
+        JwtDecoder decoder = configuracion().jwtDecoder();
+
+        // Dado: un usuario normal toma SU token válido y le agrega el grupo Administrador.
+        // Un JWT son tres partes en Base64: encabezado.contenido.firma. El contenido se puede
+        // editar con cualquier herramienta… pero la firma ya no corresponde.
+        String legitimo = firmar(accessTokenValido().claim("cognito:groups", List.of("Usuario")).build(), llave);
+        String[] partes = legitimo.split("\\.");
+        String contenidoEditado = Base64.getUrlEncoder().withoutPadding().encodeToString(
+                accessTokenValido().claim("cognito:groups", List.of("Administrador")).build().toString().getBytes(UTF_8));
+        String manipulado = partes[0] + "." + contenidoEditado + "." + partes[2];
+
+        assertAll(
+                () -> assertDoesNotThrow(() -> decoder.decode(legitimo), "el token original es válido"),
+                () -> assertThrows(JwtException.class, () -> decoder.decode(manipulado),
+                        "al cambiar el contenido la firma deja de coincidir: se rechaza"));
+    }
+
+    @Test
+    @DisplayName("HU01-CP-U-22 Un token que todavía no entra en vigencia (nbf en el futuro) se rechaza")
+    void HU01_CP_U_22_token_aun_no_vigente_se_rechaza() throws Exception {
+        Date enUnaHora = new Date(System.currentTimeMillis() + UNA_HORA);
+        String futuro = firmar(accessTokenValido()
+                .notBeforeTime(enUnaHora)
+                .expirationTime(new Date(enUnaHora.getTime() + UNA_HORA)).build(), llave);
+
+        assertThrows(JwtException.class, () -> configuracion().jwtDecoder().decode(futuro),
+                "un token solo vale dentro de su ventana de vigencia");
+    }
+
+    private static CorsConfiguration corsPara(String... origenesPermitidos) {
+        SecurityConfig config = configuracion();
+        ReflectionTestUtils.setField(config, "allowedOrigins", origenesPermitidos);
+        return config.cors().getCorsConfiguration(new MockHttpServletRequest("GET", "/eventos"));
+    }
+
+    @Test
+    @DisplayName("HU01-CP-U-23 Una página web ajena no puede llamar a la API desde el navegador (CORS)")
+    void HU01_CP_U_23_cors_rechaza_origenes_ajenos() {
+        // Si un usuario con sesión abre una página maliciosa, esa página no debe poder leer los
+        // eventos usando el navegador del usuario. CORS solo autoriza a la aplicación de FactSafe.
+        CorsConfiguration cors = corsPara("http://localhost:5173");
+
+        assertAll(
+                () -> assertEquals("http://localhost:5173", cors.checkOrigin("http://localhost:5173"),
+                        "la aplicación de FactSafe está autorizada"),
+                () -> assertNull(cors.checkOrigin("https://sitio-malicioso.com"),
+                        "cualquier otro sitio queda bloqueado"),
+                () -> assertNull(cors.checkOrigin("http://localhost:5174"),
+                        "ni siquiera otro puerto del mismo equipo"));
+    }
+
+    @Test
+    @DisplayName("HU01-CP-U-24 CORS solo permite los métodos y cabeceras que la aplicación usa")
+    void HU01_CP_U_24_cors_solo_metodos_y_cabeceras_necesarios() {
+        CorsConfiguration cors = corsPara("http://localhost:5173");
+
+        assertAll(
+                () -> assertNotNull(cors.checkHttpMethod(HttpMethod.POST), "POST se usa (guardar configuración, importar)"),
+                () -> assertNull(cors.checkHttpMethod(HttpMethod.PATCH), "PATCH no se usa: queda cerrado"),
+                () -> assertNotNull(cors.checkHeaders(List.of("Authorization")), "Authorization lleva el token"),
+                () -> assertNull(cors.checkHeaders(List.of("X-Api-Key")), "una cabecera inventada no se acepta"));
     }
 }

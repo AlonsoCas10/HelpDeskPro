@@ -13,3 +13,11 @@ HU02-CP-A-11,Rechazar registro de contexto inválido,HU02-CA-05,ninguno,1. POST 
 HU02-CP-E-12,Validación del formulario con campo vacío,HU02-CA-13,ninguno,1. Abrir la pantalla de Configuración. 2. Dejar el nombre de empresa vacío y guardar.,El formulario muestra el mensaje de validación y no envía la configuración,Baja,bloqueado,,,,Judith
 HU02-CP-E-13,Vista previa de un Excel de clientes,HU02-CA-07,ninguno,"1. En la pantalla de Configuración, cargar un Excel de clientes.",Se muestra la vista previa de los registros leídos del archivo,Media,bloqueado,,,,Judith
 HU02-CP-A-14,Registrar moneda principal y umbral de monto relevante,HU02-CA-12,ninguno,1. POST /configuracion con moneda PEN y umbralMontoRelevante 50000. Deja una configuración de prueba: no existe una ruta para borrarla.,200 y la respuesta devuelve moneda PEN y umbralMontoRelevante 50000,Media,,,,,
+HU02-CP-U-15,Sin moneda,HU02-CA-02,ninguno,1. Guardar una configuración sin moneda.,Se rechaza con «Debe seleccionar una moneda válida.» y no se guarda,Alta,pendiente,,,,
+HU02-CP-U-16,Moneda inexistente,HU02-CA-02,ninguno,1. Guardar una configuración con la moneda de id 99.,Se rechaza con «La moneda seleccionada no existe.»,Media,pendiente,,,,
+HU02-CP-U-17,Una sola configuración vigente,HU02-CA-01,ninguno,"1. Con una configuración existente (id 5), guardar otra.",Se actualiza la de id 5 con los valores nuevos; no se crea otra,Alta,pendiente,,,,
+HU02-CP-U-18,Moneda tomada del catálogo,HU02-CA-12,ninguno,"1. Guardar con la moneda {id: 1, nombre: ""USD""} cuando el id 1 es PEN.",Se guarda PEN,Media,pendiente,,,,
+HU02-CP-U-19,Umbral negativo,HU02-CA-02,ninguno,"1. Guardar con umbral de monto relevante -50,000.",Se rechaza,Alta,pendiente,,HU02-HZ-08,,
+HU02-CP-U-20,Rango de pérdida invertido,HU02-CA-02,ninguno,"1. Guardar con pérdida mínima VIP 90,000 y máxima 10,000.",Se rechaza,Media,pendiente,,HU02-HZ-08,,
+HU02-CP-U-21,Nombre de empresa vacío,HU02-CA-02,ninguno,1. Guardar con nombre de empresa en blanco.,Se rechaza,Alta,pendiente,,HU02-HZ-08,,
+HU02-CP-U-22,Monedas iniciales sin duplicar,HU02-CA-12,ninguno,"1. Con PEN ya existente, inicializar el catálogo de monedas.",Solo se crea USD,Media,pendiente,,,,

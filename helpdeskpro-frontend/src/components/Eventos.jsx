@@ -1,6 +1,7 @@
 ﻿import { useState, useEffect, useRef } from 'react'
 import '../App.css'
 import { listarEventos } from '../api/eventosApi'
+import { filtrarEventos } from '../utils/filtrarEventos'
 import { obtenerImpactoEvento } from '../api/impactoApi'
 import { obtenerCorrelacionEvento } from '../api/correlacionApi'
 import PasosASeguir from './PasosASeguir'
@@ -181,27 +182,7 @@ function Eventos() {
   // FILTRAR EVENTOS
   // =====================================================
 
-  const eventosFiltrados = eventos.filter((evento) => {
-
-    const texto = busqueda.toLowerCase()
-
-    return (
-
-      evento.codigo?.toLowerCase().includes(texto) ||
-
-      evento.correoRemitente?.toLowerCase().includes(texto) ||
-
-      evento.destinatario?.toLowerCase().includes(texto) ||
-
-      evento.asunto?.toLowerCase().includes(texto) ||
-
-      evento.archivos?.some((archivo) =>
-        archivo.nombre?.toLowerCase().includes(texto)
-      )
-
-    )
-
-  })
+  const eventosFiltrados = filtrarEventos(eventos, busqueda)
 
 
 

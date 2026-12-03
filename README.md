@@ -158,8 +158,8 @@ Cada historia tiene sus pruebas en [`qa/`](qa/): criterios de aceptación, casos
 
 | Tipo | Qué prueba | Historias | Necesita |
 |---|---|---|---|
-| Unitarias | Reglas del backend, sin base de datos | HU01, HU03 a HU08, HU10, HU11 | Java 21 |
-| Unitarias (frontend) | Lógica de los pasos a seguir, sin navegador | HU12 | Node.js 22 |
+| Unitarias | Reglas del backend, sin base de datos | HU01 a HU08, HU10, HU11 | Java 21 |
+| Unitarias (frontend) | Búsqueda de eventos, pasos a seguir e indicadores del Dashboard, sin navegador | HU11, HU12, HU14 | Node.js 22 |
 | API | Llamadas reales al backend: sesión, roles, validaciones | HU01, HU02, HU03, HU04, HU08, HU11 | La aplicación corriendo |
 
 Requisitos: Node.js 20.6 o superior y, para las unitarias, Java 21.

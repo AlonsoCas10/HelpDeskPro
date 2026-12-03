@@ -5,6 +5,9 @@
 #     verificarlo, cerrar el hallazgo en su CSV y quitar la línea de aquí).
 #
 # Formato: Clase#metodo   | caso de prueba | hallazgo
+HU02ConfiguracionEmpresaTest#HU02_CP_U_19_umbral_invalido_se_rechaza       | HU02-CP-U-19 | HU02-HZ-08
+HU02ConfiguracionEmpresaTest#HU02_CP_U_20_rango_de_perdida_invertido_se_rechaza | HU02-CP-U-20 | HU02-HZ-08
+HU02ConfiguracionEmpresaTest#HU02_CP_U_21_nombre_vacio_se_rechaza          | HU02-CP-U-21 | HU02-HZ-08
 HU03ExcelCargaTest#HU03_CP_U_11_rechazar_vip_y_estado_desconocidos       | HU03-CP-U-11 | HU03-HZ-06
 HU03ExcelCargaTest#HU03_CP_U_12_rechazar_monto_no_numerico               | HU03-CP-U-12 | HU03-HZ-04
 HU03ExcelCargaTest#HU03_CP_U_14_rechazar_montos_negativos_o_incoherentes | HU03-CP-U-14 | HU03-HZ-04
@@ -18,3 +21,6 @@ HU11EventoServiceTest#HU11_CP_U_04_calcular_puntaje_nivel_y_estado_en_el_servido
 # Frontend (node --test): Suite#ID-del-caso
 HU12PasosASeguir#HU12-CP-U-02 | HU12-CP-U-02 | HU12-HZ-01
 HU12PasosASeguir#HU12-CP-U-03 | HU12-CP-U-03 | HU12-HZ-02
+HU11BusquedaEventos#HU11-CP-U-19 | HU11-CP-U-19 | HU11-HZ-07
+HU14IndicadoresDashboard#HU14-CP-U-10 | HU14-CP-U-10 | HU14-HZ-01
+HU14IndicadoresDashboard#HU14-CP-U-11 | HU14-CP-U-11 | HU14-HZ-02
