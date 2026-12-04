@@ -10,3 +10,4 @@ HU11-CA-08,eventos de distintos niveles y estados,se filtra por nivel o por esta
 HU11-CA-09,el listado y el formulario de eventos,se muestran o se eligen estados,"solo aparecen Requiere revisión, En análisis y Cerrado",especificación funcional,Media,funcionalidad,sí,caso de prueba,
 HU11-CA-10,un evento con campos vacíos,se muestra en el listado o se hace una búsqueda,"la pantalla sigue funcionando e indica el dato ausente, sin dejar celdas en blanco",especificación funcional,Media,fiabilidad,no,caso de prueba,
 HU11-CA-11,un fallo al consultar los eventos,se abre el listado,"se informa que no se pudieron cargar los eventos, en vez de mostrar una lista vacía como si no hubiera ninguno",especificación funcional,Media,fiabilidad,no,caso de prueba,
+HU11-CA-12,la pantalla Eventos,se revisa contra las 10 heurísticas de Nielsen,no tiene problemas de usabilidad de severidad 3 o 4,plan de pruebas (evaluación heurística),Media,usabilidad,no,evaluación heurística,

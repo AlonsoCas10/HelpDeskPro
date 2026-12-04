@@ -13,7 +13,7 @@ import { leerCsv } from './comun.mjs'
 
 const QA = dirname(fileURLToPath(import.meta.url))
 const NIVELES = { U: 'Componente (U)', A: 'Integración / API (A)', E: 'Sistema (E)' }
-const TIPOS = ['funcionalidad', 'fiabilidad', 'seguridad']
+const TIPOS = ['funcionalidad', 'fiabilidad', 'seguridad', 'rendimiento', 'usabilidad']
 
 const cuenta = {}
 const resultados = {}

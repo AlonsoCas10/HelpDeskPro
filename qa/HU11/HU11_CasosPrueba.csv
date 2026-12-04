@@ -17,3 +17,4 @@ HU11-CP-U-16,Buscador vacío,HU11-CA-04,ninguno,1. Buscar un texto vacío.,Todos
 HU11-CP-U-17,Sin coincidencias,HU11-CA-07,ninguno,1. Buscar «no-existe-xyz».,"Lista vacía, sin errores",Baja,pendiente,,,,,
 HU11-CP-U-18,Eventos con datos faltantes,HU11-CA-10,ninguno,"1. Buscar «INC-05» entre eventos sin asunto, destinatario ni adjuntos.","INC-050 e INC-051, sin errores",Media,pendiente,,,,,
 HU11-CP-U-19,Buscar sin tilde,HU11-CA-07,ninguno,1. Buscar «facturacion».,INC-043 («Facturación pendiente»),Media,pendiente,,HU11-HZ-07,,,
+HU11-CP-E-20,Evaluación heurística de Eventos,HU11-CA-12,ninguno,Seguir qa/plantillas/evaluacion-heuristica.md: cada evaluadora revisa Eventos por separado y registra los problemas en la plantilla; después se unifican.,Ningún problema de severidad 3 o 4. Los de severidad 1 o 2 se registran como hallazgos de usabilidad,Media,,,,,,

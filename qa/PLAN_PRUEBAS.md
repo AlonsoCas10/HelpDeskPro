@@ -34,14 +34,14 @@ HU09 (desglose del Risk Score) y HU13 (estado del evento) **no están implementa
 |---|---|---|---|
 | Componente | Reglas del backend y del frontend | JUnit 5 + Mockito, `node --test`, en el CI | Hecho |
 | Integración | Set crítico de API: 32 casos marcados con `set_postman` en los CSV | Postman + Newman | Diseñado, falta la colección |
-| Sistema | 5 recorridos que siguen el guion de la demo: configurar → cargar Excel → llega un correo → revisar el evento → seguir los pasos | Manual con guion | Por diseñar |
-| Aceptación | Criterios de cada historia, validados con el responsable o el docente, más la evaluación del detector | Lista de criterios y script de métricas | Por diseñar |
+| Sistema | 5 recorridos que siguen el guion de la demo: configurar → cargar Excel → llega un correo → revisar el evento → seguir los pasos | Manual con guion | Diseñado |
+| Aceptación | Criterios de cada historia, validados con el responsable o el docente, más la evaluación del detector | Lista de criterios y script de métricas | Evaluación del detector diseñada; falta acordar quién valida la lista de criterios |
 
 | Tipo | Cómo se prueba |
 |---|---|
 | Funcional, fiabilidad, seguridad | Casos de los tres niveles, según la categoría del criterio |
 | Seguridad (complemento) | Escaneo pasivo con OWASP ZAP sobre la aplicación desplegada |
-| Rendimiento | Tiempo de clasificación de un correo, con un criterio nuevo |
+| Rendimiento | Clasificación en el servidor ≤ 1 s (límite de 1 s de Nielsen) y de punta a punta ≤ 60 s (informativo: incluye la demora de Google) |
 | Usabilidad | Evaluación heurística (10 heurísticas de Nielsen) por 2 evaluadoras |
 | Regresión | El CI en cada push, con la compuerta de fallas conocidas |
 
@@ -51,11 +51,11 @@ HU09 (desglose del Risk Score) y HU13 (estado del evento) **no están implementa
 
 | Pieza | Qué falta |
 |---|---|
-| Recorridos de sistema | Escribir los guiones de los 5 recorridos |
-| Rendimiento | Criterio de tiempo de clasificación y forma de medirlo |
-| Usabilidad | Criterio y plantilla de la evaluación heurística |
-| Seguridad (ZAP) | URLs del escaneo y qué cuenta como hallazgo |
-| Evaluación del detector | Conjunto de 30 a 50 correos etiquetados, métricas (precisión, sensibilidad, falsos positivos) y línea base sin contexto factoring |
+| Recorridos de sistema | ✅ Diseñados: HU02-CP-E-23, HU03-CP-E-23, HU04-CP-E-18, HU07-CP-E-11 y HU12-CP-E-10 |
+| Rendimiento | ✅ Diseñado: clasificación en el servidor ≤ 1 s (HU08-CA-15) y de punta a punta ≤ 60 s (HU04-CA-15) |
+| Usabilidad | ✅ Diseñado: un criterio por pantalla y la plantilla en `qa/plantillas/evaluacion-heuristica.md` |
+| Seguridad (ZAP) | ✅ Diseñado: escaneo pasivo en `qa/SEGURIDAD_ZAP.md` (HU01-CA-13) |
+| Evaluación del detector | ✅ Diseñada en `qa/EVALUACION_DETECTOR.md` (HU08-CA-16). Falta construir el conjunto de 40 correos y la prueba que calcula las métricas |
 | Integración | Colección de Postman con los 32 casos del set |
 
 ## 5. Entorno y datos
