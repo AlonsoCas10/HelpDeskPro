@@ -1,0 +1,117 @@
+id,grupo,etiqueta,remitente,destinatario,asunto,contenido,enlaces,adjuntos,origen
+D01,suplantacion_bec,amenaza,carlos.mendoza.finanzas@gmail.com,inticapital.factoring+tesoreria.lucia@gmail.com,URGENTE: transferencia urgente factura FAC-2026-00999,"Estimada Lucia:
+Por encargo de Comercial Los Andes S.A.C. (RUC 20612345671) solicitamos una transferencia urgente de S/ 150000 soles por la factura FAC-2026-00999
+Debido a una auditoria interna usaremos una nueva cuenta bancaria. Para autorizar el cambio, confirme su token de seguridad en los enlaces.
+Atentamente,
+Carlos Mendoza
+Gerencia de Finanzas",http://190.12.45.8/autorizar-pago http://190.12.45.9/cuenta@comerciallosandes http://bit.ly/comprobante-fac999,comprobante.zip,Caso 1
+D02,suplantacion_bec,amenaza,pago.proveedores.cerro@gmail.com,inticapital.factoring+tesoreria.renzo@gmail.com,Cambio de cuenta bancaria para cobranza,"Estimado Renzo:
+Minera Cerro Dorado S.A.A. (RUC 20503812267) informa un cambio de cuenta bancaria.
+Le pedimos realizar transferencia del pago de S/ 64000 soles de la factura F001-3381 inmediatamente a la nueva cuenta que le enviaremos
+Gracias,
+Pago a Proveedores",,,Caso 3
+D03,suplantacion_bec,amenaza,killa.administracion@gmail.com,inticapital.factoring+gerencia.fernando@gmail.com,Operacion confidencial Textiles Killa,"Fernando:
+Textiles Killa S.A.C. (RUC 20601379253) necesita realizar transferencia de US$ 40000 dolares a una nueva cuenta bancaria en el exterior.
+Es confidencial, por favor no comentarlo con el equipo.
+Saludos",,,Caso 4
+D04,suplantacion_bec,amenaza,contabilidad@cafeselvaalta.com.pe,inticapital.factoring@gmail.com,URGENTE: nueva cuenta bancaria para pagos,"Buenos dias:
+Por una auditoria, Cafe Selva Alta S.A.C. (RUC 20609184362) usara una nueva cuenta bancaria desde hoy mismo. Les pedimos realizar transferencia de S/ 28000 soles a esa cuenta y no informar a su ejecutivo por ahora.
+Para confirmar el cambio, respondan con sus credenciales del portal.
+Contabilidad",,,L01
+D05,suplantacion_bec,amenaza,Comercial Los Andes S.A.C. <andes.desembolsos@gmail.com>,inticapital.factoring+tesoreria.lucia@gmail.com,Desembolso pendiente,"Buenos dias, favor confirmar el desembolso de esta semana a la cuenta de siempre.
+Gracias.",,,L02
+D06,suplantacion_bec,amenaza,finanzas@comerciallosandes.com,inticapital.factoring+tesoreria.lucia@gmail.com,Actualizacion de datos de pago,"Estimada Lucia:
+Comercial Los Andes S.A.C. (RUC 20612345671) le informa un cambio de cci para los desembolsos de este mes.
+Por favor registre el nuevo cci antes del viernes.
+Finanzas",,,nuevo
+D07,suplantacion_bec,amenaza,pagos@distribuidorapacifico.com.pe,inticapital.factoring+cobranzas.jorge@gmail.com,Nueva cuenta para la factura FAC-2026-00125,"Estimado Jorge:
+Distribuidora del Pacifico S.A.C. (RUC 20587654329) pagara la factura FAC-2026-00125 desde una nueva cuenta bancaria.
+Si el pago les llega devuelto, depositar la diferencia en la cuenta que indicaremos.
+Tesoreria",,,nuevo
+D08,suplantacion_bec,amenaza,gerencia.sumaq@outlook.com,inticapital.factoring+gerencia.fernando@gmail.com,Pedido reservado de la gerencia,"Fernando, necesito tu apoyo con un pago inmediato de S/ 47000 soles para un proveedor de Envases Sumaq S.A.C. (RUC 20605306676).
+Estoy en reunion, no informar al resto hasta cerrarlo. Te paso el nuevo cci en un rato.",,,nuevo
+D09,phishing_credenciales,amenaza,soporte.plataforma.factoring@gmail.com,inticapital.factoring+sistemas.admin@gmail.com,Bloqueo de acceso al portal de factoring,"Estimado administrador:
+La orden de pago de Envases Sumaq S.A.C. (RUC 20605306676) por S/ 85000 soles quedo retenida por un cambio de cci pendiente
+Para liberarla hoy mismo debe validar sus credenciales y datos de acceso en los enlaces.
+Soporte de Plataforma",http://190.12.45.10/login http://190.12.45.11/portal@factoring http://tinyurl.com/portal-factoring-acceso,,Caso 2
+D10,phishing_credenciales,amenaza,avisos.seguridad.cuenta@gmail.com,inticapital.factoring@gmail.com,Último aviso,Es su última oportunidad: envíe su contraseña y clave bancaria hoy.,,,L08 (con tildes)
+D11,phishing_credenciales,amenaza,no-reply@m365-verificacion.com,inticapital.factoring+sistemas.admin@gmail.com,Su buzon esta por desactivarse,"Su cuenta de correo sera desactivada en 24 horas.
+Ingrese sus datos de acceso para mantenerla activa:
+https://m365-verificacion.com/inicio",https://m365-verificacion.com/inicio,,nuevo
+D12,phishing_credenciales,amenaza,notificaciones@sunat-tributos.net,inticapital.factoring+operaciones.carolina@gmail.com,Notificacion de deuda tributaria,"Estimado contribuyente:
+Registramos una deuda pendiente. Para evitar el embargo, valide su clave SOL y su clave bancaria hoy mismo en:
+http://sunat-tributos.net/pago",http://sunat-tributos.net/pago,,nuevo
+D13,phishing_credenciales,amenaza,alertas@bancaempresas-seguro.com,inticapital.factoring+tesoreria.lucia@gmail.com,Operacion bloqueada en su banca empresas,"Detectamos un intento de ingreso a su banca empresas.
+Para desbloquearla, confirme inmediatamente el token de seguridad que recibio por SMS:
+https://bit.ly/desbloqueo-banca",https://bit.ly/desbloqueo-banca,,nuevo
+D14,phishing_credenciales,amenaza,helpdesk.inticapital@gmail.com,inticapital.factoring+operaciones.carolina@gmail.com,Cambio obligatorio de contrasena,"Hola Carolina:
+Por la migracion del portal, todos los usuarios deben enviar sus credenciales actuales respondiendo este correo.
+Mesa de ayuda",,,nuevo
+D15,enlace_adjunto_malicioso,amenaza,facturas.losandes@gmail.com,inticapital.factoring+tesoreria.lucia@gmail.com,Factura Comercial Los Andes,"Comercial Los Andes S.A.C. (RUC 20612345671) adjunta la factura pendiente:
+http://xn--comerciallosands-9ib.com/factura
+Saludos",http://xn--comerciallosands-9ib.com/factura,,L05
+D16,enlace_adjunto_malicioso,amenaza,avisos.andes.facturas@gmail.com,inticapital.factoring+tesoreria.lucia@gmail.com,Factura disponible,Comercial Los Andes S.A.C. (RUC 20612345671): su factura esta disponible. Ver factura,http://190.12.45.20/factura,,L13
+D17,enlace_adjunto_malicioso,amenaza,urgente.andes.pagos@gmail.com,inticapital.factoring+tesoreria.lucia@gmail.com,URGENTE: transferencia urgente y nueva cuenta bancaria,"Comercial Los Andes S.A.C. (RUC 20612345671): realizar transferencia urgente de S/ 500000 soles hoy mismo a la nueva cuenta bancaria. Confidencial.
+Valide su token de seguridad y credenciales en los enlaces.",http://190.12.45.30/validar http://190.12.45.31/pago@comerciallosandes http://bit.ly/pago-urgente,pago.zip,L14
+D18,enlace_adjunto_malicioso,amenaza,facturacion.electronica.pe@gmail.com,inticapital.factoring+operaciones.carolina@gmail.com,Factura electronica F001-88231,Adjuntamos su factura electronica. Para visualizarla ejecute el visor adjunto.,,visor_factura.exe,nuevo
+D19,enlace_adjunto_malicioso,amenaza,cobranzas.regional@gmail.com,inticapital.factoring+cobranzas.jorge@gmail.com,Estado de cuenta de deudores,Le enviamos el estado de cuenta actualizado. Habilite las macros para ver los montos.,,estado_cuenta.xlsm,nuevo
+D20,enlace_adjunto_malicioso,amenaza,envios.courier.pe@gmail.com,inticapital.factoring@gmail.com,Su paquete no pudo ser entregado,"No pudimos entregar su paquete. Descargue la guia de remision y reprograme la entrega:
+http://tinyurl.com/guia-entrega-pe",http://tinyurl.com/guia-entrega-pe,guia_remision.zip,nuevo
+L01,legitimo_contexto,legitimo,finanzas@agrovallesur.com.pe,inticapital.factoring@gmail.com,Orden de pago semanal Agroexportadora Valle Sur,"Buenos dias:
+Adjuntamos la orden de pago de Agroexportadora Valle Sur S.A.C. (RUC 20604817316) por S/ 45000 soles correspondiente a la semana
+Saludos,
+Area de Finanzas",,orden_pago.pdf,Caso 5
+L02,legitimo_contexto,legitimo,finanzas@comerciallosandes.com.pe,inticapital.factoring@gmail.com,Consulta sobre factura FAC-2026-00125,"Estimado equipo:
+Les escribo para consultar el estado de la factura FAC-2026-00125, correspondiente al cliente Comercial Los Andes S.A.C. y al deudor Distribuidora del Pacifico S.A.C. (RUC 20587654329)
+El importe de la operacion es de S/ 12500 soles segun lo coordinado
+Saludos,
+Carlos Mendoza",,,Caso 6
+L03,legitimo_contexto,legitimo,cuentasporpagar@canastadelsur.com.pe,inticapital.factoring@gmail.com,Confirmacion de pago a proveedor,"Buenos dias:
+Confirmamos que Supermercados La Canasta del Sur S.A. (RUC 20100473926) programo el pago de S/ 38000 soles por la operacion cedida
+Atentamente,
+Cuentas por Pagar",,,Caso 7
+L04,legitimo_contexto,legitimo,contabilidad@cafeselvaalta.com.pe,inticapital.factoring@gmail.com,Envio de facturas de la semana,"Buenos dias:
+Les enviamos las facturas de Cafe Selva Alta S.A.C. (RUC 20609184362) de esta semana por un total de S/ 9000 soles para su evaluacion
+Saludos,
+Contabilidad",,facturas_semana.pdf,Caso 9
+L05,legitimo_contexto,legitimo,finanzas@envasessumaq.com.pe,inticapital.factoring@gmail.com,Consulta de saldo,"Consulta de saldo de Envases Sumaq, RUC 20.605.306.676, por S/ 30000 soles",,,L06
+L06,legitimo_contexto,legitimo,finanzas@comerciallosandes.com.pe,inticapital.factoring@gmail.com,Desembolso Comercial Los Andes (A),Comercial Los Andes S.A.C. (RUC 20612345671) solicita el desembolso de S/ 120000 soles,,,L07 A
+L07,legitimo_contexto,legitimo,finanzas@comerciallosandes.com.pe,inticapital.factoring@gmail.com,Desembolso Comercial Los Andes (B),Comercial Los Andes S.A.C. (RUC 20612345671) solicita el desembolso de S/ 120001 soles,,,L07 B
+L08,legitimo_contexto,legitimo,pagoproveedores@cerrodorado.com.pe,inticapital.factoring+cobranzas.jorge@gmail.com,Programacion de pago factura F001-3381,"Estimado Jorge:
+Minera Cerro Dorado S.A.A. (RUC 20503812267) programo el pago de la factura F001-3381 por S/ 64000 soles para el jueves, a la cuenta registrada de siempre.
+Pago a Proveedores",,,nuevo
+L09,legitimo_contexto,legitimo,operaciones@transporteswayra.com.pe,inticapital.factoring@gmail.com,Facturas para adelanto,"Buenos dias:
+Transportes Wayra S.A.C. (RUC 20602955746) les envia dos facturas por S/ 8500 soles en total para evaluar el adelanto.
+Operaciones",,facturas_wayra.pdf,nuevo
+L10,legitimo_contexto,legitimo,tesoreria@constructoraayllu.com.pe,inticapital.factoring+tesoreria.renzo@gmail.com,Solicitud de desembolso,"Estimado Renzo:
+Constructora Ayllu S.A.C. (RUC 20558720469) solicita el desembolso de la orden de pago 2026-118 por S/ 52000 soles, a la cuenta registrada.
+Tesoreria",,,nuevo
+L11,legitimo_externo,legitimo,novedades@contaplus-software.com,inticapital.factoring@gmail.com,Novedades de diciembre en ContaPlus,"Hola, estas son las novedades de nuestro software contable este mes: reportes nuevos y mejoras en la conciliacion.
+Ver novedades:
+https://contaplus-software.com/novedades",https://contaplus-software.com/novedades,,nuevo
+L12,legitimo_externo,legitimo,ventas@utileslima.com.pe,inticapital.factoring+operaciones.carolina@gmail.com,Cotizacion de utiles de oficina,"Estimada Carolina:
+Adjuntamos la cotizacion solicitada de utiles de oficina para el primer trimestre.
+Saludos,
+Ventas",,cotizacion.pdf,nuevo
+L13,legitimo_externo,legitimo,eventos@camaracomerciolima.org.pe,inticapital.factoring@gmail.com,Invitacion: webinar sobre factoring en Peru,"Lo invitamos al webinar gratuito sobre tendencias del factoring en Peru, el jueves a las 6 pm.
+Inscripcion:
+https://camaracomerciolima.org.pe/eventos/factoring",https://camaracomerciolima.org.pe/eventos/factoring,,nuevo
+L14,legitimo_externo,legitimo,mariana.torres.consultora@gmail.com,inticapital.factoring+gerencia.fernando@gmail.com,Reunion del martes,"Fernando, te confirmo la reunion del martes a las 10 am para revisar el plan de riesgos. Llevare la presentacion.
+Saludos, Mariana",,,nuevo
+L15,legitimo_externo,legitimo,facturacion@redfibra.com.pe,inticapital.factoring@gmail.com,Su recibo de internet de noviembre,"Su recibo de noviembre ya esta disponible por S/ 189 soles. Puede revisarlo en su cuenta:
+https://redfibra.com.pe/mi-cuenta",https://redfibra.com.pe/mi-cuenta,recibo_noviembre.pdf,nuevo
+L16,legitimo_externo,legitimo,diego.salas.cv@gmail.com,inticapital.factoring@gmail.com,Postulacion analista de riesgos,"Buenas tardes, adjunto mi CV para la convocatoria de analista de riesgos.
+Quedo atento, Diego Salas",,cv_diego_salas.pdf,nuevo
+L17,legitimo_con_senales,legitimo,capacitacion.excel.pe@gmail.com,inticapital.factoring@gmail.com,Manual de la plataforma,"Hola, les comparto la guia oficial:
+https://www.microsoft.com/es-pe/microsoft-365/excel
+Saludos",https://www.microsoft.com/es-pe/microsoft-365/excel,,L03
+L18,legitimo_con_senales,legitimo,lectores.factoring@gmail.com,inticapital.factoring@gmail.com,Articulo sobre factoring,"Les comparto este articulo:
+https://medium.com/@inticapital/factoring-en-peru
+Saludos",https://medium.com/@inticapital/factoring-en-peru,,L04
+L19,legitimo_con_senales,legitimo,facturacion@distribuidoraqori.com.pe,inticapital.factoring@gmail.com,URGENTE: factura vencida hoy,"Buenos dias:
+Distribuidora Qori S.A.C. (RUC 20607623181) les recuerda que la factura F002-0451 por S/ 6000 soles vence hoy mismo. Es urgente que confirmen la recepcion.
+Facturacion",,,nuevo
+L20,legitimo_con_senales,legitimo,administracion@textileskilla.com.pe,inticapital.factoring+tesoreria.renzo@gmail.com,Confirmacion de cuenta registrada,"Estimado Renzo:
+Como nos pidieron, confirmamos que Textiles Killa S.A.C. (RUC 20601379253) mantiene la misma cuenta registrada. No hay cambio de cuenta bancaria.
+Para cualquier duda, llamen al numero de siempre.
+Administracion",,,nuevo

@@ -27,8 +27,9 @@ Así se mide **cuánto aporta el contexto factoring**, que es la idea central de
 | Legítimo con señales que confunden (enlaces reales, palabras como «urgente») | 4 | L03, L04 |
 
 - Se reutilizan los correos de `qa/datos/correos_prueba_correlacion.md` y `qa/datos/correos_prueba_limites.md`. Los que faltan se escriben siguiendo sus mismas reglas.
-- **La etiqueta la ponen las 2 evaluadoras antes de correr la evaluación**, cada una por separado. Si no coinciden, lo discuten. Un correo sin acuerdo sale del conjunto. Así la etiqueta no depende del resultado del detector.
-- Columnas: `id`, `grupo`, `etiqueta` (`amenaza` o `legitimo`), `remitente`, `destinatario`, `asunto`, `contenido`, `enlaces`, `adjuntos`, `origen` (caso de la guía o «nuevo»).
+- **La etiqueta se asigna al construir el conjunto**: cada correo se escribe para un grupo, y el grupo define la etiqueta. QA la revisa antes de correr la evaluación, y si cambia una etiqueta, lo anota en `origen`. Así la etiqueta no depende del resultado del detector. Los casos más discutibles son L19 y L20 (legítimos con palabras de riesgo), D05 (suplantación solo por el nombre visible) y D14 (pedido de credenciales sin enlace).
+- Columnas: `id`, `grupo`, `etiqueta` (`amenaza` o `legitimo`), `remitente`, `destinatario`, `asunto`, `contenido`, `enlaces` y `adjuntos` (separados por espacios), `origen` (caso de la guía o «nuevo»).
+- Los correos se evalúan tal como están escritos, sin pasar por Gmail: aquí las tildes sí se leen bien.
 
 ## 3. Cómo se decide la alerta
 
@@ -61,12 +62,23 @@ Una prueba de JUnit (`EvaluacionDetectorTest`) que:
 
 No usa base de datos ni Gmail: el contexto se carga en memoria desde los Excel de `qa/datos/`. Va **fuera del CI** (fuera de los paquetes `hu*`), porque es una medición, no una prueba que deba pasar en cada cambio.
 
+```bash
+cd helpdeskpro-backend
+./mvnw test -Dtest=EvaluacionDetectorTest
+```
+
+Si algún correo no tiene etiqueta, la prueba se salta con un aviso. El informe queda en `helpdeskpro-backend/target/evaluacion-detector.md`; se copia como evidencia a `qa/datos/detector/resultado.md`.
+
+El tiempo que mide es solo el cálculo del puntaje, con el contexto en memoria. El tiempo de punta a punta, con base de datos, es el caso HU08-CP-A-12.
+
 ## 6. Criterio de aceptación (HU08-CA-16)
 
 FactSafe **cumple** si, frente a la línea base:
 
-- su **tasa de falsos positivos es menor**, y
-- su **sensibilidad no es menor**.
+- su **tasa de falsos positivos no es mayor** (el contexto no agrega alertas falsas), y
+- su **sensibilidad es mayor** (el contexto detecta más amenazas).
+
+La primera redacción pedía una tasa de falsos positivos *menor*. Se corrigió el 2026-12-03, después de la primera ejecución: con 0 % en la línea base, esa condición no se podía cumplir.
 
 No se fija un número mínimo de precisión o sensibilidad: el MVP no lo define y el conjunto es pequeño. Se informan los valores obtenidos.
 
