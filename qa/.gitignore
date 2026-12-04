@@ -2,3 +2,11 @@
 HU*/evidencia/
 # Reportes del escaneo de OWASP ZAP.
 evidencia-zap/
+
+# Environments de Postman con tokens (la plantilla sí se sube).
+postman/*.postman_environment.json
+!postman/FactSafe-QA.plantilla.postman_environment.json
+postman/informes/
+# Carpetas que crea Postman al abrir una carpeta como workspace local.
+postman/**/.postman/
+postman/archivos/postman/

@@ -33,7 +33,7 @@ HU09 (desglose del Risk Score), HU13 (estado del evento) y HU14 (alertas) **se r
 | Nivel | Qué se prueba | Herramienta | Estado |
 |---|---|---|---|
 | Componente | Reglas del backend y del frontend | JUnit 5 + Mockito, `node --test`, en el CI | Hecho |
-| Integración | Set crítico de API: 32 casos marcados con `set_postman` en los CSV | Postman + Newman | Diseñado, falta la colección |
+| Integración | Set crítico de API: 33 casos marcados con `set_postman` en los CSV | Postman + Newman | Ejecutado el 2026-12-03 contra `FactSafeDB_dev`: 21 pasaron, 10 fallaron, 2 bloqueados |
 | Sistema | 5 recorridos que siguen el guion de la demo: configurar → cargar Excel → llega un correo → revisar el evento → seguir los pasos | Manual con guion | Diseñado |
 | Aceptación | Criterios de cada historia, validados con el responsable o el docente, más la evaluación del detector | Lista de criterios y script de métricas | Evaluación del detector diseñada; falta acordar quién valida la lista de criterios |
 
@@ -56,7 +56,7 @@ HU09 (desglose del Risk Score), HU13 (estado del evento) y HU14 (alertas) **se r
 | Usabilidad | ✅ Diseñado: un criterio por pantalla y la plantilla en `qa/plantillas/evaluacion-heuristica.md` |
 | Seguridad (ZAP) | ✅ Diseñado: escaneo pasivo en `qa/SEGURIDAD_ZAP.md` (HU01-CA-13) |
 | Evaluación del detector | ✅ Diseñada en `qa/EVALUACION_DETECTOR.md` (HU08-CA-16). Falta construir el conjunto de 40 correos y la prueba que calcula las métricas |
-| Integración | Colección de Postman con los 32 casos del set |
+| Integración | ✅ Colección en `qa/postman/` con los 33 casos del set |
 
 ## 5. Entorno y datos
 

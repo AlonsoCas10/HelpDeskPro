@@ -170,29 +170,17 @@ Cada historia tiene sus pruebas en [`qa/`](qa/): criterios de aceptación, casos
 | Unitarias (frontend) | Búsqueda de eventos, pasos a seguir e indicadores del Dashboard, sin navegador | HU11, HU12, HU15 | Node.js 22 |
 | API | Llamadas reales al backend: sesión, roles, validaciones. Se ejecutarán con Postman + Newman (en preparación) | Todas las implementadas | La aplicación corriendo |
 
-Requisitos: Node.js 20.6 o superior y, para las unitarias, Java 21.
+Requisitos: Node.js 20.6 o superior y Java 21.
 
-1. Crea tu archivo de configuración:
+**Pruebas unitarias del backend de una historia**, desde la raíz del repositorio (por ejemplo HU01):
 
-   ```bash
-   cp qa/.env.example qa/.env
-   ```
+```bash
+node qa/unitarias.mjs HU01
+```
 
-   Pon `QA_API_URL=http://localhost:8080`. Con eso ya corren las unitarias y las pruebas de API que no necesitan sesión.
+Para guardar los resultados en el CSV de casos, copia `qa/.env.example` como `qa/.env`, pon tu nombre en `QA_QUIEN` y corre `node --env-file=qa/.env qa/unitarias.mjs HU01 --anotar`. Cada ejecución se agrega a `qa/HUnn/evidencia/`, que no se sube a git.
 
-   **Las pruebas de API escriben datos:** córrelas con el backend local apuntando a `FactSafeDB_dev` (ver la sección de base de datos), nunca contra la aplicación desplegada, que usa la base real.
-
-2. Corre las pruebas de una historia desde la raíz del repositorio, por ejemplo de HU01:
-
-   ```bash
-   node --env-file=qa/.env qa/unitarias.mjs HU01
-   ```
-
-Cada caso termina como `pasó`, `falló` o `bloqueado`. **Bloqueado** no es un error: indica qué falta, casi siempre un token.
-
-**Para las pruebas con sesión** hacen falta tokens de las cuentas de prueba (pídelas al equipo). Inicia sesión en la aplicación, abre `F12` → **Application** → **Session Storage** → la clave que empieza con `oidc.user:`, y copia `access_token` e `id_token` en las variables `QA_ACCESS_…` y `QA_ID_…` de `qa/.env`. Los tokens vencen en una hora; si un caso dice "está vencido", copia uno nuevo.
-
-**Para guardar los resultados** en el CSV de casos de prueba, añade `--anotar` al final y pon tu nombre en `QA_QUIEN`. Cada ejecución, con o sin `--anotar`, se agrega a `qa/HUnn/evidencia/`, que no se sube a git.
+**Pruebas de API:** con Postman y Newman, en [`qa/postman/`](qa/postman/README.md). Escriben datos: córrelas con el backend local apuntando a `FactSafeDB_dev` (ver la sección de base de datos), nunca contra la aplicación desplegada, que usa la base real.
 
 Algunos casos fallan a propósito: muestran hallazgos abiertos. El CSV de hallazgos de cada historia indica cuáles.
 
