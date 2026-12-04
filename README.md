@@ -14,9 +14,10 @@ Es un MVP en desarrollo, pensado para demostración con datos simulados. **No es
 
 | Estado en el backlog | Historias |
 |---|---|
-| Terminadas | HU01 Acceso, HU02 Configuración, HU03 Carga de contexto, HU04 Integración con Gmail, HU05 Remitente y dominio, HU06 Enlaces y adjuntos, HU07 Correlación, HU08 Risk Score, HU09 Factores del Risk Score, HU10 Impacto financiero, HU11 Listado de eventos, HU12 Detalle del evento, HU13 Estado del evento, HU14 Dashboard |
+| Terminadas | HU01 Acceso, HU02 Configuración, HU03 Carga de contexto, HU04 Integración con Gmail, HU05 Remitente y dominio, HU06 Enlaces y adjuntos, HU07 Correlación, HU08 Risk Score, HU10 Impacto financiero, HU11 Listado de eventos, HU12 Detalle del evento, HU15 Dashboard |
+| Retiradas del alcance del MVP | HU09 Factores del Risk Score, HU13 Estado del evento, HU14 Alertas |
 
-La historia de Alertas se retiró del backlog y su número pasó a Dashboard (antes HU15).
+Las historias retiradas se incorporarán después de la retroalimentación de los usuarios del MVP. Sus números no se reutilizan: un hueco en la numeración indica una historia retirada.
 
 Una historia terminada en el backlog puede tener hallazgos abiertos. Los criterios, casos de prueba y hallazgos de QA están en [`qa/`](qa/).
 
@@ -52,7 +53,7 @@ Una historia terminada en el backlog puede tener hallazgos abiertos. Los criteri
 │       │   ├── eventos/          Tabla, formulario y pestañas del detalle
 │       │   └── configuracion/    Secciones del Asistente e Integraciones
 │       └── utils/                Funciones reutilizables (lectura de Excel)
-├── qa/                           Pruebas de QA por historia (HU01…HU14)
+├── qa/                           Pruebas de QA por historia (HU01…HU15; sin HU09, HU13 ni HU14, retiradas)
 ├── compose.yaml                  Backend y frontend con Docker Compose
 └── compose.demo.yaml             Modo demo: frontend compilado
 ```
@@ -166,7 +167,7 @@ Cada historia tiene sus pruebas en [`qa/`](qa/): criterios de aceptación, casos
 | Tipo | Qué prueba | Historias | Necesita |
 |---|---|---|---|
 | Unitarias | Reglas del backend, sin base de datos | HU01 a HU08, HU10, HU11 | Java 21 |
-| Unitarias (frontend) | Búsqueda de eventos, pasos a seguir e indicadores del Dashboard, sin navegador | HU11, HU12, HU14 | Node.js 22 |
+| Unitarias (frontend) | Búsqueda de eventos, pasos a seguir e indicadores del Dashboard, sin navegador | HU11, HU12, HU15 | Node.js 22 |
 | API | Llamadas reales al backend: sesión, roles, validaciones. Se ejecutarán con Postman + Newman (en preparación) | Todas las implementadas | La aplicación corriendo |
 
 Requisitos: Node.js 20.6 o superior y, para las unitarias, Java 21.

@@ -1,6 +1,0 @@
-﻿id,dado,cuando,entonces,fuente,prioridad,categoria,por_confirmar,verificacion,revisado_en_commit
-HU09-CA-01,un evento con Risk Score,se consulta su detalle,se muestran los cinco factores con los puntos que aportó cada uno,especificación funcional §12 (RSK-02) y §3,Alta,funcionalidad,no,caso de prueba,6186f05
-HU09-CA-02,los puntos de cada factor,se suman,el total coincide con el Risk Score del evento,especificación funcional §12 (RSK-01),Alta,funcionalidad,no,caso de prueba,6186f05
-HU09-CA-03,un factor que no se pudo evaluar por falta de datos,se muestra el desglose,aporta 0 puntos y figura como «No evaluable»,especificación funcional §12 (RSK-06),Alta,fiabilidad,sí,caso de prueba,6186f05
-HU09-CA-04,un factor activado,se muestra el desglose,se indica qué regla o evidencia lo activó,especificación funcional §12 (RSK-02) y §10 (ANA-01),Media,funcionalidad,no,caso de prueba,6186f05
-HU09-CA-05,varias evidencias del mismo factor,se muestra el desglose,"se listan todas, pero el factor no supera su tope",especificación funcional §12 (RSK-07),Media,funcionalidad,no,caso de prueba,6186f05

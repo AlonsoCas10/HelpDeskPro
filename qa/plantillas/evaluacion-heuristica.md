@@ -4,7 +4,7 @@ Técnica de inspección (prueba estática): evaluadoras revisan la interfaz cont
 
 ## Alcance
 
-Pantallas: **Configuración**, **Eventos** (listado y detalle) y **Dashboard**. Criterios: HU02-CA-15, HU11-CA-12 y HU14-CA-13.
+Pantallas: **Configuración**, **Eventos** (listado y detalle) y **Dashboard**. Criterios: HU02-CA-15, HU11-CA-12 y HU15-CA-13.
 
 ## Las 10 heurísticas
 

@@ -1,6 +1,0 @@
-﻿id,titulo,criterio_aceptacion,correo_prueba,pasos,esperado,prioridad,resultado,fecha,hallazgo,version_probada,quien
-HU09-CP-U-01,Desglose de los cinco factores,HU09-CA-01,ninguno,1. Evaluar un correo de remitente desconocido con un adjunto .exe. 2. Obtener el desglose.,"Remitente 12, enlaces y adjuntos 10, contenido 0, contexto 15, criticidad 0",Alta,bloqueado,,HU09-HZ-01,,
-HU09-CP-U-02,La suma del desglose es el Risk Score,HU09-CA-02,ninguno,1. Evaluar un correo cualquiera. 2. Sumar los puntos del desglose.,La suma es igual al Risk Score,Alta,bloqueado,,HU09-HZ-01,,
-HU09-CP-U-03,Factor no evaluable,HU09-CA-03,ninguno,1. Evaluar un correo sin remitente. 2. Obtener el desglose.,Remitente y contexto figuran como «No evaluable» con 0 puntos,Alta,bloqueado,,HU09-HZ-01,,
-HU09-CP-U-04,Regla que activó el factor,HU09-CA-04,ninguno,1. Evaluar un correo que pide «cambio de cuenta bancaria». 2. Obtener el desglose.,El factor de contenido indica «cambio de cuenta bancaria» como evidencia,Media,bloqueado,,HU09-HZ-01,,
-HU09-CP-U-05,Varias evidencias sin superar el tope,HU09-CA-05,ninguno,1. Evaluar un correo con tres adjuntos ejecutables. 2. Obtener el desglose.,"Se listan los tres adjuntos y el factor aporta 20, no 30",Media,bloqueado,,HU09-HZ-01,,

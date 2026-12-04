@@ -1,6 +1,0 @@
-﻿id,titulo,criterio_aceptacion,correo_prueba,pasos,esperado,prioridad,resultado,fecha,hallazgo,version_probada,quien
-HU13-CP-U-01,Estado inicial,HU13-CA-01,ninguno,1. Guardar un evento nuevo.,Estado Requiere revisión,Alta,bloqueado,,HU13-HZ-01,,
-HU13-CP-U-02,Cambiar a En análisis,HU13-CA-02,ninguno,1. Cambiar el estado de un evento a En análisis.,El evento queda En análisis,Alta,bloqueado,,HU13-HZ-01,,
-HU13-CP-U-03,Rechazar un estado no permitido,HU13-CA-03,ninguno,1. Intentar cambiar el estado a «Resuelto».,Se rechaza,Alta,bloqueado,,HU13-HZ-01,,
-HU13-CP-U-04,Trazabilidad del cambio,HU13-CA-04,ninguno,1. Cambiar el estado de un evento.,Se registran usuario y fecha del cambio,Media,bloqueado,,HU13-HZ-01,,
-HU13-CP-U-05,Estado en el listado,HU13-CA-05,ninguno,1. Cambiar el estado de un evento. 2. Consultar el listado.,El listado muestra el estado nuevo,Media,bloqueado,,HU13-HZ-01,,

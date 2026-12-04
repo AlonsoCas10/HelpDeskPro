@@ -5,4 +5,3 @@ HU06-CA-03,"un adjunto ejecutable, con macros o comprimido",se analizan los adju
 HU06-CA-04,una extensión escrita en mayúsculas o con punto,se analizan los adjuntos,se reconoce igual que en minúsculas,especificación funcional §10,Media,seguridad,no,unitaria,7dbf50a
 HU06-CA-05,un adjunto sin extensión reconocible,se analizan los adjuntos,se registra el dato disponible sin asumir el tipo,especificación funcional §10 (casos especiales),Media,fiabilidad,no,unitaria,7dbf50a
 HU06-CA-06,varios enlaces o adjuntos riesgosos,se calcula el factor,el factor de enlaces y adjuntos respeta su tope de 20 puntos,especificación funcional §12,Media,funcionalidad,sí,unitaria,7dbf50a
-HU06-CA-07,una señal de enlace o adjunto detectada,se muestra el evento,se explica con un indicador técnico que nombra la regla activada,especificación funcional §10 (ANA-01),Alta,funcionalidad,no,revisión de código,7dbf50a

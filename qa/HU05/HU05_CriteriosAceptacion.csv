@@ -5,4 +5,3 @@ HU05-CA-03,un correo de un subdominio de un dominio autorizado,se analiza el rem
 HU05-CA-04,"un dominio de correo público (gmail.com, outlook.com…)",se carga o se usa como dominio autorizado,no autoriza a todos sus usuarios; solo el correo exacto registrado,especificación funcional §10 y §8 (CTX-03),Alta,seguridad,sí,unitaria,7dbf50a
 HU05-CA-05,un remitente escrito con mayúsculas,se analiza el remitente,se compara sin distinguir mayúsculas,especificación funcional §10,Media,funcionalidad,no,unitaria,7dbf50a
 HU05-CA-06,un remitente sin dirección o sin dominio interpretable,se analiza el remitente,el análisis no se rompe y lo registra como no concluyente,especificación funcional §10 (casos especiales),Media,fiabilidad,no,unitaria,7dbf50a
-HU05-CA-07,una señal de remitente o dominio detectada,se muestra el evento,se explica con un indicador técnico que nombra la regla activada,especificación funcional §10 (ANA-01),Alta,funcionalidad,no,revisión de código,7dbf50a

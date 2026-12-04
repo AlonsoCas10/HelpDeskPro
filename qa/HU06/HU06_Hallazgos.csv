@@ -1,2 +1,1 @@
 ﻿id,titulo,donde,evidencia,detectado_por,criterio_aceptacion,tipo,severidad,estado,issue_github,fecha_retest
-HU06-HZ-01,No existen indicadores técnicos explicables de enlaces y adjuntos,EvaluadorRiesgoService; Eventos.jsx (pestaña Análisis técnico),Las reglas de enlaces y adjuntos solo suman puntos dentro del Risk Score. No se registra qué enlace o qué adjunto activó cada regla (ANA-01) y la pestaña «Análisis técnico» está oculta y vacía. La historia figura «En desarrollo» en el tablero.,revisión de código,HU06-CA-07,falta,Alta,abierto,,

@@ -1,4 +1,4 @@
-// Indicadores del Dashboard (HU14), sin React: se pueden probar con node --test.
+// Indicadores del Dashboard (HU15), sin React: se pueden probar con node --test.
 // Recibe la lista de eventos y devuelve los conteos, porcentajes, promedio y recientes.
 
 export function calcularIndicadores(eventos) {

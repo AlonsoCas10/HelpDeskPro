@@ -14,7 +14,7 @@ Por eso el objetivo de QA no es garantizar un producto sin errores, sino:
 
 ## 2. Alcance
 
-**Entra:** las 14 historias de usuario del MVP, contra sus criterios de aceptación.
+**Entra:** las 12 historias de usuario del MVP, contra sus criterios de aceptación.
 
 **No entra:**
 
@@ -24,9 +24,9 @@ Por eso el objetivo de QA no es garantizar un producto sin errores, sino:
 - pruebas con usuarios externos;
 - pentest completo.
 
-HU09 (desglose del Risk Score) y HU13 (estado del evento) **no están implementadas**. Sus casos quedan bloqueados y se informan como funcionalidad faltante.
+HU09 (desglose del Risk Score), HU13 (estado del evento) y HU14 (alertas) **se retiraron del alcance** por decisión del equipo: se incorporarán después de la retroalimentación de los usuarios del MVP. No se prueban ni cuentan como defectos, y tampoco lo que dependía de ellas (el estado del evento y la explicación de la regla activada, ANA-01).
 
-**Punto de partida** (revisión del código de `integracion-final`, 2026-12-03): 46 defectos abiertos (17 de severidad alta), 3 decisiones pendientes del equipo, 7 correcciones por verificar y 8 corregidas. El detalle está en `qa/HUnn/HUnn_Hallazgos.csv`.
+**Punto de partida** (revisión del código de `integracion-final`, 2026-12-03): 41 defectos abiertos (12 de severidad alta), 3 decisiones pendientes del equipo, 7 correcciones por verificar y 8 corregidas. El detalle está en `qa/HUnn/HUnn_Hallazgos.csv`.
 
 ## 3. Enfoque
 
@@ -99,7 +99,6 @@ Un hallazgo abierto **no bloquea** la demo si cumple esas condiciones.
 | Render tarda unos 8 s en el primer acceso (arranque en frío) | Abrir la aplicación unos minutos antes de presentar |
 | Los tokens vencen en 1 hora | Iniciar sesión justo antes de cada sesión de pruebas o de la demo |
 | La integración con Gmail depende de Google y Pub/Sub | Tener eventos ya cargados para mostrar si Gmail no responde |
-| HU09 y HU13 no están implementadas | No incluirlas en el guion; informarlas como pendientes |
 | La base RDS es compartida y no hay `DELETE /eventos` | Probar en `FactSafeDB_dev`; los datos de prueba llevan prefijo QA |
 | Hallazgos de severidad alta abiertos (permisos por rol, validaciones) | Informarlos al equipo y evitar mostrarlos como funcionalidades terminadas |
 | Un mismo evento puede mostrar niveles distintos según la pantalla (límites corridos un punto) | Elegir para la demo eventos con puntajes lejos de los límites 25, 50 y 75 hasta que se corrija |

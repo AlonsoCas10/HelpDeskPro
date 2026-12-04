@@ -38,8 +38,8 @@ class HU11EventoServiceTest {
     private EventoService eventoService;
 
     @Test
-    @DisplayName("HU11-CP-U-04 Calcular el Risk Score y el estado inicial en el servidor")
-    void HU11_CP_U_04_calcular_puntaje_nivel_y_estado_en_el_servidor() {
+    @DisplayName("HU11-CP-U-04 Calcular el Risk Score y el nivel en el servidor")
+    void HU11_CP_U_04_calcular_puntaje_y_nivel_en_el_servidor() {
         when(evaluadorRiesgoService.evaluarRiesgo(any(Evento.class))).thenReturn(30);
         when(eventoRepository.save(any(Evento.class))).thenAnswer(invocacion -> {
             Evento guardado = invocacion.getArgument(0);

@@ -47,7 +47,7 @@ En los CSV, el **nivel** es la letra del ID (`U`, `A`, `E`) y el **tipo** es la 
 | **Regresión** | — | El CI vuelve a correr los casos en cada cambio |
 | **Confirmación** | — | Retest del caso cuando se corrige un hallazgo |
 
-**Pruebas estáticas:** son las que no ejecutan el sistema. Aquí lo son las revisiones de código (así se detectó que HU09 y HU13 no están implementadas) y la evaluación heurística.
+**Pruebas estáticas:** son las que no ejecutan el sistema. Aquí lo son las revisiones de código (por ejemplo, la revisión de hallazgos contra el código actual) y la evaluación heurística.
 
 ## 5. Evaluación del detector
 

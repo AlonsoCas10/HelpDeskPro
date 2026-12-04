@@ -1,6 +1,0 @@
-﻿id,dado,cuando,entonces,fuente,prioridad,categoria,por_confirmar,verificacion,revisado_en_commit
-HU13-CA-01,un evento recién creado,se guarda,queda con un estado inicial permitido (Requiere revisión),especificación funcional §14 (EVT-02),Alta,funcionalidad,sí,caso de prueba,6186f05
-HU13-CA-02,un evento,el usuario cambia su estado,"solo puede elegir Requiere revisión, En análisis o Cerrado",especificación funcional §14 (EVT-02),Alta,funcionalidad,no,caso de prueba,6186f05
-HU13-CA-03,un estado no permitido,se intenta guardar,se rechaza,especificación funcional §14 (EVT-02),Alta,fiabilidad,no,caso de prueba,6186f05
-HU13-CA-04,un cambio de estado,se guarda,"queda registrado quién lo hizo y cuándo, para trazabilidad","especificación funcional §14 (funcionamiento esperado, punto 6)",Media,seguridad,no,caso de prueba,6186f05
-HU13-CA-05,el listado de eventos,se consulta,muestra el estado actual de cada evento,especificación funcional §14,Media,funcionalidad,no,caso de prueba,6186f05
