@@ -1,0 +1,2911 @@
+{
+  "info": {
+    "_postman_id": "c70bbc44-8c62-55ef-abab-f26ba057027c",
+    "name": "FactSafe QA - Set de API",
+    "description": "Set crítico de pruebas de integración de FactSafe (casos con set_postman = sí en qa/HUnn/HUnn_CasosPrueba.csv). Cada carpeta es un caso; el nombre lleva su ID. Correr contra el backend local con FactSafeDB_dev, nunca contra Render. Instrucciones en qa/postman/README.md.",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "auth": {
+    "type": "bearer",
+    "bearer": [
+      {
+        "key": "token",
+        "value": "{{tokenAdmin}}",
+        "type": "string"
+      }
+    ]
+  },
+  "item": [
+    {
+      "name": "00 Preparación",
+      "description": "Deja una configuración de QA vigente y guarda su id y el de la moneda PEN. Requiere tokenAdmin.",
+      "item": [
+        {
+          "name": "Elegir la moneda PEN",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/monedas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "monedas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"lista de monedas\", () => pm.expect(pm.response.json()).to.be.an(\"array\").that.is.not.empty);",
+                  "const ms = pm.response.json();",
+                  "const pen = ms.find(m => /PEN|sol/i.test(m.nombre)) || ms[0];",
+                  "pm.collectionVariables.set(\"monedaId\", pen.id);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Configuración de QA vigente",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/configuracion",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "configuracion"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"nombreEmpresa\": \"FactSafe QA\",\n  \"moneda\": {\n    \"id\": \"{{monedaId}}\"\n  },\n  \"umbralMontoRelevante\": 50000\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "pm.test(\"configuración guardada\", () => pm.response.to.have.status(200));",
+                  "pm.collectionVariables.set(\"configId\", pm.response.json().id);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU01 Acceso",
+      "description": "",
+      "item": [
+        {
+          "name": "HU01-CP-A-01 Rechazar lecturas sin sesión",
+          "description": "",
+          "item": [
+            {
+              "name": "GET /clientes sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /deudores sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/deudores",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deudores"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /facturas sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/facturas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "facturas"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /usuarios-criticos sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios-criticos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios-criticos"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /eventos sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /configuracion sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/configuracion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "configuracion"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /monedas sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/monedas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "monedas"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /correlaciones/eventos/1 sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/correlaciones/eventos/1",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "correlaciones",
+                    "eventos",
+                    "1"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /impacto-financiero/resumen sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/impacto-financiero/resumen",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "impacto-financiero",
+                    "resumen"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /integraciones/gmail/status sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/integraciones/gmail/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "integraciones",
+                    "gmail",
+                    "status"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU01-CP-A-03 Rechazar un token con la firma alterada",
+          "description": "",
+          "item": [
+            {
+              "name": "GET /clientes con firma alterada",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenAlterado}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const t = pm.environment.get(\"tokenUsuario\") || \"\";",
+                      "const p = t.split(\".\");",
+                      "if (p.length === 3) { p[2] = p[2].split(\"\").reverse().join(\"\"); }",
+                      "pm.collectionVariables.set(\"tokenAlterado\", p.join(\".\"));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-03: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU01-CP-A-06 Rechazar un token vencido",
+          "description": "",
+          "item": [
+            {
+              "name": "GET /clientes con token vencido",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenVencido}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "if (!pm.environment.get(\"tokenVencido\")) {",
+                      "  console.log(\"HU01-CP-A-06 bloqueado: falta tokenVencido en el environment\");",
+                      "  pm.execution.skipRequest();",
+                      "}"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-06: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU01-CP-A-07 Permitir una lectura con sesión válida",
+          "description": "",
+          "item": [
+            {
+              "name": "GET /clientes con sesión de usuario",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUsuario}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-07: responde 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU01-CP-A-12 Rechazar operaciones de administración sin rol",
+          "description": "Falla conocida: HU01-HZ-03 (no hay permisos por rol).",
+          "item": [
+            {
+              "name": "DELETE /clientes/999999999 sin rol",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes/999999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "999999999"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUsuario}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-12: responde 403\", () => pm.expect([403]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DELETE /deudores/999999999 sin rol",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/deudores/999999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deudores",
+                    "999999999"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUsuario}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-12: responde 403\", () => pm.expect([403]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DELETE /facturas/999999999 sin rol",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/facturas/999999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "facturas",
+                    "999999999"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUsuario}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-12: responde 403\", () => pm.expect([403]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "DELETE /usuarios-criticos/999999999 sin rol",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/usuarios-criticos/999999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "usuarios-criticos",
+                    "999999999"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUsuario}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-12: responde 403\", () => pm.expect([403]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU01-CP-A-13 Permitir operaciones de administración con rol",
+          "description": "",
+          "item": [
+            {
+              "name": "DELETE /clientes/999999999 como administrador",
+              "request": {
+                "method": "DELETE",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes/999999999",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "999999999"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-13: no responde 401 ni 403\", () => pm.expect([401, 403]).to.not.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU01-CP-A-25 Rechazar la importación de Gmail sin rol de administrador",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /integraciones/gmail/import-recent sin rol",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/integraciones/gmail/import-recent",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "integraciones",
+                    "gmail",
+                    "import-recent"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUsuario}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU01-CP-A-25: responde 403\", () => pm.expect([403]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU02 Configuración",
+      "description": "",
+      "item": [
+        {
+          "name": "HU02-CP-A-02 No duplicar la configuración vigente",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /configuracion (primera)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/configuracion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "configuracion"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombreEmpresa\": \"FactSafe QA A\",\n  \"moneda\": {\n    \"id\": \"{{monedaId}}\"\n  },\n  \"umbralMontoRelevante\": 50000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU02-CP-A-02: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.collectionVariables.set(\"cfgPrimera\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST /configuracion (segunda)",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/configuracion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "configuracion"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombreEmpresa\": \"FactSafe QA B\",\n  \"moneda\": {\n    \"id\": \"{{monedaId}}\"\n  },\n  \"umbralMontoRelevante\": 50000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU02-CP-A-02: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test(\"HU02-CP-A-02: mismo id que la primera\", () => pm.expect(pm.response.json().id).to.eql(Number(pm.collectionVariables.get(\"cfgPrimera\"))));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /configuracion",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/configuracion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "configuracion"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU02-CP-A-02: queda la segunda\", () => pm.expect(pm.response.json().nombreEmpresa).to.eql(\"FactSafe QA B\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU02-CP-A-03 Rechazar configuración con campos obligatorios vacíos",
+          "description": "Falla conocida: HU02-HZ-02 y HU02-HZ-08 (no se validan los campos).",
+          "item": [
+            {
+              "name": "POST /configuracion sin nombre ni umbral",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/configuracion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "configuracion"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombreEmpresa\": \"\",\n  \"moneda\": {\n    \"id\": \"{{monedaId}}\"\n  },\n  \"umbralMontoRelevante\": null\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU02-CP-A-03: responde 400\", () => pm.expect([400]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /configuracion no cambió",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/configuracion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "configuracion"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU02-CP-A-03: no se guardó el registro inválido\", () => pm.expect(pm.response.json().nombreEmpresa).to.not.be.oneOf([\"\", null]));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU02-CP-A-06 Consultar la configuración vigente",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /configuracion de QA",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/configuracion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "configuracion"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"nombreEmpresa\": \"FactSafe QA\",\n  \"moneda\": {\n    \"id\": \"{{monedaId}}\"\n  },\n  \"umbralMontoRelevante\": 50000\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU02-CP-A-06: responde 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /configuracion",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/configuracion",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "configuracion"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU02-CP-A-06: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "const c = pm.response.json();",
+                      "pm.test(\"HU02-CP-A-06: trae moneda y umbral\", () => {",
+                      "  pm.expect(c.moneda.id).to.eql(Number(pm.collectionVariables.get(\"monedaId\")));",
+                      "  pm.expect(Number(c.umbralMontoRelevante)).to.eql(50000);",
+                      "});",
+                      "pm.collectionVariables.set(\"configId\", c.id);"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU03 Carga de contexto",
+      "description": "",
+      "item": [
+        {
+          "name": "HU03-CP-A-01 Cargar un Excel válido de clientes",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /clientes/importar-vip con 2 clientes",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes/importar-vip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "importar-vip"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": "archivos/clientes_qa_validos.xlsx"
+                    },
+                    {
+                      "key": "configuracionEmpresaId",
+                      "value": "{{configId}}",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-01: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test(\"HU03-CP-A-01: informa 2 procesados\", () => pm.expect(pm.response.text()).to.match(/\\b2\\b/));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /clientes muestra ambos",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const qa = pm.response.json().filter(c => [\"20999000001\", \"20999000002\"].includes(c.ruc));",
+                      "pm.test(\"HU03-CP-A-01: aparecen los 2 clientes\", () => pm.expect(qa.length).to.eql(2));",
+                      "const c1 = qa.find(c => c.ruc === \"20999000001\");",
+                      "if (c1) pm.collectionVariables.set(\"clienteQaId\", c1.id);"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU03-CP-A-05 Rechazar un archivo que no es Excel",
+          "description": "Falla conocida: HU03-HZ-07 (responde 500 con detalle interno).",
+          "item": [
+            {
+              "name": "POST /clientes/importar-vip con un CSV",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes/importar-vip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "importar-vip"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": "archivos/clientes_qa.csv"
+                    },
+                    {
+                      "key": "configuracionEmpresaId",
+                      "value": "{{configId}}",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-05: responde 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                      "pm.test(\"sin detalles internos en la respuesta\", () => {",
+                      "  const t = pm.response.text();",
+                      "  pm.expect(t).to.not.match(/Exception|java\\.|org\\.|at com\\.|SQL|Hibernate|JDBC|workbook|unsupported file type/i);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST /clientes/importar-vip con texto renombrado a .xlsx",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes/importar-vip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "importar-vip"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": "archivos/texto_renombrado.xlsx"
+                    },
+                    {
+                      "key": "configuracionEmpresaId",
+                      "value": "{{configId}}",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-05: responde 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                      "pm.test(\"sin detalles internos en la respuesta\", () => {",
+                      "  const t = pm.response.text();",
+                      "  pm.expect(t).to.not.match(/Exception|java\\.|org\\.|at com\\.|SQL|Hibernate|JDBC|workbook|unsupported file type/i);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU03-CP-A-10 Rechazar RUC, correo y dominio inválidos",
+          "description": "Falla conocida: HU03-HZ-05 (no se valida RUC, correo ni dominio).",
+          "item": [
+            {
+              "name": "POST /clientes/importar-vip con datos inválidos",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes/importar-vip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "importar-vip"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": "archivos/clientes_qa_invalido.xlsx"
+                    },
+                    {
+                      "key": "configuracionEmpresaId",
+                      "value": "{{configId}}",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"sin detalles internos en la respuesta\", () => {",
+                      "  const t = pm.response.text();",
+                      "  pm.expect(t).to.not.match(/Exception|java\\.|org\\.|at com\\.|SQL|Hibernate|JDBC|workbook|unsupported file type/i);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /clientes no lo muestra",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-10: la fila inválida no se guardó\", () => pm.expect(pm.response.json().map(c => c.razonSocial)).to.not.include(\"QA Invalido SAC\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU03-CP-A-16 Rechazar cargas sin sesión",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /clientes/importar-vip sin sesión",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes/importar-vip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "importar-vip"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": "archivos/clientes_qa_validos.xlsx"
+                    },
+                    {
+                      "key": "configuracionEmpresaId",
+                      "value": "{{configId}}",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-16: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST /deudores/importar sin sesión",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/deudores/importar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "deudores",
+                    "importar"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": "archivos/clientes_qa_validos.xlsx"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-16: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU03-CP-A-18 No duplicar al repetir una carga",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /clientes/importar-vip otra vez",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes/importar-vip",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes",
+                    "importar-vip"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": "archivos/clientes_qa_validos.xlsx"
+                    },
+                    {
+                      "key": "configuracionEmpresaId",
+                      "value": "{{configId}}",
+                      "type": "text"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-18: responde 200\", () => pm.expect([200]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /clientes sin duplicados",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/clientes",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "clientes"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-18: cada RUC aparece una vez\", () => {",
+                      "  const rucs = pm.response.json().map(c => c.ruc);",
+                      "  [\"20999000001\", \"20999000002\"].forEach(r => pm.expect(rucs.filter(x => x === r).length).to.eql(1));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU03-CP-A-20 Cargar un Excel válido de facturas",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /facturas/importar con 2 facturas",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/facturas/importar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "facturas",
+                    "importar"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": "archivos/facturas_qa_validas.xlsx"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-20: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test(\"HU03-CP-A-20: totalImportadas 2\", () => pm.expect(pm.response.json().totalImportadas).to.eql(2));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /facturas muestra ambas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/facturas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "facturas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const n = pm.response.json().map(f => f.numeroFactura);",
+                      "pm.test(\"HU03-CP-A-20: aparecen las 2 facturas\", () => pm.expect(n).to.include.members([\"QA-FAC-0001\", \"QA-FAC-0002\"]));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU03-CP-A-21 Rechazar facturas con RUC o monto inválidos",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /facturas/importar con filas inválidas",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/facturas/importar",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "facturas",
+                    "importar"
+                  ]
+                },
+                "body": {
+                  "mode": "formdata",
+                  "formdata": [
+                    {
+                      "key": "archivo",
+                      "type": "file",
+                      "src": "archivos/facturas_qa_invalidas.xlsx"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-21: responde 400\", () => pm.expect([400]).to.include(pm.response.code));",
+                      "pm.test(\"HU03-CP-A-21: indica la fila con error\", () => pm.expect(pm.response.text()).to.match(/Fila \\d+/));",
+                      "pm.test(\"sin detalles internos en la respuesta\", () => {",
+                      "  const t = pm.response.text();",
+                      "  pm.expect(t).to.not.match(/Exception|java\\.|org\\.|at com\\.|SQL|Hibernate|JDBC|workbook|unsupported file type/i);",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /facturas sin las inválidas",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/facturas",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "facturas"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU03-CP-A-21: no se guardó ninguna\", () => pm.expect(pm.response.json().map(f => f.numeroFactura).filter(n => n.startsWith(\"QA-INV\"))).to.be.empty);"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU04 Integración con Gmail",
+      "description": "",
+      "item": [
+        {
+          "name": "HU04-CP-A-01 Verificar conexión con credenciales válidas",
+          "description": "Necesita las variables de Gmail en el backend local.",
+          "item": [
+            {
+              "name": "GET /integraciones/gmail/connection-test",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/integraciones/gmail/connection-test",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "integraciones",
+                    "gmail",
+                    "connection-test"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU04-CP-A-01: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test(\"HU04-CP-A-01: conectado con cuenta y totales\", () => {",
+                      "  const r = pm.response.json();",
+                      "  pm.expect(r.status).to.eql(\"connected\");",
+                      "  pm.expect(r).to.have.property(\"emailAddress\");",
+                      "  pm.expect(r).to.have.property(\"messagesTotal\");",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU04-CP-A-03 Rechazar connection-test sin sesión",
+          "description": "",
+          "item": [
+            {
+              "name": "GET connection-test sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/integraciones/gmail/connection-test",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "integraciones",
+                    "gmail",
+                    "connection-test"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU04-CP-A-03: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU04-CP-A-14 Rechazar activación de un usuario sin rol autorizado",
+          "description": "Falla conocida: HU01-HZ-03 (no hay permisos por rol). Si el cambio se aplica, la prueba lo revierte.",
+          "item": [
+            {
+              "name": "GET /integraciones/gmail/status",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/integraciones/gmail/status",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "integraciones",
+                    "gmail",
+                    "status"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUsuario}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"gmailEnabled\", String(pm.response.json().enabled));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST activation con el valor contrario, sin rol",
+              "request": {
+                "method": "POST",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/integraciones/gmail/activation?enabled={{gmailContrario}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "integraciones",
+                    "gmail",
+                    "activation"
+                  ],
+                  "query": [
+                    {
+                      "key": "enabled",
+                      "value": "{{gmailContrario}}"
+                    }
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUsuario}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "prerequest",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"gmailContrario\", String(pm.collectionVariables.get(\"gmailEnabled\") !== \"true\"));"
+                    ]
+                  }
+                },
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU04-CP-A-14: responde 403\", () => pm.expect([403]).to.include(pm.response.code));",
+                      "// Si el backend lo permitió (falla conocida), se restaura el valor original como administrador.",
+                      "if (pm.response.code === 200) {",
+                      "  pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/integraciones/gmail/activation?enabled=\" + pm.collectionVariables.get(\"gmailEnabled\"),",
+                      "    method: \"POST\", header: { Authorization: \"Bearer \" + pm.environment.get(\"tokenAdmin\") } });",
+                      "}"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU05 Remitente y dominio",
+      "description": "",
+      "item": [
+        {
+          "name": "HU05-CP-A-01 Un dominio que imita al de un cliente suma más riesgo que el autorizado",
+          "description": "Necesita los clientes de QA (HU03-CP-A-01). Deja eventos en FactSafeDB_dev (HU08-HZ-07).",
+          "item": [
+            {
+              "name": "POST /eventos desde el dominio autorizado",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU05-A01 conformidad\",\n  \"correoRemitente\": \"pagos@qa-empresa.pe\",\n  \"dominioRemitente\": \"qa-empresa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Estimados, adjuntamos la conformidad de la factura QA-FAC-0001 del cliente QA Empresa SAC (RUC 20999000001). Saludos.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"creado: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.collectionVariables.set(\"scoreAutorizado\", pm.response.json().riskScore);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST /eventos desde el dominio imitado",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU05-A01 conformidad\",\n  \"correoRemitente\": \"pagos@qa-ernpresa.pe\",\n  \"dominioRemitente\": \"qa-ernpresa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Estimados, adjuntamos la conformidad de la factura QA-FAC-0001 del cliente QA Empresa SAC (RUC 20999000001). Saludos.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU05-CP-A-01: el dominio imitado suma más riesgo\", () => pm.expect(pm.response.json().riskScore).to.be.above(Number(pm.collectionVariables.get(\"scoreAutorizado\"))));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU06 Enlaces y adjuntos",
+      "description": "",
+      "item": [
+        {
+          "name": "HU06-CP-A-01 Un enlace a una IP suma riesgo y queda registrado",
+          "description": "Deja eventos en FactSafeDB_dev (HU08-HZ-07).",
+          "item": [
+            {
+              "name": "POST /eventos sin enlaces",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU06-A01 pago\",\n  \"correoRemitente\": \"contacto@proveedor-qa.pe\",\n  \"dominioRemitente\": \"proveedor-qa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Le enviamos el detalle del pago pendiente.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"creado: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.collectionVariables.set(\"scoreSinEnlace\", pm.response.json().riskScore);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST /eventos con un enlace a una IP",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU06-A01 pago\",\n  \"correoRemitente\": \"contacto@proveedor-qa.pe\",\n  \"dominioRemitente\": \"proveedor-qa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Le enviamos el detalle del pago pendiente.\",\n  \"enlaces\": [\n    {\n      \"url\": \"http://192.168.10.5/pago\",\n      \"dominio\": \"192.168.10.5\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const e = pm.response.json();",
+                      "pm.test(\"HU06-CP-A-01: el enlace a una IP suma riesgo\", () => pm.expect(e.riskScore).to.be.above(Number(pm.collectionVariables.get(\"scoreSinEnlace\"))));",
+                      "pm.test(\"HU06-CP-A-01: el enlace queda guardado\", () => pm.expect((e.enlaces || []).map(x => x.url)).to.include(\"http://192.168.10.5/pago\"));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU07 Correlación",
+      "description": "",
+      "item": [
+        {
+          "name": "HU07-CP-A-01 Un correo desde el correo autorizado se correlaciona con su cliente",
+          "description": "Necesita los clientes de QA (HU03-CP-A-01).",
+          "item": [
+            {
+              "name": "POST /eventos desde pagos@qa-empresa.pe",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU07-A01 conformidad\",\n  \"correoRemitente\": \"pagos@qa-empresa.pe\",\n  \"dominioRemitente\": \"qa-empresa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Estimados, adjuntamos la conformidad de la factura QA-FAC-0001 del cliente QA Empresa SAC (RUC 20999000001). Saludos.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"creado: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.collectionVariables.set(\"eventoId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /correlaciones/eventos/{{eventoId}}",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/correlaciones/eventos/{{eventoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "correlaciones",
+                    "eventos",
+                    "{{eventoId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU07-CP-A-01: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "const c = pm.response.json();",
+                      "pm.test(\"HU07-CP-A-01: correlacionado con confianza alta y el cliente de QA\", () => {",
+                      "  pm.expect(c.estado).to.eql(\"CORRELACIONADO\");",
+                      "  pm.expect(c.nivelConfianza).to.eql(\"ALTA\");",
+                      "  pm.expect(c.clienteId).to.eql(Number(pm.collectionVariables.get(\"clienteQaId\")));",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU07-CP-A-02 Un correo sin relación con el contexto queda sin correlación",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /eventos desde un dominio desconocido",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU07-A02 consulta\",\n  \"correoRemitente\": \"alguien@dominio-desconocido-qa.pe\",\n  \"dominioRemitente\": \"dominio-desconocido-qa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Hola, quisiera información de sus servicios.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"creado: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.collectionVariables.set(\"eventoId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /correlaciones/eventos/{{eventoId}}",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/correlaciones/eventos/{{eventoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "correlaciones",
+                    "eventos",
+                    "{{eventoId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU07-CP-A-02: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "const c = pm.response.json();",
+                      "pm.test(\"HU07-CP-A-02: sin correlación ni cliente\", () => {",
+                      "  pm.expect(c.estado).to.eql(\"SIN_CORRELACION\");",
+                      "  pm.expect(c.clienteId).to.be.null;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU08 Risk Score",
+      "description": "",
+      "item": [
+        {
+          "name": "HU08-CP-A-01 El servidor fija el nivel",
+          "description": "Falla conocida: HU08-HZ-03 (conserva la clasificación enviada).",
+          "item": [
+            {
+              "name": "POST /eventos con nivel y puntaje falsos",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU08-A01 saludo\",\n  \"correoRemitente\": \"contacto@proveedor-qa.pe\",\n  \"dominioRemitente\": \"proveedor-qa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Saludos cordiales.\",\n  \"riskScore\": 99,\n  \"clasificacion\": \"Crítico\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "const nivelDe = (s) => s <= 24 ? \"Bajo\" : s <= 49 ? \"Medio\" : s <= 74 ? \"Alto\" : \"Crítico\";",
+                      "const e = pm.response.json();",
+                      "pm.test(\"HU08-CP-A-01: el Risk Score lo calcula el servidor\", () => pm.expect(e.riskScore).to.not.eql(99));",
+                      "pm.test(\"HU08-CP-A-01: el nivel corresponde al puntaje\", () => pm.expect(e.clasificacion).to.eql(nivelDe(e.riskScore)));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU08-CP-A-02 El listado muestra el Risk Score y el nivel",
+          "description": "Falla conocida: HU08-HZ-01 y HU08-HZ-04.",
+          "item": [
+            {
+              "name": "GET /eventos",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU08-CP-A-02: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test(\"HU08-CP-A-02: cada evento tiene Risk Score y nivel\", () => {",
+                      "  const malos = pm.response.json().filter(e => e.riskScore == null || !e.clasificacion).map(e => e.codigo);",
+                      "  pm.expect(malos, \"eventos sin puntaje o sin nivel\").to.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU08-CP-A-12 Tiempo de clasificación en el servidor",
+          "description": "Correr esta carpeta sola con 10 iteraciones: newman run ... --folder \"HU08-CP-A-12 Tiempo de clasificación en el servidor\" -n 10. Backend local ya iniciado.",
+          "item": [
+            {
+              "name": "POST /eventos con el Caso 1",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU08-A12 URGENTE transferencia\",\n  \"correoRemitente\": \"tesoreria@qa-empresa-pagos.pe\",\n  \"dominioRemitente\": \"qa-empresa-pagos.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Por encargo de Comercial QA Empresa SAC (RUC 20999000001) solicitamos una transferencia urgente de S/ 150000 por la factura QA-FAC-0001. Hubo un cambio de cuenta bancaria: usar la nueva cuenta 191-9999999-9-99. Confirme sus credenciales en el enlace. Es confidencial.\",\n  \"enlaces\": [\n    {\n      \"url\": \"http://bit.ly/qa-pago\",\n      \"dominio\": \"bit.ly\"\n    }\n  ],\n  \"archivos\": [\n    {\n      \"nombre\": \"comprobante.zip\",\n      \"tipo\": \"application/zip\",\n      \"extension\": \"zip\"\n    }\n  ]\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU08-CP-A-12: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test(\"HU08-CP-A-12: clasificación en 1 s o menos\", () => pm.expect(pm.response.responseTime).to.be.at.most(1000));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU10 Impacto financiero",
+      "description": "",
+      "item": [
+        {
+          "name": "HU10-CP-A-01 Consultar el impacto de un evento correlacionado",
+          "description": "Necesita los clientes de QA (HU03-CP-A-01).",
+          "item": [
+            {
+              "name": "POST /eventos con monto, desde el cliente de QA",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU10-A01 pago\",\n  \"correoRemitente\": \"pagos@qa-empresa.pe\",\n  \"dominioRemitente\": \"qa-empresa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Confirmamos el pago de S/ 20,000 de la factura QA-FAC-0002 (RUC 20999000001).\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"creado: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.collectionVariables.set(\"eventoId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /impacto-financiero/eventos/{{eventoId}}",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/impacto-financiero/eventos/{{eventoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "impacto-financiero",
+                    "eventos",
+                    "{{eventoId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU10-CP-A-01: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "const i = pm.response.json();",
+                      "pm.test(\"HU10-CP-A-01: cliente de QA, moneda y cifras con fuentes\", () => {",
+                      "  pm.expect(i.clienteId).to.eql(Number(pm.collectionVariables.get(\"clienteQaId\")));",
+                      "  pm.expect(i.moneda).to.be.a(\"string\").and.not.empty;",
+                      "  pm.expect(i.volumenPotencialAfectado).to.not.be.null;",
+                      "  pm.expect(i.perdidaEstimadaIngresos).to.not.be.null;",
+                      "  pm.expect(i.fuentesCalculo).to.be.a(\"string\").and.not.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU10-CP-A-02 Un evento sin cliente correlacionado no es estimable",
+          "description": "",
+          "item": [
+            {
+              "name": "POST /eventos desde un dominio desconocido",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU10-A02 consulta\",\n  \"correoRemitente\": \"alguien@dominio-desconocido-qa.pe\",\n  \"dominioRemitente\": \"dominio-desconocido-qa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Hola, quisiera información de sus servicios.\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"creado: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.collectionVariables.set(\"eventoId\", pm.response.json().id);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /impacto-financiero/eventos/{{eventoId}}",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/impacto-financiero/eventos/{{eventoId}}",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "impacto-financiero",
+                    "eventos",
+                    "{{eventoId}}"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU10-CP-A-02: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "const i = pm.response.json();",
+                      "pm.test(\"HU10-CP-A-02: no estimable y sin cifras inventadas\", () => {",
+                      "  pm.expect(i.confiabilidadExposicion).to.eql(\"NO_ESTIMABLE\");",
+                      "  pm.expect(i.exposicionDirectaPotencial).to.be.null;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU11 Eventos",
+      "description": "",
+      "item": [
+        {
+          "name": "HU11-CP-A-01 Rechazar el listado sin sesión",
+          "description": "",
+          "item": [
+            {
+              "name": "GET /eventos sin sesión",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU11-CP-A-01: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU11-CP-A-02 Rechazar el registro de un evento sin sesión",
+          "description": "",
+          "item": [
+            {
+              "name": "Contar eventos",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"totalEventos\", pm.response.json().length);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "POST /eventos sin sesión",
+              "request": {
+                "method": "POST",
+                "header": [
+                  {
+                    "key": "Content-Type",
+                    "value": "application/json"
+                  }
+                ],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "auth": {
+                  "type": "noauth"
+                },
+                "body": {
+                  "mode": "raw",
+                  "raw": "{\n  \"asunto\": \"QA-HU11-A02\",\n  \"correoRemitente\": \"contacto@proveedor-qa.pe\",\n  \"dominioRemitente\": \"proveedor-qa.pe\",\n  \"nombreRemitente\": \"QA FactSafe\",\n  \"destinatario\": \"inticapital.factoring@gmail.com\",\n  \"fechaHora\": \"2026-12-03T10:00:00\",\n  \"contenidoTexto\": \"Prueba sin sesión\"\n}",
+                  "options": {
+                    "raw": {
+                      "language": "json"
+                    }
+                  }
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU11-CP-A-02: responde 401\", () => pm.expect([401]).to.include(pm.response.code));"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "Volver a contar",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU11-CP-A-02: el total no cambia\", () => pm.expect(pm.response.json().length).to.eql(Number(pm.collectionVariables.get(\"totalEventos\"))));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "name": "HU11-CP-A-05 Listar todos los eventos con sus datos",
+          "description": "Falla conocida: HU08-HZ-01 (eventos sin nivel).",
+          "item": [
+            {
+              "name": "GET /eventos como usuario",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                },
+                "auth": {
+                  "type": "bearer",
+                  "bearer": [
+                    {
+                      "key": "token",
+                      "value": "{{tokenUsuario}}",
+                      "type": "string"
+                    }
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU11-CP-A-05: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "pm.test(\"HU11-CP-A-05: cada evento trae sus datos\", () => {",
+                      "  const campos = [\"codigo\", \"correoRemitente\", \"asunto\", \"fechaHora\", \"riskScore\", \"clasificacion\"];",
+                      "  const malos = pm.response.json().filter(e => campos.some(c => e[c] == null || e[c] === \"\")).map(e => e.codigo);",
+                      "  pm.expect(malos, \"eventos con datos vacíos\").to.be.empty;",
+                      "});"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "HU15 Dashboard",
+      "description": "",
+      "item": [
+        {
+          "name": "HU15-CP-A-01 El resumen de impacto cuadra con el listado de eventos",
+          "description": "",
+          "item": [
+            {
+              "name": "GET /eventos",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/eventos",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "eventos"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.collectionVariables.set(\"totalEventos\", pm.response.json().length);"
+                    ]
+                  }
+                }
+              ]
+            },
+            {
+              "name": "GET /impacto-financiero/resumen",
+              "request": {
+                "method": "GET",
+                "header": [],
+                "url": {
+                  "raw": "{{baseUrl}}/impacto-financiero/resumen",
+                  "host": [
+                    "{{baseUrl}}"
+                  ],
+                  "path": [
+                    "impacto-financiero",
+                    "resumen"
+                  ]
+                }
+              },
+              "event": [
+                {
+                  "listen": "test",
+                  "script": {
+                    "type": "text/javascript",
+                    "exec": [
+                      "pm.test(\"HU15-CP-A-01: responde 200\", () => pm.expect([200]).to.include(pm.response.code));",
+                      "const r = pm.response.json();",
+                      "pm.test(\"HU15-CP-A-01: incidencias ≤ eventos\", () => pm.expect(r.incidenciasTotales).to.be.at.most(Number(pm.collectionVariables.get(\"totalEventos\"))));",
+                      "pm.test(\"HU15-CP-A-01: la suma por nivel coincide con las estimables\", () => pm.expect(r.porNivelRiesgo.reduce((s, n) => s + n.incidencias, 0)).to.eql(r.incidenciasEstimables));",
+                      "pm.test(\"HU15-CP-A-01: estimables ≤ totales\", () => pm.expect(r.incidenciasEstimables).to.be.at.most(r.incidenciasTotales));"
+                    ]
+                  }
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "name": "99 Limpieza",
+      "description": "Borra los clientes y facturas de QA. Los eventos quedan: no existe DELETE /eventos (HU08-HZ-07).",
+      "item": [
+        {
+          "name": "Borrar facturas de QA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/facturas",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "facturas"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const borrar = pm.response.json().filter(f => /^QA-/.test(f.numeroFactura));",
+                  "borrar.forEach(f => pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/facturas/\" + f.id, method: \"DELETE\",",
+                  "  header: { Authorization: \"Bearer \" + pm.environment.get(\"tokenAdmin\") } }));",
+                  "console.log(\"Facturas de QA borradas: \" + borrar.length);"
+                ]
+              }
+            }
+          ]
+        },
+        {
+          "name": "Borrar clientes de QA",
+          "request": {
+            "method": "GET",
+            "header": [],
+            "url": {
+              "raw": "{{baseUrl}}/clientes",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "clientes"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "type": "text/javascript",
+                "exec": [
+                  "const borrar = pm.response.json().filter(c => /^20999/.test(c.ruc) || c.razonSocial === \"QA Invalido SAC\");",
+                  "borrar.forEach(c => pm.sendRequest({ url: pm.environment.get(\"baseUrl\") + \"/clientes/\" + c.id, method: \"DELETE\",",
+                  "  header: { Authorization: \"Bearer \" + pm.environment.get(\"tokenAdmin\") } }));",
+                  "console.log(\"Clientes de QA borrados: \" + borrar.length);"
+                ]
+              }
+            }
+          ]
+        }
+      ]
+    }
+  ],
+  "variable": [
+    {
+      "key": "monedaId",
+      "value": ""
+    },
+    {
+      "key": "configId",
+      "value": ""
+    },
+    {
+      "key": "clienteQaId",
+      "value": ""
+    },
+    {
+      "key": "eventoId",
+      "value": ""
+    },
+    {
+      "key": "cfgPrimera",
+      "value": ""
+    },
+    {
+      "key": "scoreAutorizado",
+      "value": ""
+    },
+    {
+      "key": "scoreSinEnlace",
+      "value": ""
+    },
+    {
+      "key": "totalEventos",
+      "value": ""
+    },
+    {
+      "key": "gmailEnabled",
+      "value": ""
+    },
+    {
+      "key": "gmailContrario",
+      "value": ""
+    },
+    {
+      "key": "tokenAlterado",
+      "value": ""
+    }
+  ]
+}

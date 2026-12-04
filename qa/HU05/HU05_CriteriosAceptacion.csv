@@ -1,0 +1,7 @@
+﻿id,dado,cuando,entonces,fuente,prioridad,categoria,por_confirmar,verificacion,revisado_en_commit
+HU05-CA-01,un correo cuyo remitente o dominio está autorizado para un cliente o deudor,se analiza el remitente,no se marca como remitente desconocido,especificación funcional §10 y §8 (CTX-03),Alta,funcionalidad,no,unitaria,7dbf50a
+HU05-CA-02,un dominio que imita al de un cliente sin coincidir exactamente,se analiza el remitente,se marca como remitente desconocido,especificación funcional §10,Alta,seguridad,no,unitaria,7dbf50a
+HU05-CA-03,un correo de un subdominio de un dominio autorizado,se analiza el remitente,se reconoce como del mismo cliente,especificación funcional §10,Media,funcionalidad,sí,unitaria,7dbf50a
+HU05-CA-04,"un dominio de correo público (gmail.com, outlook.com…)",se carga o se usa como dominio autorizado,no autoriza a todos sus usuarios; solo el correo exacto registrado,especificación funcional §10 y §8 (CTX-03),Alta,seguridad,sí,unitaria,7dbf50a
+HU05-CA-05,un remitente escrito con mayúsculas,se analiza el remitente,se compara sin distinguir mayúsculas,especificación funcional §10,Media,funcionalidad,no,unitaria,7dbf50a
+HU05-CA-06,un remitente sin dirección o sin dominio interpretable,se analiza el remitente,el análisis no se rompe y lo registra como no concluyente,especificación funcional §10 (casos especiales),Media,fiabilidad,no,unitaria,7dbf50a

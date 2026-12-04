@@ -1,0 +1,26 @@
+# Pruebas unitarias que hoy fallan A PROPÓSITO: documentan hallazgos abiertos de QA.
+# El CI no se pone en rojo por ellas, pero sí cuando:
+#   - falla una prueba que NO está en esta lista (regresión nueva), o
+#   - una prueba de esta lista empieza a pasar (hallazgo posiblemente corregido:
+#     verificarlo, cerrar el hallazgo en su CSV y quitar la línea de aquí).
+#
+# Formato: Clase#metodo   | caso de prueba | hallazgo
+HU02ConfiguracionEmpresaTest#HU02_CP_U_19_umbral_invalido_se_rechaza       | HU02-CP-U-19 | HU02-HZ-08
+HU02ConfiguracionEmpresaTest#HU02_CP_U_20_rango_de_perdida_invertido_se_rechaza | HU02-CP-U-20 | HU02-HZ-08
+HU02ConfiguracionEmpresaTest#HU02_CP_U_21_nombre_vacio_se_rechaza          | HU02-CP-U-21 | HU02-HZ-08
+HU03ExcelCargaTest#HU03_CP_U_11_rechazar_vip_y_estado_desconocidos       | HU03-CP-U-11 | HU03-HZ-06
+HU03ExcelCargaTest#HU03_CP_U_12_rechazar_monto_no_numerico               | HU03-CP-U-12 | HU03-HZ-04
+HU03ExcelCargaTest#HU03_CP_U_14_rechazar_montos_negativos_o_incoherentes | HU03-CP-U-14 | HU03-HZ-04
+HU03ExcelCargaTest#HU03_CP_U_15_conservar_ausentes_dominio_y_correo      | HU03-CP-U-15 | HU03-HZ-05
+HU05RemitenteDominioTest#HU05_CP_U_04_subdominio_del_cliente_es_conocido     | HU05-CP-U-04 | HU05-HZ-02
+HU05RemitenteDominioTest#HU05_CP_U_05_dominio_publico_no_autoriza_a_cualquiera | HU05-CP-U-05 | HU05-HZ-03
+HU08EvaluadorRiesgoTest#HU08_CP_U_11_enlace_legitimo_no_es_acortador     | HU08-CP-U-11 | HU08-HZ-08
+HU08EventoServiceTest#HU08_CP_U_07_nivel_se_deriva_del_puntaje | HU08-CP-U-07 | HU08-HZ-01
+HU10ImpactoFinancieroTest#HU10_CP_U_09_riesgo_bajo_no_usa_dias_del_cliente  | HU10-CP-U-09 | HU10-HZ-01
+HU11EventoServiceTest#HU11_CP_U_04_calcular_puntaje_y_nivel_en_el_servidor | HU11-CP-U-04 | HU08-HZ-03
+# Frontend (node --test): Suite#ID-del-caso
+HU12PasosASeguir#HU12-CP-U-02 | HU12-CP-U-02 | HU12-HZ-01
+HU12PasosASeguir#HU12-CP-U-03 | HU12-CP-U-03 | HU12-HZ-02
+HU11BusquedaEventos#HU11-CP-U-19 | HU11-CP-U-19 | HU11-HZ-07
+HU15IndicadoresDashboard#HU15-CP-U-10 | HU15-CP-U-10 | HU15-HZ-01
+HU15IndicadoresDashboard#HU15-CP-U-11 | HU15-CP-U-11 | HU15-HZ-02

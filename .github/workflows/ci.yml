@@ -1,0 +1,95 @@
+# Integración continua de FactSafe.
+#
+# Se ejecuta en cada push y en cada pull request. Tiene dos trabajos en paralelo:
+#   backend  → pruebas unitarias de QA + compuerta de fallas conocidas (qa/ci/).
+#   frontend → lint + build + pruebas unitarias (node --test) + compuerta.
+#
+# Las pruebas de API de qa/ no corren aquí: necesitan el backend levantado, la base de
+# datos y tokens de Cognito.
+
+name: CI
+
+on:
+  push:
+    branches: [main, integracion-final, "develop-*", "qa-*"]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backend:
+    name: Backend · pruebas unitarias
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: helpdeskpro-backend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "21"
+          cache: maven
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+
+      # Solo los paquetes de QA (hu01, hu03…): HelpdeskproBackendApplicationTests necesita
+      # la base de datos y Cognito. No se detiene en las fallas: las evalúa la compuerta.
+      - name: Ejecutar pruebas unitarias
+        run: >
+          ./mvnw -B -ntp test
+          -Dtest='com.helpdeskpro.helpdeskpro_backend.hu*.**'
+          -Dsurefire.failIfNoSpecifiedTests=false
+          -Dmaven.test.failure.ignore=true
+
+      - name: Compuerta de fallas conocidas
+        working-directory: .
+        run: node qa/ci/compuerta-unitarias.mjs helpdeskpro-backend/target/surefire-reports
+
+      - name: Guardar informes de pruebas
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: informes-pruebas-unitarias
+          path: helpdeskpro-backend/target/surefire-reports/
+          if-no-files-found: ignore
+
+  frontend:
+    name: Frontend · lint, build y pruebas
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: helpdeskpro-frontend
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+          cache: npm
+          cache-dependency-path: helpdeskpro-frontend/package-lock.json
+
+      - run: npm ci
+      - name: Lint
+        run: npx eslint .
+      - name: Build
+        run: npm run build
+
+      # Pruebas de la lógica del frontend con el ejecutor de Node (sin dependencias extra).
+      # No se detiene en las fallas: las evalúa la compuerta, igual que en el backend.
+      - name: Ejecutar pruebas unitarias
+        run: >
+          mkdir -p informes &&
+          node --test
+          --test-reporter=spec --test-reporter-destination=stdout
+          --test-reporter=junit --test-reporter-destination=informes/TEST-frontend.xml
+          'test/**/*.test.js' || true
+
+      - name: Compuerta de fallas conocidas
+        working-directory: .
+        run: node qa/ci/compuerta-unitarias.mjs helpdeskpro-frontend/informes

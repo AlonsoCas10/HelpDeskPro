@@ -1,0 +1,151 @@
+/* Estilos exclusivos de ContextoFactoringPanel. Los estilos compartidos están en App.css. */
+
+.detalle-ghost-line-corta {
+  width: 58%;
+}
+
+.correlacion-panel {
+  display: grid;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.correlacion-mensaje p {
+  margin-bottom: 0;
+}
+
+.correlacion-resumen,
+.correlacion-criterios,
+.correlacion-inconsistencias {
+  min-width: 0;
+}
+
+.correlacion-estado-linea {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 20px;
+  padding-bottom: 18px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.correlacion-etiqueta,
+.correlacion-entidades span {
+  display: block;
+  color: #64748b;
+  font-size: 13px;
+}
+
+.correlacion-estado-linea h2 {
+  margin: 4px 0 0;
+}
+
+.correlacion-estado {
+  display: grid;
+  justify-items: end;
+  gap: 3px;
+  color: #334155;
+  font-weight: 700;
+}
+
+.correlacion-estado small {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 400;
+}
+
+.correlacion-estado-correlacionado {
+  color: #15803d;
+}
+
+.correlacion-estado-parcial {
+  color: #a16207;
+}
+
+.correlacion-estado-ambiguo {
+  color: #b91c1c;
+}
+
+.correlacion-entidades {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 20px;
+  padding-top: 18px;
+}
+
+.correlacion-entidades strong,
+.correlacion-entidades small {
+  display: block;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+}
+
+.correlacion-entidades small {
+  color: #64748b;
+  font-size: 12px;
+}
+
+.correlacion-tabla-contenedor {
+  overflow-x: auto;
+}
+
+.correlacion-tabla {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+}
+
+.correlacion-tabla th,
+.correlacion-tabla td {
+  padding: 12px 10px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.correlacion-tabla thead th {
+  color: #64748b;
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.correlacion-tabla tbody th {
+  font-weight: 500;
+}
+
+.correlacion-resultado {
+  font-size: 13px;
+  font-weight: 600;
+}
+
+.correlacion-resultado-coincide {
+  color: #15803d;
+}
+
+.correlacion-resultado-inconsistente {
+  color: #b91c1c;
+}
+
+.correlacion-resultado-no-evaluable {
+  color: #64748b;
+}
+
+.correlacion-inconsistencias ul {
+  margin: 0;
+  padding-left: 20px;
+}
+
+.correlacion-inconsistencias li + li {
+  margin-top: 6px;
+}
+
+@media (max-width: 700px) {
+  .correlacion-entidades {
+      grid-template-columns: 1fr;
+      gap: 14px;
+    }
+  .correlacion-estado-linea {
+      align-items: flex-start;
+    }
+  .correlacion-estado {
+      text-align: right;
+    }
+}

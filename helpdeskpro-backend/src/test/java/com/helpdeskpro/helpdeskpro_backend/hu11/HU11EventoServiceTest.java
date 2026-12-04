@@ -1,5 +1,11 @@
 package com.helpdeskpro.helpdeskpro_backend.hu11;
 
+import com.helpdeskpro.helpdeskpro_backend.correlacion.CorrelacionService;
+import com.helpdeskpro.helpdeskpro_backend.evento.Evento;
+import com.helpdeskpro.helpdeskpro_backend.evento.EventoRepository;
+import com.helpdeskpro.helpdeskpro_backend.evento.EventoService;
+import com.helpdeskpro.helpdeskpro_backend.riesgo.EvaluadorRiesgoService;
+
 import static org.junit.jupiter.api.Assertions.assertAll;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.mockito.ArgumentMatchers.any;
@@ -12,10 +18,6 @@ import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
 
-import com.helpdeskpro.helpdeskpro_backend.model.Evento;
-import com.helpdeskpro.helpdeskpro_backend.repository.EventoRepository;
-import com.helpdeskpro.helpdeskpro_backend.service.EvaluadorRiesgoService;
-import com.helpdeskpro.helpdeskpro_backend.service.EventoService;
 
 /**
  * Pruebas unitarias de QA para HU11. Usan el repositorio y el evaluador simulados: no tocan la base.
@@ -29,12 +31,15 @@ class HU11EventoServiceTest {
     @Mock
     private EvaluadorRiesgoService evaluadorRiesgoService;
 
+    @Mock
+    private CorrelacionService correlacionService;
+
     @InjectMocks
     private EventoService eventoService;
 
     @Test
-    @DisplayName("HU11-CP-U-04 Calcular el Risk Score y el estado inicial en el servidor")
-    void HU11_CP_U_04_calcular_puntaje_nivel_y_estado_en_el_servidor() {
+    @DisplayName("HU11-CP-U-04 Calcular el Risk Score y el nivel en el servidor")
+    void HU11_CP_U_04_calcular_puntaje_y_nivel_en_el_servidor() {
         when(evaluadorRiesgoService.evaluarRiesgo(any(Evento.class))).thenReturn(30);
         when(eventoRepository.save(any(Evento.class))).thenAnswer(invocacion -> {
             Evento guardado = invocacion.getArgument(0);

@@ -10,4 +10,5 @@ HU15-CA-08,un evento mostrado en el dashboard,el usuario lo selecciona,se abre e
 HU15-CA-09,ningún evento registrado,se abre el dashboard,"se muestra un estado vacío comprensible, sin errores y con los indicadores en cero",especificación funcional,Media,fiabilidad,no,revisión de código,7c13498
 HU15-CA-10,eventos sin Risk Score o sin impacto financiero,se abre el dashboard,"los indicadores de riesgo se muestran igual y los eventos sin puntaje se indican como sin evaluar, sin contarlos como Bajo",especificación funcional,Media,fiabilidad,no,caso de prueba,
 HU15-CA-11,un fallo al consultar los eventos,se abre el dashboard,"se informa el problema, en vez de mostrar indicadores en cero como si no hubiera eventos",especificación funcional,Media,fiabilidad,no,caso de prueba,
-HU15-CA-12,el dashboard,se revisan sus indicadores,"solo muestra indicadores del alcance del MVP, y los que dependen del estado usan los estados aprobados",especificación funcional,Baja,funcionalidad,sí,caso de prueba,
+HU15-CA-12,el dashboard,se revisan sus indicadores,solo muestra indicadores del alcance del MVP,especificación funcional,Baja,funcionalidad,sí,caso de prueba,
+HU15-CA-13,la pantalla Dashboard,se revisa contra las 10 heurísticas de Nielsen,no tiene problemas de usabilidad de severidad 3 o 4,plan de pruebas (evaluación heurística),Media,usabilidad,no,evaluación heurística,

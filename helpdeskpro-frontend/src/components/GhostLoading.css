@@ -1,0 +1,24 @@
+/* Estilos exclusivos de GhostLoading. Los estilos compartidos están en App.css. */
+
+.ghost-loading {
+  position: relative;
+  display: block;
+  overflow: hidden;
+  border-radius: 4px;
+  background-color: #e5e7eb;
+}
+
+.ghost-loading::after {
+  position: absolute;
+  inset: 0;
+  content: '';
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent, rgba(255, 255, 255, 0.75), transparent);
+  animation: ghost-loading-shimmer 1s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ghost-loading::after {
+      animation: none;
+    }
+}

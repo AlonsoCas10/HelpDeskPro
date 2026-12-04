@@ -1,0 +1,49 @@
+/* Estilos exclusivos de LoadingScreen. Los estilos compartidos están en App.css. */
+
+.loading-page {
+  min-height: 100vh;
+
+  display: flex;
+  justify-content: center;
+  align-items: center;
+
+  background: linear-gradient(
+    135deg,
+    #0f172a,
+    #1e3a8a,
+    #2563eb
+  );
+
+  padding: 20px;
+}
+
+.loading-indicator {
+  display: flex;
+  gap: 7px;
+  margin-bottom: 18px;
+}
+
+.loading-indicator span {
+  width: 9px;
+  height: 9px;
+
+  border-radius: 50%;
+
+  background-color: #2563eb;
+
+  animation: loading-pulse 1.2s ease-in-out infinite;
+}
+
+.loading-indicator span:nth-child(2) {
+  animation-delay: 0.15s;
+}
+
+.loading-indicator span:nth-child(3) {
+  animation-delay: 0.3s;
+}
+
+.loading-message {
+  color: #374151;
+  font-size: 15px;
+  text-align: center;
+}

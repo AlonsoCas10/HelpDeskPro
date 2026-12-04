@@ -1,19 +1,28 @@
-﻿import { useState, useEffect } from 'react'
+﻿import { useState, useEffect, useRef } from 'react'
 import '../App.css'
-import apiClient from '../api/apiClient'
+import { listarEventos } from '../api/eventosApi'
+import { filtrarEventos } from '../utils/filtrarEventos'
+import { obtenerImpactoEvento } from '../api/impactoApi'
+import { obtenerCorrelacionEvento } from '../api/correlacionApi'
+import PasosASeguir from './PasosASeguir'
+import ContextoFactoringPanel from './eventos/ContextoFactoringPanel'
+import ImpactoFinancieroPanel from './eventos/ImpactoFinancieroPanel'
+import TablaEventos from './eventos/TablaEventos'
+import AdjuntosEnlacesPanel from './eventos/AdjuntosEnlacesPanel'
+import ResumenPanel from './eventos/ResumenPanel'
+import useRegistroAnalisis from './eventos/useRegistroAnalisis'
+import './Eventos.css'
+
+// Cambiar a true para mostrar las secciones que aún no tienen contenido.
+const MOSTRAR_EN_DESARROLLO = false
 
 function Eventos() {
 
-  const [mostrarFormulario, setMostrarFormulario] = useState(false)
   const [eventos, setEventos] = useState([])
+  const [eventosCargando, setEventosCargando] = useState(true)
   const [busqueda, setBusqueda] = useState("")
 
-  const [correoRemitente, setCorreoRemitente] = useState("")
-  const [destinatario, setDestinatario] = useState("")
-  const [archivos, setArchivos] = useState([])
-  const [asunto, setAsunto] = useState("")
-  const [clasificacion, setClasificacion] = useState("")
-  const [fechaHora, setFechaHora] = useState("")
+
 
   // Controla si mostramos la lista o el detalle
   const [vista, setVista] = useState("lista")
@@ -22,11 +31,15 @@ function Eventos() {
   const [eventoSeleccionado, setEventoSeleccionado] = useState(null)
 
   const [seccionDetalle, setSeccionDetalle] = useState("Resumen")
-  const [analisis, setAnalisis] = useState("")
-  const [analisisGuardados, setAnalisisGuardados] = useState([])
-  
-  const [resultado, setResultado] = useState("")
-  const [resultadoGuardado, setResultadoGuardado] = useState("")
+  const registro = useRegistroAnalisis()
+
+  const [impactoFinanciero, setImpactoFinanciero] = useState(null)
+  const [impactoFinancieroCargando, setImpactoFinancieroCargando] = useState(false)
+  const [impactoFinancieroError, setImpactoFinancieroError] = useState("")
+
+  const [correlacion, setCorrelacion] = useState(null)
+  const [correlacionCargando, setCorrelacionCargando] = useState(false)
+  const [correlacionError, setCorrelacionError] = useState("")
 
   
 
@@ -40,7 +53,7 @@ function Eventos() {
 
     async function cargarEventos() {
       try {
-        const respuesta = await apiClient.get("/eventos")
+        const respuesta = await listarEventos()
 
         
       console.log("RESPUESTA DEL BACKEND:", respuesta.data)
@@ -48,7 +61,8 @@ function Eventos() {
 
       if (componenteActivo) {
         if (Array.isArray(respuesta.data)) {
-          setEventos(respuesta.data)
+          // Más recientes primero
+          setEventos([...respuesta.data].sort((a, b) => (b.id ?? 0) - (a.id ?? 0)))
         } else {
           console.warn(
             "La respuesta de /eventos no es una lista:",
@@ -61,111 +75,110 @@ function Eventos() {
 
       } catch (error) {
         console.error("Error al obtener eventos:", error)
+      } finally {
+        if (componenteActivo) {
+          setEventosCargando(false)
+        }
       }
     }
 
     // Primera consulta al ingresar al módulo
     cargarEventos()
 
-    // Volver a consultar cada 5 segundos
-    const intervalo = setInterval(() => {
-      cargarEventos()
-    }, 5000)
-
-    // Limpiar cuando salimos del componente
+    // Sin recarga automática: con RDS cada consulta tarda segundos y repetirla
+    // cada 5 s saturaba el backend. Para ver correos nuevos, recargar la página.
     return () => {
       componenteActivo = false
-      clearInterval(intervalo)
     }
 
   }, [])
 
+  // Impacto financiero y correlación del evento abierto.
+  // Se piden juntos y en paralelo apenas se abre el detalle (mientras se lee el Resumen),
+  // y se guardan por evento: cambiar de pestaña o volver a abrir el evento no repite la consulta.
+  const cacheDetalle = useRef(new Map())
 
-  // =====================================================
-  // GUARDAR EVENTO
-  // =====================================================
-
-  async function guardarEvento(e) {
-
-    e.preventDefault()
-
-    try {
-
-      const nuevoEvento = {
-
-        correoRemitente: correoRemitente,
-        destinatario: destinatario,
-        archivos: archivos,
-        asunto: asunto,
-        clasificacion: clasificacion,
-        fechaHora: fechaHora
-
-      }
-
-
-      const respuesta = await apiClient.post(
-        "/eventos",
-        nuevoEvento
-      )
-
-
-      setEventos((eventosActuales) => [
-
-        ...eventosActuales,
-
-        respuesta.data
-
-      ])
-
-
-      // Limpiar formulario
-
-      setCorreoRemitente("")
-      setDestinatario("")
-      setArchivos([])
-      setAsunto("")
-      setClasificacion("")
-      setFechaHora("")
-
-
-      // Cerrar formulario
-
-      setMostrarFormulario(false)
-
-    } catch (error) {
-
-      console.error("Error al guardar evento:", error)
-
+  useEffect(() => {
+    const id = eventoSeleccionado?.id
+    if (!id) {
+      return
     }
 
-  }
+    let componenteActivo = true
+
+    const mostrarImpacto = (r) => {
+      setImpactoFinanciero(r.ok ? r.data : null)
+      setImpactoFinancieroError(r.ok ? '' : r.error)
+      setImpactoFinancieroCargando(false)
+    }
+    const mostrarCorrelacion = (r) => {
+      setCorrelacion(r.ok ? r.data : null)
+      setCorrelacionError(r.ok ? '' : r.error)
+      setCorrelacionCargando(false)
+    }
+
+    const guardado = cacheDetalle.current.get(id)
+    if (guardado) {
+      mostrarImpacto(guardado.impacto)
+      mostrarCorrelacion(guardado.correlacion)
+      return
+    }
+
+    setImpactoFinanciero(null)
+    setImpactoFinancieroError('')
+    setImpactoFinancieroCargando(true)
+    setCorrelacion(null)
+    setCorrelacionError('')
+    setCorrelacionCargando(true)
+
+    const pedirImpacto = obtenerImpactoEvento(id)
+      .then((respuesta) => ({ ok: true, data: respuesta.data }))
+      .catch((error) => ({
+        ok: false,
+        error: error.response?.status === 404
+          ? 'Impacto financiero no estimable por falta de contexto.'
+          : error.response?.data?.message || 'No se pudo consultar el impacto financiero.',
+        temporal: error.response?.status !== 404,
+      }))
+      .then((r) => {
+        if (componenteActivo) mostrarImpacto(r)
+        return r
+      })
+
+    const pedirCorrelacion = obtenerCorrelacionEvento(id)
+      .then((respuesta) => ({ ok: true, data: respuesta.data }))
+      .catch((error) => (
+        error.response?.status === 404
+          ? { ok: true, data: null }
+          : {
+              ok: false,
+              error: error.response?.data?.message || 'No se pudo consultar la correlación.',
+              temporal: true,
+            }
+      ))
+      .then((r) => {
+        if (componenteActivo) mostrarCorrelacion(r)
+        return r
+      })
+
+    Promise.all([pedirImpacto, pedirCorrelacion]).then(([impacto, correlacion]) => {
+      // Los errores de red no se guardan, para reintentar al volver a abrir el evento.
+      if (!impacto.temporal && !correlacion.temporal) {
+        cacheDetalle.current.set(id, { impacto, correlacion })
+      }
+    })
+
+    return () => {
+      componenteActivo = false
+    }
+  }, [eventoSeleccionado?.id])
 
 
   // =====================================================
   // FILTRAR EVENTOS
   // =====================================================
 
-  const eventosFiltrados = eventos.filter((evento) => {
-
-    const texto = busqueda.toLowerCase()
-
-    return (
-
-      evento.codigo?.toLowerCase().includes(texto) ||
-
-      evento.correoRemitente?.toLowerCase().includes(texto) ||
-
-      evento.destinatario?.toLowerCase().includes(texto) ||
-
-      evento.asunto?.toLowerCase().includes(texto) ||
-
-      evento.archivos?.some((archivo) =>
-        archivo.nombre?.toLowerCase().includes(texto)
-      )
-
-    )
-
-  })
+  const eventosFiltrados = filtrarEventos(eventos, busqueda)
 
 
 
@@ -204,13 +217,6 @@ function Eventos() {
             </div>
 
 
-            <button
-              className="btn-nuevo-evento"
-              onClick={() => setMostrarFormulario(true)}
-            >
-              + Nuevo evento
-            </button>
-
           </div>
 
 
@@ -231,327 +237,15 @@ function Eventos() {
 
 
           {/* =================================================
-              FORMULARIO
-              ================================================= */}
-
-          {mostrarFormulario && (
-
-            <div className="formulario-evento">
-
-              <h2>
-                Registrar nuevo evento
-              </h2>
-
-
-              <div className="formulario-grid">
-
-
-                {/* REMITENTE */}
-
-                <div className="campo-evento">
-
-                  <label>
-                    Remitente
-                  </label>
-
-                  <input
-                    type="email"
-                    placeholder="ejemplo@empresa.com"
-                    value={correoRemitente}
-                    onChange={(e) => setCorreoRemitente(e.target.value)}
-                  />
-
-                </div>
-
-                {/* DESTINATARIO */}
-
-                <div className="campo-evento">
-
-                  <label>
-                    Destinatario
-                  </label>
-
-                  <input
-                    type="email"
-                    placeholder="destinatario@empresa.com"
-                    value={destinatario}
-                    onChange={(e) => setDestinatario(e.target.value)}
-                  />
-
-                </div>
-
-
-                {/* ADJUNTO */}
-
-                <div className="campo-evento">
-
-                  <label>
-                    Adjunto
-                  </label>
-
-                  <input
-                    type="file"
-                    accept=".pdf,.doc,.docx,.xls,.xlsx,.odf,.odt,.ods,.exe"
-                    onChange={(e) => {
-
-                      if (e.target.files.length > 0) {
-
-                        const archivo = e.target.files[0]
-                        const extension = archivo.name.includes(".")
-                          ? archivo.name.split(".").pop()
-                          : ""
-                        setArchivos([{
-                          nombre: archivo.name,
-                          tipo: archivo.type,
-                          extension
-                        }])
-
-                      }
-
-                    }}
-                  />
-
-                </div>
-
-
-                {/* ASUNTO */}
-
-                <div className="campo-evento">
-
-                  <label>
-                    Asunto
-                  </label>
-
-                  <input
-                    type="text"
-                    placeholder="Asunto del correo"
-                    value={asunto}
-                    onChange={(e) => setAsunto(e.target.value)}
-                  />
-
-                </div>
-
-
-                {/* CLASIFICACIÓN */}
-
-                <div className="campo-evento">
-
-                  <label>
-                    Clasificación
-                  </label>
-
-                  <select
-                    value={clasificacion}
-                    onChange={(e) => setClasificacion(e.target.value)}
-                  >
-
-                    <option value="">
-                      Seleccionar clasificación
-                    </option>
-
-                    <option value="Seguro">
-                      Seguro
-                    </option>
-
-                    <option value="Sospechoso">
-                      Sospechoso
-                    </option>
-
-                    <option value="Crítico">
-                      Crítico
-                    </option>
-
-                  </select>
-
-                </div>
-
-                {/* FECHA Y HORA */}
-
-                <div className="campo-evento">
-
-                  <label>
-                    Fecha y hora
-                  </label>
-
-                  <input
-                    type="datetime-local"
-                    value={fechaHora}
-                    onChange={(e) => setFechaHora(e.target.value)}
-                  />
-
-                </div>
-
-
-              </div>
-
-
-              {/* =================================================
-                  BOTONES DEL FORMULARIO
-                  ================================================= */}
-
-              <div className="formulario-botones">
-
-
-                {/* CANCELAR */}
-
-                <button
-                  className="btn-cancelar"
-                  onClick={() => setMostrarFormulario(false)}
-                >
-                  Cancelar
-                </button>
-
-
-                {/* GUARDAR */}
-
-                <button
-                  className="btn-guardar-evento"
-                  onClick={guardarEvento}
-                >
-                  Guardar evento
-                </button>
-
-
-              </div>
-
-            </div>
-
-          )}
-
-
-          {/* =================================================
               TABLA
               ================================================= */}
 
-          <div className="tabla-eventos-container">
-
-            <table className="tabla-eventos">
-
-
-              {/* CABECERA */}
-
-              <thead>
-
-                <tr>
-
-                  <th>
-                    Identificación
-                  </th>
-
-                  <th>Remitente</th>
-
-                  <th>
-                    Destinatario
-                  </th>
-
-                  <th>
-                    Adjunto
-                  </th>
-
-                  <th>
-                    Asunto
-                  </th>
-
-                  <th>
-                    Clasificación
-                  </th>
-
-                  <th>
-                    Risk Score
-                  </th>
-
-                  <th>
-                    Fecha y hora
-                  </th>
-
-                  <th>
-                    Detalle
-                  </th>
-
-                </tr>
-
-              </thead>
-
-
-              {/* DATOS */}
-
-              <tbody>
-
-                {eventosFiltrados.map((evento) => (
-
-                  <tr key={evento.id}>
-
-
-                    <td>
-                      {evento.codigo}
-                    </td>
-
-
-                    <td>
-                      {evento.correoRemitente}
-                    </td>
-
-
-                    <td>
-                      {evento.destinatario}
-                    </td>
-
-
-                    <td>
-                      {evento.archivos?.map((archivo) => archivo.nombre).join(", ")}
-                    </td>
-
-
-                    <td>
-                      {evento.asunto}
-                    </td>
-
-
-                    <td>
-                      {evento.clasificacion}
-                    </td>
-
-
-                    <td>
-                      {evento.riskScore}
-                    </td>
-
-
-
-                    <td>
-                      {evento.fechaHora}
-                    </td>
-
-
-                    {/* BOTÓN DETALLE */}
-
-                    <td>
-
-                      <button
-                        className="btn-detalle"
-                        onClick={() => {
-
-                          setEventoSeleccionado(evento)
-
-                          setVista("detalle")
-
-                        }}
-                      >
-                        Ver Detalle
-                      </button>
-
-                    </td>
-
-
-                  </tr>
-
-                ))}
-
-              </tbody>
-
-            </table>
-
-          </div>
+          <TablaEventos
+            eventosCargando={eventosCargando}
+            eventosFiltrados={eventosFiltrados}
+            setEventoSeleccionado={setEventoSeleccionado}
+            setVista={setVista}
+          />
 
 
         </>
@@ -609,14 +303,28 @@ function Eventos() {
 
             <button
               className={
-                seccionDetalle === "Análisis técnico"
+                seccionDetalle === "Archivos adjuntos y enlaces"
                   ? "tab-activa"
                   : ""
               }
-              onClick={() => setSeccionDetalle("Análisis técnico")}
+              onClick={() => setSeccionDetalle("Archivos adjuntos y enlaces")}
             >
-              Análisis técnico
+              Archivos adjuntos y enlaces
             </button>
+
+            {/* Oculta hasta que tenga contenido */}
+            {MOSTRAR_EN_DESARROLLO && (
+              <button
+                className={
+                  seccionDetalle === "Análisis técnico"
+                    ? "tab-activa"
+                    : ""
+                }
+                onClick={() => setSeccionDetalle("Análisis técnico")}
+              >
+                Análisis técnico
+              </button>
+            )}
 
             <button
               className={
@@ -657,341 +365,35 @@ function Eventos() {
           {/* DOS TARJETAS */}
           
           {seccionDetalle === "Resumen" && (
-
-          <div className="detalle-cards">
-
-
-            {/* =================================================
-                TARJETA 1
-                ================================================= */}
-
-            <div className="detalle-card">
-
-              <h2>
-                Información del correo
-              </h2>
-
-              
-            <div className="detalle-info">
-
-              <p>
-                <strong>Remitente:</strong>
-                {eventoSeleccionado.correoRemitente || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Asunto:</strong>
-                {eventoSeleccionado.asunto || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Fecha:</strong>
-                {eventoSeleccionado.fechaHora
-                  ? new Date(eventoSeleccionado.fechaHora).toLocaleString("es-PE")
-                  : "No disponible"}
-              </p>
-
-              <p>
-                <strong>Para:</strong>
-                {eventoSeleccionado.destinatario || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Clasificación:</strong>
-                {eventoSeleccionado.clasificacion || "No disponible"}
-              </p>
-
-              <p>
-                <strong>Adjunto:</strong>
-                {eventoSeleccionado.archivos?.length > 0
-                  ? eventoSeleccionado.archivos
-                      .map((archivo) => archivo.nombre || "Archivo adjunto")
-                      .join(", ")
-                  : "Sin adjuntos"}
-              </p>
-
-            </div>
-
-
-
-              {/* RISK SCORE */}
-
-              <div className="risk-score">
-
-                <h3>
-                  Risk Score
-                </h3>
-
-                
-<div
-  className="risk-circle"
-  style={{
-    borderColor:
-      eventoSeleccionado.riskScore == null
-        ? "#94a3b8"
-        : eventoSeleccionado.riskScore <= 25
-          ? "#22c55e"
-          : eventoSeleccionado.riskScore <= 50
-            ? "#eab308"
-            : eventoSeleccionado.riskScore <= 75
-              ? "#f97316"
-              : "#ef4444"
-  }}
->
-
-
-                  <span>
-                    {eventoSeleccionado.riskScore}
-                  </span>
-
-                  <small>
-                    /100
-                  </small>
-
-                </div>
-
-                <p>
-                  Nivel de riesgo
-                </p>
-
-                
-            <strong
-              className="nivel-riesgo"
-              style={{
-                color:
-                  eventoSeleccionado.riskScore == null
-                    ? "#64748b"
-                    : eventoSeleccionado.riskScore <= 25
-                      ? "#22c55e"
-                      : eventoSeleccionado.riskScore <= 50
-                        ? "#ca8a04"
-                        : eventoSeleccionado.riskScore <= 75
-                          ? "#f97316"
-                          : "#ef4444"
-              }}
-            >
-              {eventoSeleccionado.riskScore == null
-                ? "Sin evaluar"
-                : eventoSeleccionado.riskScore <= 25
-                  ? "Bajo"
-                  : eventoSeleccionado.riskScore <= 50
-                    ? "Medio"
-                    : eventoSeleccionado.riskScore <= 75
-                      ? "Alto"
-                      : "Crítico"}
-            </strong>
-
-
-              </div>
-
-
-              {/* MOTIVO */}
-
-              <div className="motivo-container">
-
-                <label htmlFor="motivo">
-                  Motivo
-                </label>
-
-                <textarea
-                  id="motivo"
-                  placeholder="Escriba el motivo..."
-                  rows="3"
-                ></textarea>
-
-                <button className="btn-guardar-motivo">
-                  Guardar motivo
-                </button>
-
-              </div>
-            
-            
-</div>
-
-
-
-
-
-            {/* TARJETA 2 */}
-
-<div className="detalle-card">
-
-  <h2>
-    Resumen del análisis
-  </h2>
-
-
-  {/* ÁREA PARA ESCRIBIR ANÁLISIS */}
-
-<div className="analisis-input">
-
-  <div className="analisis-icono">
-    ✉
-  </div>
-
-  <textarea
-    placeholder="Escriba su análisis..."
-    rows="3"
-    value={analisis}
-    onChange={(e) => setAnalisis(e.target.value)}
-  />
-
-  <button
-    type="button"
-    className="btn-guardar-analisis"
-    onClick={() => {
-
-      if (analisis.trim() === "") {
-        return
-      }
-
-      setAnalisisGuardados((anteriores) => [
-        ...anteriores,
-        analisis
-      ])
-
-      setAnalisis("")
-
-    }}
-  >
-    Guardar
-  </button>
-
-</div>
-
-
-{/* ANÁLISIS GUARDADOS */}
-
-<div className="analisis-lista">
-
-  {analisisGuardados.map((texto, index) => (
-
-    <div
-      className="analisis-guardado"
-      key={index}
-    >
-
-      <div className="analisis-icono">
-        ✉
-      </div>
-
-      <div className="analisis-texto">
-
-        <strong>
-          Análisis {index + 1}
-        </strong>
-
-        <p>
-          {texto}
-        </p>
-
-      </div>
-
-    </div>
-
-  ))}
-
-</div>
-
-{/* RESULTADO */}
-
-<div className="resultado-analisis">
-
-  <h3>
-    Resultado
-  </h3>
-
-  {!resultadoGuardado ? (
-
-    <>
-      <textarea
-        placeholder="Escriba el resultado del análisis..."
-        rows="4"
-        value={resultado}
-        onChange={(e) => setResultado(e.target.value)}
-      ></textarea>
-
-      <button
-        type="button"
-        className="btn-guardar-resultado"
-        onClick={() => {
-
-          if (resultado.trim() === "") {
-            return
-          }
-
-          setResultadoGuardado(resultado)
-
-        }}
-      >
-        Guardar resultado
-      </button>
-    </>
-
-  ) : (
-
-    <>
-
-      {/* MISMO CUADRO DE TEXTO CON EL RESULTADO */}
-
-      <textarea
-        rows="4"
-        value={resultadoGuardado}
-        readOnly
-      ></textarea>
-
-
-      {/* MENSAJE DE GUARDADO */}
-
-      <p className="mensaje-guardado">
-        ✓ Resultado guardado
-      </p>
-
-
-      {/* OPCIONES */}
-
-      <div className="resultado-acciones">
-
-        <button
-          type="button"
-          className="btn-editar-resultado"
-          onClick={() => {
-
-            setResultado(resultadoGuardado)
-            setResultadoGuardado("")
-
-          }}
-        >
-          Editar
-        </button>
-
-
-        <button
-          type="button"
-          className="btn-borrar-resultado"
-          onClick={() => {
-
-            setResultado("")
-            setResultadoGuardado("")
-
-          }}
-        >
-          Borrar
-        </button>
-
-      </div>
-
-    </>
-
-  )}
-
-</div>
-
-
-</div>
-
-</div>
-)}
+            <ResumenPanel eventoSeleccionado={eventoSeleccionado} registro={registro} />
+          )}
+
+          {seccionDetalle === "Contexto factoring" && (
+            <ContextoFactoringPanel
+              correlacion={correlacion}
+              correlacionCargando={correlacionCargando}
+              correlacionError={correlacionError}
+            />
+          )}
+
+          {seccionDetalle === "Impacto financiero" && (
+            <ImpactoFinancieroPanel
+              impactoFinanciero={impactoFinanciero}
+              impactoFinancieroCargando={impactoFinancieroCargando}
+              impactoFinancieroError={impactoFinancieroError}
+            />
+          )}
+
+          {seccionDetalle === "Pasos a seguir" && (
+            <PasosASeguir
+              evento={eventoSeleccionado}
+              correlacion={correlacionError ? null : correlacion}
+              correlacionCargando={correlacionCargando}
+            />
+          )}
+          {seccionDetalle === "Archivos adjuntos y enlaces" && (
+            <AdjuntosEnlacesPanel eventoSeleccionado={eventoSeleccionado} />
+          )}
 
 </div>
 )}
